@@ -10,7 +10,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-object OutlookColors {
+object ArkivColors {
     // Fluent 2 / New Outlook Shell & Surface colors
     val ShellBackground = Color(0xFFF0F3F9)
     val ShellHeaderBackground = Color(0xFFEBF0F8)
@@ -19,9 +19,9 @@ object OutlookColors {
     val CopilotInputBackground = Color(0xFFF9FAFC)
 
     // Brand & Accent Blues
-    val OutlookBlue = Color(0xFF0F6CBD)
-    val OutlookBlueHover = Color(0xFF115EA3)
-    val OutlookTitleBlue = Color(0xFF0A4A8F)
+    val AccentBlue = Color(0xFF0F6CBD)
+    val AccentBlueHover = Color(0xFF115EA3)
+    val TitleBlue = Color(0xFF0A4A8F)
     val SelectionBlue = Color(0xFFCFE4FA)
     val SelectionBlueSubtle = Color(0xFFE3EFFC)
     val UnreadIndicatorBlue = Color(0xFF0F6CBD)
@@ -58,54 +58,54 @@ object OutlookColors {
     )
 }
 
-private val OutlookLightColorScheme = lightColorScheme(
-    primary = OutlookColors.OutlookBlue,
+private val ArkivLightColorScheme = lightColorScheme(
+    primary = ArkivColors.AccentBlue,
     onPrimary = Color.White,
-    background = OutlookColors.ShellBackground,
-    onBackground = OutlookColors.TextPrimary,
-    surface = OutlookColors.SurfaceWhite,
-    onSurface = OutlookColors.TextPrimary,
-    surfaceVariant = OutlookColors.SurfaceSubtle,
-    onSurfaceVariant = OutlookColors.TextMuted,
-    outline = OutlookColors.PaneBorder,
+    background = ArkivColors.ShellBackground,
+    onBackground = ArkivColors.TextPrimary,
+    surface = ArkivColors.SurfaceWhite,
+    onSurface = ArkivColors.TextPrimary,
+    surfaceVariant = ArkivColors.SurfaceSubtle,
+    onSurfaceVariant = ArkivColors.TextMuted,
+    outline = ArkivColors.PaneBorder,
 )
 
-private val OutlookTypography = Typography(
+private val ArkivTypography = Typography(
     bodyLarge = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Normal,
         fontSize = 14.sp,
         lineHeight = 20.sp,
-        color = OutlookColors.TextPrimary,
+        color = ArkivColors.TextPrimary,
     ),
     bodyMedium = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Normal,
         fontSize = 13.sp,
         lineHeight = 18.sp,
-        color = OutlookColors.TextPrimary,
+        color = ArkivColors.TextPrimary,
     ),
     bodySmall = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Normal,
         fontSize = 12.sp,
         lineHeight = 16.sp,
-        color = OutlookColors.TextMuted,
+        color = ArkivColors.TextMuted,
     ),
     labelMedium = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Medium,
         fontSize = 12.sp,
         lineHeight = 16.sp,
-        color = OutlookColors.TextSecondary,
+        color = ArkivColors.TextSecondary,
     ),
 )
 
 @Composable
-fun OutlookTheme(content: @Composable () -> Unit) {
+fun ArkivTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = OutlookLightColorScheme,
-        typography = OutlookTypography,
+        colorScheme = ArkivLightColorScheme,
+        typography = ArkivTypography,
         content = content,
     )
 }

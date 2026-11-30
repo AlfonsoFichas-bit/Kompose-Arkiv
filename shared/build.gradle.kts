@@ -17,6 +17,9 @@ kotlin {
             implementation(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.androidx.lifecycle.runtimeCompose)
         }
+        jvmMain.dependencies {
+            implementation(libs.sqlite.jdbc)
+        }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
         }

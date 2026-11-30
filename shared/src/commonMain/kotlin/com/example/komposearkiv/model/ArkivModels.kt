@@ -15,9 +15,10 @@ enum class NavRailDestination {
 }
 
 enum class RibbonTab(val label: String) {
-    Home("Home"),
+    Start("Start"),
+    Design("Design"),
+    Layout("Layout"),
     View("View"),
-    Help("Help"),
 }
 
 enum class MailListTab(val label: String) {
@@ -73,7 +74,7 @@ data class EmailMessage(
     val avatar: AvatarAppearance,
 )
 
-object OutlookSampleData {
+object ArkivSampleData {
     val folderGroups: List<FolderGroup> = listOf(
         FolderGroup(
             id = "favorites",

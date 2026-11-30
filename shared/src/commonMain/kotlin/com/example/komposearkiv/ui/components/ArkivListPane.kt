@@ -36,7 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.komposearkiv.model.EmailMessage
 import com.example.komposearkiv.model.MailListTab
-import com.example.komposearkiv.theme.OutlookColors
+import com.example.komposearkiv.theme.ArkivColors
 import com.example.komposearkiv.ui.icons.AvatarPortrait
 import com.example.komposearkiv.ui.icons.ChevronDownIcon
 import com.example.komposearkiv.ui.icons.ChevronRightIcon
@@ -45,7 +45,7 @@ import com.example.komposearkiv.ui.icons.PinnedFilledIcon
 import com.example.komposearkiv.ui.icons.SelectCheckSquareIcon
 
 @Composable
-fun OutlookMessageListPane(
+fun ArkivListPane(
     selectedTab: MailListTab,
     onSelectTab: (MailListTab) -> Unit,
     messages: List<EmailMessage>,
@@ -63,9 +63,9 @@ fun OutlookMessageListPane(
             .width(318.dp)
             .fillMaxHeight(),
         shape = RoundedCornerShape(8.dp),
-        color = OutlookColors.SurfaceWhite,
+        color = ArkivColors.SurfaceWhite,
         shadowElevation = 1.dp,
-        border = BorderStroke(1.dp, OutlookColors.PaneBorder),
+        border = BorderStroke(1.dp, ArkivColors.PaneBorder),
     ) {
         Column(modifier = Modifier.fillMaxHeight()) {
             // Focused / Other header
@@ -73,7 +73,7 @@ fun OutlookMessageListPane(
                 selectedTab = selectedTab,
                 onSelectTab = onSelectTab,
             )
-            HorizontalDivider(thickness = 1.dp, color = OutlookColors.DividerHairline)
+            HorizontalDivider(thickness = 1.dp, color = ArkivColors.DividerHairline)
 
             LazyColumn(modifier = Modifier.weight(1f)) {
                 grouped.forEach { (groupName, groupMessages) ->
@@ -139,7 +139,7 @@ private fun MessageListHeader(
                         text = tab.label,
                         fontSize = 13.5.sp,
                         fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                        color = if (isSelected) OutlookColors.TextPrimary else OutlookColors.TextMuted,
+                        color = if (isSelected) ArkivColors.TextPrimary else ArkivColors.TextMuted,
                     )
                     Spacer(Modifier.height(7.dp))
                     Box(
@@ -147,7 +147,7 @@ private fun MessageListHeader(
                             .width(42.dp)
                             .height(2.5.dp)
                             .background(
-                                color = if (isSelected) OutlookColors.OutlookBlue else Color.Transparent,
+                                color = if (isSelected) ArkivColors.AccentBlue else Color.Transparent,
                                 shape = RoundedCornerShape(2.dp),
                             ),
                     )
@@ -213,10 +213,10 @@ private fun MessageGroupHeader(
                 text = title,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Normal,
-                color = OutlookColors.TextSecondary,
+                color = ArkivColors.TextSecondary,
             )
         }
-        HorizontalDivider(thickness = 1.dp, color = OutlookColors.DividerHairline)
+        HorizontalDivider(thickness = 1.dp, color = ArkivColors.DividerHairline)
     }
 }
 
@@ -226,7 +226,7 @@ private fun EmailMessageRow(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    val rowBg = if (selected) OutlookColors.SelectionBlue else Color.Transparent
+    val rowBg = if (selected) ArkivColors.SelectionBlue else Color.Transparent
     val showLeftBar = message.isUnread || selected
 
     Column(modifier = Modifier.fillMaxWidth().background(rowBg)) {
@@ -242,7 +242,7 @@ private fun EmailMessageRow(
                 modifier = Modifier
                     .width(3.5.dp)
                     .fillMaxHeight()
-                    .background(if (showLeftBar) OutlookColors.UnreadIndicatorBlue else Color.Transparent),
+                    .background(if (showLeftBar) ArkivColors.UnreadIndicatorBlue else Color.Transparent),
             )
 
             Row(
@@ -258,7 +258,7 @@ private fun EmailMessageRow(
                 ) {
                     if (message.hasThreadChevron) {
                         ChevronRightIcon(
-                            tint = OutlookColors.TextMuted,
+                            tint = ArkivColors.TextMuted,
                             modifier = Modifier.size(9.dp),
                         )
                     }
@@ -286,7 +286,7 @@ private fun EmailMessageRow(
                             text = message.sender,
                             fontSize = 12.5.sp,
                             fontWeight = if (message.isUnread) FontWeight.SemiBold else FontWeight.Medium,
-                            color = if (message.isUnread) OutlookColors.OutlookBlue else OutlookColors.TextPrimary,
+                            color = if (message.isUnread) ArkivColors.AccentBlue else ArkivColors.TextPrimary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f),
@@ -306,7 +306,7 @@ private fun EmailMessageRow(
                             text = message.subject,
                             fontSize = 12.sp,
                             fontWeight = if (message.isUnread) FontWeight.SemiBold else FontWeight.Normal,
-                            color = OutlookColors.TextPrimary,
+                            color = ArkivColors.TextPrimary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f),
@@ -316,7 +316,7 @@ private fun EmailMessageRow(
                             text = message.timestamp,
                             fontSize = 11.sp,
                             fontWeight = if (message.isUnread) FontWeight.Medium else FontWeight.Normal,
-                            color = if (message.isUnread) OutlookColors.TextPrimary else OutlookColors.TextMuted,
+                            color = if (message.isUnread) ArkivColors.TextPrimary else ArkivColors.TextMuted,
                         )
                     }
 
@@ -324,7 +324,7 @@ private fun EmailMessageRow(
                     Text(
                         text = message.preview,
                         fontSize = 11.5.sp,
-                        color = OutlookColors.TextMuted,
+                        color = ArkivColors.TextMuted,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -333,7 +333,7 @@ private fun EmailMessageRow(
         }
         HorizontalDivider(
             thickness = 1.dp,
-            color = if (selected) Color(0xFFBBD7F4) else OutlookColors.DividerHairline,
+            color = if (selected) Color(0xFFBBD7F4) else ArkivColors.DividerHairline,
         )
     }
 }

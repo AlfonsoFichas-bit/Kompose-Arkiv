@@ -39,7 +39,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.komposearkiv.theme.OutlookColors
+import com.example.komposearkiv.theme.ArkivColors
 import com.example.komposearkiv.ui.icons.ChevronDownIcon
 import com.example.komposearkiv.ui.icons.CopilotLogo
 import com.example.komposearkiv.ui.icons.MicrophoneIcon
@@ -49,7 +49,7 @@ import com.example.komposearkiv.ui.icons.SearchMagnifierIcon
 import com.example.komposearkiv.ui.icons.SendPaperPlaneIcon
 
 @Composable
-fun OutlookComposePane(
+fun ArkivWorkspacePane(
     toText: String,
     onToTextChange: (String) -> Unit,
     subjectText: String,
@@ -64,9 +64,9 @@ fun OutlookComposePane(
     Surface(
         modifier = modifier.fillMaxHeight(),
         shape = RoundedCornerShape(8.dp),
-        color = OutlookColors.SurfaceWhite,
+        color = ArkivColors.SurfaceWhite,
         shadowElevation = 1.dp,
-        border = BorderStroke(1.dp, OutlookColors.PaneBorder),
+        border = BorderStroke(1.dp, ArkivColors.PaneBorder),
     ) {
         Column(modifier = Modifier.fillMaxHeight()) {
             // Row 1: Send split button + From: kat@contoso.com + right icons
@@ -91,7 +91,7 @@ fun OutlookComposePane(
                     Text(
                         text = "From: kat@contoso.com",
                         fontSize = 12.5.sp,
-                        color = OutlookColors.TextSecondary,
+                        color = ArkivColors.TextSecondary,
                     )
                     Spacer(Modifier.width(6.dp))
                     ChevronDownIcon(modifier = Modifier.size(9.dp))
@@ -107,14 +107,14 @@ fun OutlookComposePane(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     SearchMagnifierIcon(
-                        tint = OutlookColors.TextMuted,
+                        tint = ArkivColors.TextMuted,
                         modifier = Modifier.size(14.dp),
                     )
                     Spacer(Modifier.width(4.dp))
                     ChevronDownIcon(modifier = Modifier.size(8.dp))
                 }
             }
-            HorizontalDivider(thickness = 1.dp, color = OutlookColors.DividerHairline)
+            HorizontalDivider(thickness = 1.dp, color = ArkivColors.DividerHairline)
 
             // Row 2: To button + Recipient field + Cc Bcc
             Row(
@@ -127,8 +127,8 @@ fun OutlookComposePane(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(4.dp))
-                        .border(1.dp, OutlookColors.ControlBorder, RoundedCornerShape(4.dp))
-                        .background(OutlookColors.SurfaceWhite)
+                        .border(1.dp, ArkivColors.ControlBorder, RoundedCornerShape(4.dp))
+                        .background(ArkivColors.SurfaceWhite)
                         .clickable { }
                         .padding(horizontal = 14.dp, vertical = 5.dp),
                     contentAlignment = Alignment.Center,
@@ -136,7 +136,7 @@ fun OutlookComposePane(
                     Text(
                         text = "To",
                         fontSize = 12.sp,
-                        color = OutlookColors.TextPrimary,
+                        color = ArkivColors.TextPrimary,
                     )
                 }
 
@@ -148,9 +148,9 @@ fun OutlookComposePane(
                     singleLine = true,
                     textStyle = TextStyle(
                         fontSize = 12.5.sp,
-                        color = OutlookColors.TextPrimary,
+                        color = ArkivColors.TextPrimary,
                     ),
-                    cursorBrush = SolidColor(OutlookColors.OutlookBlue),
+                    cursorBrush = SolidColor(ArkivColors.AccentBlue),
                     modifier = Modifier.weight(1f),
                 )
 
@@ -161,18 +161,18 @@ fun OutlookComposePane(
                     Text(
                         text = "Cc",
                         fontSize = 12.sp,
-                        color = OutlookColors.TextMuted,
+                        color = ArkivColors.TextMuted,
                         modifier = Modifier.clickable { },
                     )
                     Text(
                         text = "Bcc",
                         fontSize = 12.sp,
-                        color = OutlookColors.TextMuted,
+                        color = ArkivColors.TextMuted,
                         modifier = Modifier.clickable { },
                     )
                 }
             }
-            HorizontalDivider(thickness = 1.dp, color = OutlookColors.DividerHairline)
+            HorizontalDivider(thickness = 1.dp, color = ArkivColors.DividerHairline)
 
             // Row 3: Add a subject + Draft saved at 11:00 AM
             Row(
@@ -187,7 +187,7 @@ fun OutlookComposePane(
                         Text(
                             text = "Add a subject",
                             fontSize = 13.5.sp,
-                            color = OutlookColors.TextMuted,
+                            color = ArkivColors.TextMuted,
                         )
                     }
                     BasicTextField(
@@ -196,9 +196,9 @@ fun OutlookComposePane(
                         singleLine = true,
                         textStyle = TextStyle(
                             fontSize = 13.5.sp,
-                            color = OutlookColors.TextPrimary,
+                            color = ArkivColors.TextPrimary,
                         ),
-                        cursorBrush = SolidColor(OutlookColors.OutlookBlue),
+                        cursorBrush = SolidColor(ArkivColors.AccentBlue),
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
@@ -206,10 +206,10 @@ fun OutlookComposePane(
                 Text(
                     text = "Draft saved at 11:00 AM",
                     fontSize = 11.sp,
-                    color = OutlookColors.TextSubtle,
+                    color = ArkivColors.TextSubtle,
                 )
             }
-            HorizontalDivider(thickness = 1.dp, color = OutlookColors.DividerHairline)
+            HorizontalDivider(thickness = 1.dp, color = ArkivColors.DividerHairline)
 
             // Compose Body with Draft with Copilot floating card
             Box(
@@ -233,9 +233,9 @@ private fun SendSplitButton(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
-    val bgColor = if (enabled) OutlookColors.OutlookBlue else OutlookColors.DisabledButtonBg
-    val borderColor = if (enabled) OutlookColors.OutlookBlue else OutlookColors.DisabledButtonBorder
-    val fgColor = if (enabled) Color.White else OutlookColors.TextDisabled
+    val bgColor = if (enabled) ArkivColors.AccentBlue else ArkivColors.DisabledButtonBg
+    val borderColor = if (enabled) ArkivColors.AccentBlue else ArkivColors.DisabledButtonBorder
+    val fgColor = if (enabled) Color.White else ArkivColors.TextDisabled
 
     Row(
         modifier = Modifier
@@ -263,7 +263,7 @@ private fun SendSplitButton(
             modifier = Modifier
                 .width(1.dp)
                 .height(17.dp)
-                .background(if (enabled) Color.White.copy(alpha = 0.3f) else OutlookColors.DividerHairline),
+                .background(if (enabled) Color.White.copy(alpha = 0.3f) else ArkivColors.DividerHairline),
         )
         Box(
             modifier = Modifier
@@ -298,8 +298,8 @@ private fun DraftWithCopilotCard(
                 spotColor = Color.Black.copy(alpha = 0.14f),
             )
             .clip(shape)
-            .background(OutlookColors.SurfaceWhite)
-            .border(1.dp, OutlookColors.PaneBorder, shape)
+            .background(ArkivColors.SurfaceWhite)
+            .border(1.dp, ArkivColors.PaneBorder, shape)
             .drawWithContent {
                 drawContent()
                 // Signature Copilot rainbow gradient along the bottom rounded edge
@@ -318,7 +318,7 @@ private fun DraftWithCopilotCard(
                 drawPath(
                     path = bottomEdge,
                     brush = Brush.horizontalGradient(
-                        colors = OutlookColors.CopilotGradient,
+                        colors = ArkivColors.CopilotGradient,
                         startX = 0f,
                         endX = w,
                     ),
@@ -336,7 +336,7 @@ private fun DraftWithCopilotCard(
                     text = "Draft with Copilot",
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = OutlookColors.TextPrimary,
+                    color = ArkivColors.TextPrimary,
                 )
             }
 
@@ -348,7 +348,7 @@ private fun DraftWithCopilotCard(
                     .fillMaxWidth()
                     .height(88.dp)
                     .clip(RoundedCornerShape(7.dp))
-                    .background(OutlookColors.CopilotInputBackground)
+                    .background(ArkivColors.CopilotInputBackground)
                     .border(1.dp, Color(0xFFEDF0F5), RoundedCornerShape(7.dp))
                     .padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalArrangement = Arrangement.SpaceBetween,
@@ -358,9 +358,9 @@ private fun DraftWithCopilotCard(
                     onValueChange = onPromptChange,
                     textStyle = TextStyle(
                         fontSize = 12.5.sp,
-                        color = OutlookColors.TextPrimary,
+                        color = ArkivColors.TextPrimary,
                     ),
-                    cursorBrush = SolidColor(OutlookColors.OutlookBlue),
+                    cursorBrush = SolidColor(ArkivColors.AccentBlue),
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f),
@@ -373,7 +373,7 @@ private fun DraftWithCopilotCard(
                     Text(
                         text = "${prompt.length}/2000",
                         fontSize = 11.5.sp,
-                        color = OutlookColors.TextSubtle,
+                        color = ArkivColors.TextSubtle,
                     )
 
                     Spacer(Modifier.weight(1f))
@@ -398,7 +398,7 @@ private fun DraftWithCopilotCard(
                                 .clickable { },
                         )
                         SendPaperPlaneIcon(
-                            tint = if (prompt.isNotBlank()) OutlookColors.OutlookBlue else OutlookColors.TextSecondary,
+                            tint = if (prompt.isNotBlank()) ArkivColors.AccentBlue else ArkivColors.TextSecondary,
                             modifier = Modifier
                                 .size(15.dp)
                                 .clickable(onClick = onGenerateClick),

@@ -20,32 +20,39 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.example.komposearkiv.model.NavRailDestination
-import com.example.komposearkiv.theme.OutlookColors
+import com.example.komposearkiv.theme.ArkivColors
 import com.example.komposearkiv.ui.icons.NavRailVectorIcon
 
 @Composable
-fun OutlookNavRail(
+fun ArkivNavRail(
     selectedDestination: NavRailDestination,
     onSelectDestination: (NavRailDestination) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val activeDestinations = listOf(
+        NavRailDestination.Mail,      // Diagram Editor
+        NavRailDestination.OrgChart,  // Relationship Matrix
+        NavRailDestination.Feed,      // SQL Search
+        NavRailDestination.ToDo,      // Scripting, Docs & Code
+    )
+
     Column(
         modifier = modifier
             .width(46.dp)
             .fillMaxHeight()
-            .background(OutlookColors.ShellBackground)
+            .background(ArkivColors.ShellBackground)
             .padding(top = 6.dp, bottom = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        NavRailDestination.entries.forEach { destination ->
+        activeDestinations.forEach { destination ->
             val selected = destination == selectedDestination
             Row(
                 modifier = Modifier
                     .width(38.dp)
                     .height(34.dp)
                     .clip(RoundedCornerShape(6.dp))
-                    .background(if (selected) OutlookColors.SurfaceWhite else Color.Transparent)
+                    .background(if (selected) ArkivColors.SurfaceWhite else Color.Transparent)
                     .clickable { onSelectDestination(destination) },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -54,7 +61,7 @@ fun OutlookNavRail(
                         .width(3.dp)
                         .height(16.dp)
                         .background(
-                            color = if (selected) OutlookColors.OutlookBlue else Color.Transparent,
+                            color = if (selected) ArkivColors.AccentBlue else Color.Transparent,
                             shape = RoundedCornerShape(2.dp),
                         ),
                 )

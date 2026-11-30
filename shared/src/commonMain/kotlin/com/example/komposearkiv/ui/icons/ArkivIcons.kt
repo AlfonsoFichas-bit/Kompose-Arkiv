@@ -23,10 +23,10 @@ import androidx.compose.ui.unit.dp
 import com.example.komposearkiv.model.AvatarAppearance
 import com.example.komposearkiv.model.FolderKind
 import com.example.komposearkiv.model.NavRailDestination
-import com.example.komposearkiv.theme.OutlookColors
+import com.example.komposearkiv.theme.ArkivColors
 
 @Composable
-fun OutlookAppLogo(modifier: Modifier = Modifier.size(18.dp)) {
+fun ArkivAppLogo(modifier: Modifier = Modifier.size(18.dp)) {
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
@@ -132,7 +132,7 @@ fun CopilotLogo(modifier: Modifier = Modifier.size(20.dp)) {
 
 @Composable
 fun SearchMagnifierIcon(
-    tint: Color = OutlookColors.TextMuted,
+    tint: Color = ArkivColors.TextMuted,
     modifier: Modifier = Modifier.size(14.dp),
 ) {
     Canvas(modifier = modifier) {
@@ -152,7 +152,7 @@ fun SearchMagnifierIcon(
 
 @Composable
 fun ChevronDownIcon(
-    tint: Color = OutlookColors.TextMuted,
+    tint: Color = ArkivColors.TextMuted,
     modifier: Modifier = Modifier.size(10.dp),
 ) {
     Canvas(modifier = modifier) {
@@ -173,7 +173,7 @@ fun ChevronDownIcon(
 
 @Composable
 fun ChevronRightIcon(
-    tint: Color = OutlookColors.TextMuted,
+    tint: Color = ArkivColors.TextMuted,
     modifier: Modifier = Modifier.size(10.dp),
 ) {
     Canvas(modifier = modifier) {
@@ -194,7 +194,7 @@ fun ChevronRightIcon(
 
 @Composable
 fun HamburgerMenuIcon(
-    tint: Color = OutlookColors.TextSecondary,
+    tint: Color = ArkivColors.TextSecondary,
     modifier: Modifier = Modifier.size(16.dp),
 ) {
     Canvas(modifier = modifier) {
@@ -223,13 +223,13 @@ fun NavRailVectorIcon(
         val w = size.width
         val h = size.height
         val stroke = w * 0.085f
-        val baseTint = if (selected) OutlookColors.OutlookBlue else Color(0xFF525866)
+        val baseTint = if (selected) ArkivColors.AccentBlue else Color(0xFF525866)
 
         when (destination) {
             NavRailDestination.Mail -> {
                 if (selected) {
                     drawRoundRect(
-                        color = OutlookColors.OutlookBlue,
+                        color = ArkivColors.AccentBlue,
                         topLeft = Offset(w * 0.10f, h * 0.20f),
                         size = Size(w * 0.80f, h * 0.60f),
                         cornerRadius = CornerRadius(w * 0.10f, w * 0.10f),
@@ -258,20 +258,20 @@ fun NavRailVectorIcon(
                     style = Stroke(width = stroke),
                 )
                 drawLine(
-                    color = OutlookColors.OutlookBlue,
+                    color = ArkivColors.AccentBlue,
                     start = Offset(w * 0.14f, h * 0.36f),
                     end = Offset(w * 0.86f, h * 0.36f),
                     strokeWidth = stroke,
                 )
                 drawLine(
-                    color = OutlookColors.OutlookBlue,
+                    color = ArkivColors.AccentBlue,
                     start = Offset(w * 0.34f, h * 0.12f),
                     end = Offset(w * 0.34f, h * 0.24f),
                     strokeWidth = stroke,
                     cap = StrokeCap.Round,
                 )
                 drawLine(
-                    color = OutlookColors.OutlookBlue,
+                    color = ArkivColors.AccentBlue,
                     start = Offset(w * 0.66f, h * 0.12f),
                     end = Offset(w * 0.66f, h * 0.24f),
                     strokeWidth = stroke,
@@ -318,7 +318,7 @@ fun NavRailVectorIcon(
                 }
                 drawPath(
                     check,
-                    color = OutlookColors.OutlookBlue,
+                    color = ArkivColors.AccentBlue,
                     style = Stroke(width = w * 0.14f, cap = StrokeCap.Round, join = StrokeJoin.Round),
                 )
             }
@@ -354,7 +354,7 @@ fun NavRailVectorIcon(
 
             NavRailDestination.Viva -> {
                 drawRoundRect(
-                    color = OutlookColors.PurpleBadge,
+                    color = ArkivColors.PurpleBadge,
                     topLeft = Offset(w * 0.16f, h * 0.16f),
                     size = Size(w * 0.68f, h * 0.68f),
                     cornerRadius = CornerRadius(w * 0.16f, w * 0.16f),
@@ -413,7 +413,7 @@ fun FolderKindIcon(
         val w = size.width
         val h = size.height
         val stroke = w * 0.085f
-        val tint = if (selected) OutlookColors.OutlookBlue else Color(0xFF5E6573)
+        val tint = if (selected) ArkivColors.AccentBlue else Color(0xFF5E6573)
 
         when (kind) {
             FolderKind.Inbox -> {
@@ -543,7 +543,7 @@ fun RibbonVectorIcon(
 
             RibbonIconType.Delete -> drawTrashIcon(neutral, stroke)
 
-            RibbonIconType.Archive -> drawArchiveIcon(OutlookColors.GreenArchive, stroke)
+            RibbonIconType.Archive -> drawArchiveIcon(ArkivColors.GreenArchive, stroke)
 
             RibbonIconType.ShieldAlert -> {
                 val shield = Path().apply {
@@ -584,21 +584,21 @@ fun RibbonVectorIcon(
                 }
                 drawPath(folder, color = neutral, style = Stroke(width = stroke, join = StrokeJoin.Round))
                 // Blue right arrow
-                drawLine(OutlookColors.OutlookBlue, Offset(w * 0.38f, h * 0.56f), Offset(w * 0.74f, h * 0.56f), strokeWidth = stroke * 1.1f, cap = StrokeCap.Round)
+                drawLine(ArkivColors.AccentBlue, Offset(w * 0.38f, h * 0.56f), Offset(w * 0.74f, h * 0.56f), strokeWidth = stroke * 1.1f, cap = StrokeCap.Round)
                 val tip = Path().apply {
                     moveTo(w * 0.62f, h * 0.45f)
                     lineTo(w * 0.75f, h * 0.56f)
                     lineTo(w * 0.62f, h * 0.67f)
                 }
-                drawPath(tip, color = OutlookColors.OutlookBlue, style = Stroke(width = stroke * 1.1f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                drawPath(tip, color = ArkivColors.AccentBlue, style = Stroke(width = stroke * 1.1f, cap = StrokeCap.Round, join = StrokeJoin.Round))
             }
 
             RibbonIconType.Reply -> {
-                drawReplyArrow(OutlookColors.PurpleAccent, stroke, double = false)
+                drawReplyArrow(ArkivColors.PurpleAccent, stroke, double = false)
             }
 
             RibbonIconType.ReplyAll -> {
-                drawReplyArrow(OutlookColors.PurpleAccent, stroke, double = true)
+                drawReplyArrow(ArkivColors.PurpleAccent, stroke, double = true)
             }
 
             RibbonIconType.Forward -> {
@@ -607,13 +607,13 @@ fun RibbonVectorIcon(
                     lineTo(w * 0.86f, h * 0.46f)
                     lineTo(w * 0.64f, h * 0.66f)
                 }
-                drawPath(arrow, color = OutlookColors.OutlookBlue, style = Stroke(width = stroke * 1.1f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                drawPath(arrow, color = ArkivColors.AccentBlue, style = Stroke(width = stroke * 1.1f, cap = StrokeCap.Round, join = StrokeJoin.Round))
                 val tail = Path().apply {
                     moveTo(w * 0.84f, h * 0.46f)
                     lineTo(w * 0.42f, h * 0.46f)
                     cubicTo(w * 0.22f, h * 0.46f, w * 0.18f, h * 0.62f, w * 0.18f, h * 0.76f)
                 }
-                drawPath(tail, color = OutlookColors.OutlookBlue, style = Stroke(width = stroke * 1.1f, cap = StrokeCap.Round))
+                drawPath(tail, color = ArkivColors.AccentBlue, style = Stroke(width = stroke * 1.1f, cap = StrokeCap.Round))
             }
 
             RibbonIconType.QuickSteps -> {
@@ -626,7 +626,7 @@ fun RibbonVectorIcon(
                     lineTo(w * 0.52f, h * 0.44f)
                     close()
                 }
-                drawPath(bolt, color = OutlookColors.AmberBolt, style = Stroke(width = stroke, join = StrokeJoin.Round))
+                drawPath(bolt, color = ArkivColors.AmberBolt, style = Stroke(width = stroke, join = StrokeJoin.Round))
             }
 
             RibbonIconType.ReadUnread -> {
@@ -662,7 +662,7 @@ fun RibbonVectorIcon(
             }
 
             RibbonIconType.Flag -> {
-                drawLine(OutlookColors.RedFlag, Offset(w * 0.24f, h * 0.18f), Offset(w * 0.24f, h * 0.84f), strokeWidth = stroke * 1.1f, cap = StrokeCap.Round)
+                drawLine(ArkivColors.RedFlag, Offset(w * 0.24f, h * 0.18f), Offset(w * 0.24f, h * 0.84f), strokeWidth = stroke * 1.1f, cap = StrokeCap.Round)
                 val flag = Path().apply {
                     moveTo(w * 0.24f, h * 0.20f)
                     lineTo(w * 0.80f, h * 0.20f)
@@ -671,11 +671,11 @@ fun RibbonVectorIcon(
                     lineTo(w * 0.24f, h * 0.56f)
                     close()
                 }
-                drawPath(flag, color = OutlookColors.RedFlag, style = Stroke(width = stroke, join = StrokeJoin.Round))
+                drawPath(flag, color = ArkivColors.RedFlag, style = Stroke(width = stroke, join = StrokeJoin.Round))
             }
 
             RibbonIconType.Pin -> {
-                drawPinIcon(OutlookColors.OutlookBlue, stroke)
+                drawPinIcon(ArkivColors.AccentBlue, stroke)
             }
 
             RibbonIconType.Snooze -> {
@@ -702,18 +702,18 @@ fun RibbonVectorIcon(
 
             RibbonIconType.LayoutView -> {
                 drawRoundRect(
-                    color = OutlookColors.OutlookBlue,
+                    color = ArkivColors.AccentBlue,
                     topLeft = Offset(w * 0.14f, h * 0.20f),
                     size = Size(w * 0.72f, h * 0.60f),
                     cornerRadius = CornerRadius(w * 0.08f, w * 0.08f),
                     style = Stroke(stroke),
                 )
                 drawRect(
-                    color = OutlookColors.SelectionBlue,
+                    color = ArkivColors.SelectionBlue,
                     topLeft = Offset(w * 0.18f, h * 0.24f),
                     size = Size(w * 0.24f, h * 0.52f),
                 )
-                drawLine(OutlookColors.OutlookBlue, Offset(w * 0.42f, h * 0.20f), Offset(w * 0.42f, h * 0.80f), strokeWidth = stroke)
+                drawLine(ArkivColors.AccentBlue, Offset(w * 0.42f, h * 0.20f), Offset(w * 0.42f, h * 0.80f), strokeWidth = stroke)
             }
 
             RibbonIconType.MoreDots -> {
@@ -727,7 +727,7 @@ fun RibbonVectorIcon(
 
 @Composable
 fun PinnedFilledIcon(
-    tint: Color = OutlookColors.OutlookBlue,
+    tint: Color = ArkivColors.AccentBlue,
     modifier: Modifier = Modifier.size(13.dp),
 ) {
     Canvas(modifier = modifier) {
@@ -757,7 +757,7 @@ fun PinnedFilledIcon(
 
 @Composable
 fun AddAccountPersonIcon(
-    tint: Color = OutlookColors.OutlookBlue,
+    tint: Color = ArkivColors.AccentBlue,
     modifier: Modifier = Modifier.size(15.dp),
 ) {
     Canvas(modifier = modifier) {
@@ -777,7 +777,7 @@ fun AddAccountPersonIcon(
 
 @Composable
 fun CalendarReminderIcon(
-    tint: Color = OutlookColors.TextSecondary,
+    tint: Color = ArkivColors.TextSecondary,
     modifier: Modifier = Modifier.size(16.dp),
 ) {
     Canvas(modifier = modifier) {
@@ -800,7 +800,7 @@ fun CalendarReminderIcon(
 
 @Composable
 fun SelectCheckSquareIcon(
-    tint: Color = OutlookColors.TextMuted,
+    tint: Color = ArkivColors.TextMuted,
     modifier: Modifier = Modifier.size(15.dp),
 ) {
     Canvas(modifier = modifier) {
@@ -825,7 +825,7 @@ fun SelectCheckSquareIcon(
 
 @Composable
 fun FilterLinesIcon(
-    tint: Color = OutlookColors.TextMuted,
+    tint: Color = ArkivColors.TextMuted,
     modifier: Modifier = Modifier.size(15.dp),
 ) {
     Canvas(modifier = modifier) {
@@ -840,7 +840,7 @@ fun FilterLinesIcon(
 
 @Composable
 fun PaperclipIcon(
-    tint: Color = OutlookColors.TextMuted,
+    tint: Color = ArkivColors.TextMuted,
     modifier: Modifier = Modifier.size(16.dp),
 ) {
     Canvas(modifier = modifier) {
@@ -861,7 +861,7 @@ fun PaperclipIcon(
 
 @Composable
 fun PromptOptionsFrameIcon(
-    tint: Color = OutlookColors.TextMuted,
+    tint: Color = ArkivColors.TextMuted,
     modifier: Modifier = Modifier.size(16.dp),
 ) {
     Canvas(modifier = modifier) {
@@ -882,7 +882,7 @@ fun PromptOptionsFrameIcon(
 
 @Composable
 fun MicrophoneIcon(
-    tint: Color = OutlookColors.TextMuted,
+    tint: Color = ArkivColors.TextMuted,
     modifier: Modifier = Modifier.size(16.dp),
 ) {
     Canvas(modifier = modifier) {
@@ -908,7 +908,7 @@ fun MicrophoneIcon(
 
 @Composable
 fun SendPaperPlaneIcon(
-    tint: Color = OutlookColors.TextSecondary,
+    tint: Color = ArkivColors.TextSecondary,
     modifier: Modifier = Modifier.size(16.dp),
 ) {
     Canvas(modifier = modifier) {

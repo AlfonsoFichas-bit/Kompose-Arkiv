@@ -1,0 +1,17 @@
+package com.example.komposearkiv.diagram.export
+
+import androidx.compose.ui.text.TextMeasurer
+import com.example.komposearkiv.diagram.canvas.ConnectorRoutingMode
+import com.example.komposearkiv.diagram.canvas.DiagramRenderSnapshot
+
+/**
+ * Exports a diagram snapshot to PNG bytes (mirrors Cairo/DrawEx `RenderDiagram` in `docs/10-pseudocode.md`).
+ */
+expect object DiagramPngExporter {
+    fun exportToPngBytes(
+        snapshot: DiagramRenderSnapshot,
+        textMeasurer: TextMeasurer,
+        routingMode: ConnectorRoutingMode = ConnectorRoutingMode.Orthogonal,
+        paddingPx: Int = 48,
+    ): ByteArray
+}

@@ -27,14 +27,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.komposearkiv.model.FolderGroup
 import com.example.komposearkiv.model.FolderItem
-import com.example.komposearkiv.theme.OutlookColors
+import com.example.komposearkiv.theme.ArkivColors
 import com.example.komposearkiv.ui.icons.AddAccountPersonIcon
 import com.example.komposearkiv.ui.icons.ChevronDownIcon
 import com.example.komposearkiv.ui.icons.ChevronRightIcon
 import com.example.komposearkiv.ui.icons.FolderKindIcon
 
 @Composable
-fun OutlookFolderPane(
+fun ArkivFolderPane(
     groups: List<FolderGroup>,
     expandedGroupIds: Set<String>,
     selectedFolderId: String,
@@ -85,7 +85,7 @@ fun OutlookFolderPane(
                 text = "Add account",
                 fontSize = 12.5.sp,
                 fontWeight = FontWeight.Medium,
-                color = OutlookColors.OutlookBlue,
+                color = ArkivColors.AccentBlue,
             )
         }
     }
@@ -120,7 +120,7 @@ private fun FolderGroupHeader(
             text = title,
             fontSize = 12.5.sp,
             fontWeight = FontWeight.SemiBold,
-            color = OutlookColors.TextPrimary,
+            color = ArkivColors.TextPrimary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -138,7 +138,7 @@ private fun FolderRow(
             .fillMaxWidth()
             .padding(vertical = 1.dp)
             .clip(RoundedCornerShape(5.dp))
-            .background(if (selected) OutlookColors.SelectionBlue else Color.Transparent)
+            .background(if (selected) ArkivColors.SelectionBlue else Color.Transparent)
             .clickable(onClick = onClick)
             .padding(start = 18.dp, end = 10.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -153,7 +153,7 @@ private fun FolderRow(
             text = folder.name,
             fontSize = 12.5.sp,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-            color = OutlookColors.TextPrimary,
+            color = ArkivColors.TextPrimary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
@@ -164,7 +164,7 @@ private fun FolderRow(
                 text = folder.unreadCount.toString(),
                 fontSize = 11.5.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = OutlookColors.OutlookBlue,
+                color = ArkivColors.AccentBlue,
             )
         }
     }
