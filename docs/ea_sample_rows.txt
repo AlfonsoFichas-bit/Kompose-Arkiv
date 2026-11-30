@@ -1,0 +1,25 @@
+===== t_package (first 3 rows) =====
+Package_ID | Name | Parent_ID | CreatedDate | ModifiedDate | Notes | ea_guid | XMLPath | IsControlled | LastLoadDate | LastSaveDate | Version | Protected | PkgOwner | UMLVersion | UseDTD | LogXML | CodePath | Namespace | TPos | PackageFlags | BatchSave | BatchLoad
+1 | Model | 0 | 17/4/2012 00:00:00 | 17/4/2012 00:00:00 | <NULL> | {02BAEABD-6A12-4489-BCA3-8D33C05B81DB} | <NULL> | False | <NULL> | <NULL> | <NULL> | False | <NULL> | <NULL> | False | False | <NULL> | <NULL> | <NULL> | <NULL> | <NULL> | <NULL>
+
+===== t_object (first 3 rows) =====
+Object_ID | Object_Type | Diagram_ID | Name | Alias | Author | Version | Note | Package_ID | Stereotype | NType | Complexity | Effort | Style | Backcolor | BorderStyle | BorderWidth | Fontcolor | Bordercolor | CreatedDate | ModifiedDate | Status | Abstract | Tagged | PDATA1 | PDATA2 | PDATA3 | PDATA4 | PDATA5 | Concurrency | Visibility | Persistence | Cardinality | GenType | GenFile | Header1 | Header2 | Phase | Scope | GenOption | GenLinks | Classifier | ea_guid | ParentID | RunState | Classifier_guid | TPos | IsRoot | IsLeaf | IsSpec | IsActive | StateFlags | PackageFlags | Multiplicity | StyleEx | ActionFlags | EventFlags
+
+===== t_connector (first 3 rows) =====
+Connector_ID | Name | Direction | Notes | Connector_Type | SubType | SourceCard | SourceAccess | SourceElement | DestCard | DestAccess | DestElement | SourceRole | SourceRoleType | SourceRoleNote | SourceContainment | SourceIsAggregate | SourceIsOrdered | SourceQualifier | DestRole | DestRoleType | DestRoleNote | DestContainment | DestIsAggregate | DestIsOrdered | DestQualifier | Start_Object_ID | End_Object_ID | Top_Start_Label | Top_Mid_Label | Top_End_Label | Btm_Start_Label | Btm_Mid_Label | Btm_End_Label | Start_Edge | End_Edge | PtStartX | PtStartY | PtEndX | PtEndY | SeqNo | HeadStyle | LineStyle | RouteStyle | IsBold | LineColor | Stereotype | VirtualInheritance | LinkAccess | PDATA1 | PDATA2 | PDATA3 | PDATA4 | PDATA5 | DiagramID | ea_guid | SourceConstraint | DestConstraint | SourceIsNavigable | DestIsNavigable | IsRoot | IsLeaf | IsSpec | SourceChangeable | DestChangeable | SourceTS | DestTS | StateFlags | ActionFlags | IsSignal | IsStimulus | DispatchAction | Target2 | StyleEx | SourceStereotype | DestStereotype | SourceStyle | DestStyle | EventFlags
+
+===== t_attribute (first 3 rows) =====
+Object_ID | Name | Scope | Stereotype | Containment | IsStatic | IsCollection | IsOrdered | AllowDuplicates | LowerBound | UpperBound | Container | Notes | Derived | ID | Pos | GenOption | Length | Precision | Scale | Const | Style | Classifier | Default | Type | ea_guid | StyleEx
+
+===== t_operation (first 3 rows) =====
+OperationID | Object_ID | Name | Scope | Type | ReturnArray | Stereotype | IsStatic | Concurrency | Notes | Behaviour | Abstract | GenOption | Synchronized | Pos | Const | Style | Pure | Throws | Classifier | Code | IsRoot | IsLeaf | IsQuery | StateFlags | ea_guid | StyleEx
+
+===== t_diagram (first 3 rows) =====
+Diagram_ID | Package_ID | ParentID | Diagram_Type | Name | Version | Author | ShowDetails | Notes | Stereotype | AttPub | AttPri | AttPro | Orientation | cx | cy | Scale | CreatedDate | ModifiedDate | HTMLPath | ShowForeign | ShowBorder | ShowPackageContents | PDATA | Locked | ea_guid | TPos | Swimlanes | StyleEx
+
+===== t_taggedvalue (first 3 rows) =====
+PropertyID | ElementID | BaseClass | TagValue | Notes
+
+===== t_xref (first 3 rows) =====
+XrefID | Name | Type | Visibility | Namespace | Requirement | Constraint | Behavior | Partition | Description | Client | Supplier | Link
+

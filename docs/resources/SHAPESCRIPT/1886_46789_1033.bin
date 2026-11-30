@@ -1,0 +1,664 @@
+Shape PortArrowRightLeft
+{
+	NoShadow = True;
+	Rectangle(0,0,100,100);
+	// Arrow Right To Left
+	MoveTo(20,50);
+	LineTo(80,50);
+	MoveTo(40,30);
+	LineTo(20,50);
+	MoveTo(40,70);
+	LineTo(20,50);
+	Return;
+}
+Shape PortArrowLeftRight
+{
+	NoShadow = True;
+	Rectangle(0,0,100,100);
+	// Arrow Left to Right
+	MoveTo(20,50);
+	LineTo(80,50);
+	MoveTo(60,30);
+	LineTo(80,50);
+	MoveTo(60,70);
+	LineTo(80,50);
+	Return;
+}
+Shape PortArrowBiHorizontal
+{
+	NoShadow = True;
+	Rectangle(0,0,100,100);
+	// Arrow Bidirectional Horizontal
+	MoveTo(20,50);
+	LineTo(40,30);
+	MoveTo(20,50);
+	LineTo(40,70);
+	MoveTo(80,50);
+	LineTo(60,30);
+	MoveTo(80,50);
+	LineTo(60,70);
+	Return;
+}
+Shape PortArrowTopBottom
+{
+	NoShadow = True;
+	Rectangle(0,0,100,100);
+	// Arrow Right To Left
+	// From Top to Bottom
+	MoveTo(50,20);
+	LineTo(50,80);
+	MoveTo(30,60);
+	LineTo(50,80);
+	MoveTo(70,60);
+	LineTo(50,80);
+	Return;
+}
+Shape PortArrowBottomTop
+{
+	NoShadow = True;
+	Rectangle(0,0,100,100);
+	// Arrow Bottom to Top
+	MoveTo(50,20);
+	LineTo(50,80);
+	MoveTo(30,40);
+	LineTo(50,20);
+	MoveTo(70,40);
+	LineTo(50,20);
+	Return;
+}
+Shape PortArrowBiVertical
+{
+	NoShadow = True;
+	Rectangle(0,0,100,100);
+	// Arrow Bidirectional Vertical
+	MoveTo(50,20);
+	LineTo(30,40);
+	MoveTo(50,20);
+	LineTo(70,40);
+	MoveTo(50,80);
+	LineTo(30,60);
+	MoveTo(50,80);
+	LineTo(70,60);
+	Return;
+}
+
+
+shape ParameterConstraint
+{
+	DefSize(16,16);
+	Rectangle(0,0,100,100);
+	Return;
+}
+
+
+shape SouthEastLabel
+{
+	SetOrigin("SE",0,0);
+	if(hasproperty("propertytype",""))
+	{
+		printwrapped("#name#");
+	}
+	else
+	{
+		printwrapped("#name# : #propertytype#");
+	}
+	if(hasproperty("multiplicity",""))
+	{
+	}
+	else
+	{
+		println("");
+		println("[#multiplicity#]");
+	}
+	Return;
+}
+
+shape RelatedElement
+{
+	if(HasProperty("Element.IsVisible", "False"))
+	{
+		if(HasProperty("Connector.Target.Type", "Requirement"))
+		{
+			if(HasProperty("Element.IsSource"))
+			{
+				if(HasProperty("Connector.Stereotype", "Satisfy"))
+				{
+					SetCompartmentName("satisfiedBy");
+				}
+				else if(HasProperty("Connector.Stereotype", "Verify"))
+				{
+					SetCompartmentName("verifiedBy");
+				}
+				else if(HasProperty("Connector.Stereotype", "refine"))
+				{
+					SetCompartmentName("refinedBy");
+				}
+				else if(HasProperty("Connector.Stereotype", "Trace"))
+				{
+					SetCompartmentName("tracedTo");
+				}
+				else if(HasProperty("Connector.Stereotype", "deriveReqt"))
+				{
+					SetCompartmentName("derivedFrom");
+				}
+			}
+		}
+		
+		if(HasProperty("Element.Type", "Requirement"))
+		{
+			if(HasProperty("Element.IsTarget"))
+			{
+				if(HasProperty("Connector.Source.Type", "Requirement"))
+				{
+					if(HasProperty("Connector.Stereotype", "deriveReqt"))
+					{
+						SetCompartmentName("derived");
+					}
+					else if(HasProperty("Connector.Stereotype", "copy"))
+					{
+						SetCompartmentName("master");
+					}
+				}
+			}
+		}
+	
+
+		if(HasProperty("Connector.Stereotype", "Satisfy"))
+		{
+			if(HasProperty("Element.IsTarget"))
+			{
+				SetCompartmentName("satisfies");
+			}
+		}
+		else if(HasProperty("Connector.Stereotype", "Verify"))
+		{
+			if(HasProperty("Element.IsTarget"))
+			{
+				SetCompartmentName("verifies");
+			}
+		}
+		else if(HasProperty("Connector.Stereotype", "Refine"))
+		{
+			if(HasProperty("Element.IsTarget"))
+			{
+				SetCompartmentName("refines");
+			}
+		}
+		else if(HasProperty("Connector.Stereotype", "Trace"))
+		{
+			if(HasProperty("Element.IsTarget"))
+			{
+				SetCompartmentName("tracedFrom");
+			}
+		}
+		else if(HasProperty("Connector.Stereotype", "Allocate"))
+		{
+			if(HasProperty("Element.IsSource"))
+			{
+				SetCompartmentName("allocatedFrom");
+			}
+			else if(HasProperty("Element.IsTarget"))
+			{
+				SetCompartmentName("allocatedTo");
+			}
+		}
+		
+		if(HasProperty("Element.Type", "Requirement"))
+			AppendCompartmentText("#SS#requirement#ES# ");
+		else if(HasProperty("Connector.Stereotype", "Allocate"))
+		{
+			AppendCompartmentText("#SS##Element.DisplayType##ES# ");
+		}
+		
+		AppendCompartmentText("#Element.Name#");
+
+		if(HasProperty("Element.Classifier",""))
+		{
+			if(HasProperty("Element.PropertyType",""))
+			{
+			}
+			else
+			{
+				AppendCompartmentText(": #Element.PropertyType#");
+			}
+		}
+		else
+		{
+			AppendCompartmentText(": #Element.Classifier.Name#");
+		}
+	}
+}
+
+shape ChildElement
+{
+	if(hasproperty("parent.type", "requirement"))
+	{
+	}
+	//BJS C12069441. Added IsVisible
+	else if(hasproperty("IsVisible", "false"))
+	{
+		if(hasproperty("type","Part"))
+		{
+			if(hasproperty("Stereotype", "AdjunctProperty"))
+			{
+				SetCompartmentName("adjunct");
+			}
+			else
+			if(hasproperty("Stereotype", "PhSConstant"))
+			{
+				SetCompartmentName("phs constants");
+			}
+			else
+			if(hasproperty("Stereotype", "PhSVariable"))
+			{
+
+				if(hasproperty("Stereotype", "flowProperty"))
+				{
+					if(hastag("isconserved","false"))
+						SetCompartmentName("signal flows");
+					else
+						SetCompartmentName("phs variables");
+				}
+				else
+					SetCompartmentName("phs variables");
+				if(hastag("isconserved","true"))
+				{
+					AppendCompartmentText(" {isConserved}");
+				}
+			}
+			else
+			if(hasproperty("IsCompositeProperty", "true"))
+			{
+				SetCompartmentName("parts");
+				if(hasproperty("stereotype",""))
+				{
+				}
+				else
+				{
+					AppendCompartmentText(" #SS##STEREOTYPE##ES#");
+				}
+			}
+			else
+			if(hasproperty("stereotype","participantProperty"))
+			{
+				SetCompartmentName("participants");
+			}
+			//BJS C12069441. Added flowProperty
+			else
+			if(hasproperty("stereotype","FlowProperty"))
+			{
+				SetCompartmentName("flow properties");
+			}
+			else
+			if(hasproperty("propertytype.metatype","valueType"))
+			{
+				SetCompartmentName("values");
+
+				// NFC C13051847: display stereotype in values compartment
+				if(hasproperty("stereotype",""))
+				{
+				}
+				else
+				{
+					AppendCompartmentText(" #SS##STEREOTYPE##ES#");
+				}
+			}
+			else
+			if(hasproperty("isReference","-1"))
+			{
+				SetCompartmentName("references");
+
+				// NFC C13051847: display stereotype in references compartment
+				if(hasproperty("stereotype",""))
+				{
+				}
+				else
+				{
+					AppendCompartmentText(" #SS##STEREOTYPE##ES#");
+				}
+			}
+			else
+			if(hasproperty("stereotype","constraintProperty"))
+			{
+				SetCompartmentName("constraints");
+			}
+			else
+			if(hasproperty("stereotype","ConstraintParameter"))
+			{
+				SetCompartmentName("parameters");
+			}
+			//VKN - C13021554 - Added DirectedFeatures
+			else
+			if(hasproperty("stereotype","DirectedFeature"))
+			{
+				SetCompartmentName("directed features");
+			}
+			else
+			if(hasproperty("stereotype","BoundReference"))
+			{
+				SetCompartmentName("bound references");
+			}
+			else
+			if(hasproperty("stereotype",""))
+			{
+				if(hasproperty("parent.stereotype","constraint,objectivefunction"))
+					SetCompartmentName("parameters");
+				else
+					SetCompartmentName("properties");
+			}
+			else
+			{	// NFC: stereotype must be in «»
+				SetCompartmentName("#SS##stereotype##ES#");
+			}
+			
+			if(hasproperty("stereotype","participantProperty"))
+			{
+				if(hasTag("end"))
+				{
+					AppendCompartmentText(" {end=#tag:end#}");
+				}
+			}
+
+			//VKN - C13021554 - Added DirectedFeatures
+			if(hastag("featuredirection", "provided"))
+			{
+				AppendCompartmentText(" prov");
+			}
+			else
+			if(hastag("featuredirection", "required"))
+			{
+				AppendCompartmentText(" reqd");
+			}
+			else
+			if(hastag("featuredirection", "providedrequired"))
+			{
+				AppendCompartmentText(" provreqd");
+			}
+			if(hastag("direction"))
+			{
+				AppendCompartmentText(" #tag:direction#");
+			}
+			
+			if(hasproperty("stereotype","BoundReference"))
+			{
+				AppendCompartmentText("{ /bindingPath = #BINDINGPATH#");
+				if(hastag("lower", ""))
+				{
+					if(hastag("upper",""))
+					{
+					}
+					else
+					{
+						AppendCompartmentText(" ; upper = #tag:upper#");
+					}
+				}
+				else
+				{
+					if(hastag("upper",""))
+					{
+						AppendCompartmentText(" ; lower = #tag:lower#");
+					}
+					else
+					{
+						AppendCompartmentText(" ; lower = #tag:lower# ; upper = #tag:upper#");
+					}
+				}
+				
+				AppendCompartmentText(" }");
+			}
+			
+			if(hasproperty("stereotype", "boundreference"))
+			{
+			
+			}
+			else if(hasproperty("stereotype", "endpathmultiplicity"))
+			{
+				if(hastag("lower", ""))
+				{
+					if(hastag("upper", ""))
+					{
+					
+					}
+					else
+					{
+						AppendCompartmentText("{ upper = #tag:upper# }");
+					}
+				}
+				else
+				{
+					if(hastag("upper", ""))
+					{
+						AppendCompartmentText("{ lower = #tag:lower# } ");
+					}
+					else
+					{
+						AppendCompartmentText("{ lower = #tag:lower# ; upper = #tag:upper# }");
+					}
+				}
+			}
+			
+			if(hasproperty("isInherited", "true"))
+			{
+				if(hasproperty("isDerivedUnion", "1"))
+					AppendCompartmentText(" ^/#QUALIFIEDNAME#");
+				else if(hasproperty("isDerived", "1"))
+					AppendCompartmentText(" ^/#QUALIFIEDNAME#");
+				else
+					AppendCompartmentText(" ^#qualifiedname#");
+			}
+			else
+			{
+				if(hasproperty("isDerivedUnion", "1"))
+					AppendCompartmentText(" /#QUALIFIEDNAME#");
+				else if(hasproperty("isDerived", "1"))
+					AppendCompartmentText(" /#QUALIFIEDNAME#");
+				else
+					AppendCompartmentText(" #qualifiedname#");
+			}
+			
+			if(hasproperty("multiplicity",""))
+			{
+			}
+			else if(hasproperty("stereotype","participantProperty"))
+			{
+				
+			}
+			else
+			{
+				AppendCompartmentText("[#MULTIPLICITY#]");
+			}
+
+			if(hasproperty("default",""))
+			{
+			}
+			else
+			{
+				AppendCompartmentText(" = #default#");
+				if(hasproperty("unit",""))
+				{
+				}
+				else
+				{
+					AppendCompartmentText(" {unit=#unit#}");
+				}
+			}
+			
+			if(hasproperty("propertystring","true"))
+			{
+				if(hasproperty("Stereotype", "PhSConstant")) 
+				{
+				}
+				else
+				{
+					AppendCompartmentText(" #propertystring#");
+				}
+			}
+		}
+		else
+		if(hasproperty("type","Port"))
+		{
+		SetCompartmentName("Ports");
+			if(hasproperty("stereotype","FlowPort"))
+			{
+				SetCompartmentName("flow ports");
+			}
+			else if(hasproperty("stereotype","constraintProperty"))
+			{
+				SetCompartmentName("constraints");
+			}
+			else if(hasproperty("stereotype", "constraintParameter"))
+			{
+				SetCompartmentName("parameters");
+			}
+			else if(hasproperty("stereotype","FullPort"))
+			{
+				SetCompartmentName("full ports");
+			}
+			else if(hasproperty("stereotype","ProxyPort"))
+			{
+				SetCompartmentName("proxy ports");
+			}
+			else
+			{
+				SetCompartmentName("ports");
+			}
+
+			if(hastag("direction"))
+			{
+				AppendCompartmentText(" #tag:direction#");
+			}
+			AppendCompartmentText(" #qualifiedname#");
+			
+			if(hasproperty("stereotype", "adjunctproperty"))
+			{
+				if(hastag("principal",""))
+				{
+				}
+				else
+				{
+					AppendCompartmentText(" {#tag:principal#}");
+				}
+			}
+			// NFC C14063448: added multiplicity
+			if(hasproperty("multiplicity",""))
+			{
+			}
+			else
+			{
+				AppendCompartmentText("[#multiplicity#]");
+			}
+			if(hasproperty("default",""))
+			{
+			}
+			else
+			{
+				AppendCompartmentText(" = #default#");
+				if(hasproperty("unit",""))
+				{
+				}
+				else
+				{
+					AppendCompartmentText(" {unit=#unit#}");
+				}
+			}
+			// NFC C14063448: moved {conjugated} to the end
+			if(HasProperty("isConjugated","-1"))
+			{
+				AppendCompartmentText(" {conjugated}");
+			}
+		}
+		else
+		if(HasProperty("type","StateMachine"))
+		{
+			if(HasProperty("isClassifierBehavior", "true"))
+			{
+				SetCompartmentName("classifier behavior");
+			}
+			else
+			{
+				SetCompartmentName("owned behaviors");
+			}
+
+			if(HasProperty("stereotype",""))
+			{
+				if(HasProperty("parameterstring", "false"))
+				{
+					AppendCompartmentText("#SS#stateMachine#ES# #NAME# ()");
+				}
+				else
+				{
+					AppendCompartmentText("#SS#stateMachine#ES# #NAME# (#PARAMETERSTRING#)");
+				}
+			}
+			else
+			{
+				if(HasProperty("parameterstring", "false"))
+				{
+					AppendCompartmentText("#SS##STEREOTYPE##ES# #NAME# ()");
+				}
+				else
+				{
+					AppendCompartmentText("#SS##STEREOTYPE##ES# #NAME# (#PARAMETERSTRING#)");
+				}
+			}
+		}
+		else
+		if(HasProperty("type","Activity"))
+		{
+			if(HasProperty("isClassifierBehavior", "true"))
+			{
+				SetCompartmentName("classifier behavior");
+			}
+			else
+			{
+				SetCompartmentName("owned behaviors");
+			}
+
+			if(HasProperty("stereotype",""))
+			{
+				if(HasProperty("parameterstring","false"))
+				{
+					AppendCompartmentText("#SS#activity#ES# #NAME# ()");
+				}
+				else
+				{
+					AppendCompartmentText("#SS#activity#ES# #NAME# (#PARAMETERSTRING#)");
+				}
+			}
+			else
+			{
+				if(HasProperty("parameterstring", "false"))
+				{
+					AppendCompartmentText("#SS##STEREOTYPE##ES# #NAME# ()");
+				}
+				else
+				{
+					AppendCompartmentText("#SS##STEREOTYPE##ES# #NAME# (#PARAMETERSTRING#)");
+				}
+			}
+		}
+		else
+		if(HasProperty("type","Interaction"))
+		{
+			if(HasProperty("isClassifierBehavior", "true"))
+			{
+				SetCompartmentName("classifier behavior");
+			}
+			else
+			{
+				SetCompartmentName("owned behaviors");
+			}
+
+			if(HasProperty("stereotype",""))
+			{
+				AppendCompartmentText("#SS#interaction#ES# #NAME#");
+			}
+			else
+			{
+				AppendCompartmentText("#SS##STEREOTYPE##ES# #NAME#");
+			}
+		}
+	}
+}
+
+  

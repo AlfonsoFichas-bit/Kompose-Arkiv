@@ -1,0 +1,248 @@
+// XML nBNF Grammar
+
+caseSensitive();
+
+delimiters(<DELIMITER>);
+lex(<TOKENS>);
+
+parse(<document>);
+// parse(<TOKENS>*);
+
+// Lexer rules
+<DELIMITER>								::= <CHAR>;
+
+<TOKENS>								::= <COMMENT> |
+											token(<CHAR>);
+
+<COMMENT>								::= "<!--" skip("-->", "---") "-->";
+
+<CHAR>									::= <WHITESPACE> | 
+											<NAME_CHAR> |
+											U+0x1..U+0xFFFD;
+
+<WHITESPACE>							::= " "  | "\r" | "\n" | "\t";
+
+<NAME_START_CHAR>						::=	":" | "A".."Z" | "_" | "a".."z" | 
+											U+0xC0..U+0xD6 |
+											U+0xD8..U+0xF6 |
+											U+0xF8..U+0x2FF |
+											U+0x370..U+0x37D |
+											U+0x37F..U+0x1FFF |
+											U+0x200C..U+0x200D |
+											U+0x2070..U+0x218F |
+											U+0x2C00..U+0x2FEF | 
+											U+0x3001..U+0xD7FF |
+											U+0xF900..U+0xFDCF |
+											U+0xFDF0..U+0xFFFD;// |
+											// U+0x10000..U+0xEFFFF;
+
+<NAME_CHAR>								::= <NAME_START_CHAR> | "-" | "." | "0".."9" | U+0xB7 | U+0x0300..U+0x036F | U+0x203F..U+0x2040;
+
+// ***
+// * Parser rules
+// ***
+
+// Whitespace
+<S>										::= <WHITESPACE>*;
+
+// Names and tokens
+<names>									::=	<name> (" " <name>)*;
+
+<name>									::=	<NAME_START_CHAR> <NAME_CHAR>*;
+
+<nmTokens>								::=	<nmToken> (" " <nmToken>)*;
+
+<nmToken>								::=	<NAME_CHAR>+;
+
+// Literals
+<entityValue>							::=	attribute("VALUE", "\"" except(<peReference> | <reference> | <CHAR>, "\"")* "\"" |
+											"\'" except(<peReference> | <reference> | <CHAR>, "\'")* "\'");
+
+<attValue>								::=	"\""
+											(
+												attribute("VALUE", except(<reference> | <CHAR>, "\"")*) | 
+												attributeEx("VALUE", "")
+											) 
+											"\"" |
+
+											"\'"
+											(
+												attribute("VALUE", except(<reference> | <CHAR>, "\'")*) | 
+												attributeEx("VALUE", "")
+											) 
+											"\'";
+
+<systemLiteral>							::=	"\"" skip("\"") "\"" | 
+											"\'" skip("\'") "\'";
+
+<pubIdLiteral>							::=	"\"" skip("\"") "\"" |
+											"\'" skip("\'") "\'";
+
+// Character data
+<charData>								::= skip("<" | "&" | "]" "]" ">"); // except(<CHAR>, "<" | "&" | "]" "]" ">")*;
+
+// Processing instructions
+<PI>									::= "<" "?" <piTarget> skip("?" ">") "?" ">";
+
+<piTarget>								::= <name>;
+
+// Language root
+<document>								::=	<prolog> <element> <misc>* <WHITESPACE>*;
+
+// Prolog
+<prolog>								::= [<xmlDecl> <misc>* [<S> <docTypeDecl> <S> <misc>*]];
+
+<xmlDecl>								::= "<" "?" "x" "m" "l" <S> <versionInfo> [<S> <encodingDecl>] [<S> <standaloneDecl>] <S> "?" ">";
+
+<versionInfo>							::= "v" "e" "r" "s" "i" "o" "n" <S> "=" <S> ("\'" skip("\'") "\'" | "\"" skip("\"") "\"");
+
+<misc>									::= <S> <PI>;
+
+// Document type
+<docTypeDecl>							::= node ("DOCTYPE", "<" "!" "D" "O" "C" "T" "Y" "P" "E" <S> <name> [<S> <externalId>] [<S> "[" <intSubset> "]"] ">");
+
+<intSubset>								::= <S> ( <markupDecl> <S> | <declSep> <S> )*;
+
+<declSep>								::= <peReference>;
+
+<markupDecl>							::= <elementDecl> | <attListDecl> | <entityDecl> | <notationDecl> | <PI>;
+
+// External subset
+<extSubset>								::= [<textDecl>] <extSubsetDecl>;
+
+<extSubsetDecl>							::= (<markupDecl> | <conditionalSect> | <declSep>)*;
+
+// Standalone document declaration
+<standaloneDecl>						::= "s" "t" "a" "n" "d" "a" "l" "o" "n" "e" <S> "=" <S> (("\'" skip("\'") "\'") | ("\"" skip("\"") "\""));
+
+// Elements
+//<element>								::= <S> node("ELEMENT", <emptyElementTag>) |
+//											<S> node("ELEMENT", <startTag> <S> <content> <S> <endTag>);
+
+//<emptyElementTag>						::= "<" <S> attribute("NAME", <name>) <elementAttribute>* <S> "/" ">";
+
+//<startTag>								::= "<" <S> attribute("NAME", <name>) <elementAttribute>* <S> ">";
+
+<element>								::= preProcess(<tagStart>,
+												node("XMLELEMENT", <?> "/" ">") |
+												node("XMLELEMENT", <?> ">" <S> <content> <S> <endTag>));
+
+<tagStart>								::= <S> "<" <S> attribute("NAME", <name>) <elementAttribute>* <S>;
+
+
+
+<content>								::= [<charData>] ((<element> | <reference> | <cdSect> | <PI>) [<charData>])*;
+
+<endTag>								::= "<" "/" <S> <name> <S> ">";
+
+<elementAttribute>						::= node("XMLATTRIBUTE", <S> attribute("NAME", <name>) <S> "=" <S> <attValue>);
+
+// CDATA sections
+<cdSect>								::= <cdStart> <cData> <cdEnd>;
+
+<cdStart>								::= "<" "!" "[" "C" "D" "A" "T" "A" "[";
+
+<cData>									::= skip("]" "]" ">");
+
+<cdEnd>									::= "]" "]" ">";
+
+// Element type declarations
+<elementDecl>							::= "<" "!" "E" "L" "E" "M" "E" "N" "T" <S> <name> <S> <contentSpec> <S> ">"
+										| "<" "!" "E" "L" "E" "M" "E" "N" "T" <S> "%" <S> <name> <S> ";" <S> <contentSpec> <S> ">";
+
+<contentSpec>							::= "E" "M" "P" "T" "Y" | "A" "N" "D" | <mixed> | <children>;
+
+<mixed>									::= "(" <S> "#" "P" "C" "D" "A" "T" "A" <S> ("|" <S> <name>)* ")" <S> "*"<S> |
+											"(" <S> "#" "P" "C" "D" "A" "T" "A" <S> ")"<S>;
+
+<children>								::= (<choice> | <sequence>) ["?" | "*" | "+"];
+
+<choice>								::= "(" <cp> ("," <cp>)+ ")";
+
+<sequence>								::= "(" <cp> ("," <cp>)* ")";
+
+<cp>									::= (<name> | <choice> | <sequence>) ["?" | "*" | "+"];
+
+// Attribute list declarations
+<attListDecl>							::= node( "ATTLIST", "<" "!" "A" "T" "T" "L" "I" "S" "T" <S> attribute("NAME", <name>) <attDef>* ">");
+
+<attDef>								::= <S> <name> <S> <attType> <S> <defaultDecl> <S>;
+
+<attType>								::= <stringType> | <tokenizedType> | <enumeratedType>;
+
+<stringType>							::= "C" "D" "A" "T" "A";
+
+<tokenizedType>							::= "I" "D" |
+											"I" "D" "R" "E" "F" |
+											"I" "D" "R" "E" "F" "S" |
+											"E" "N" "T" "I" "T" "Y" |
+											"E" "N" "T" "I" "T" "I" "E" "S" |
+											"N" "M" "T" "O" "K" "E" "N" |
+											"N" "M" "T" "O" "K" "E" "N" "S";
+
+// Notation declaration
+<notationDecl>							::= "<" "!" "N" "O" "T" "A" "T" "I" "O" "N" <S> <name> <S> (<externalId> | <publicId>) <S> ">";
+
+<publicId>								::= "P" "U" "B" "L" "I" "C" <S> <pubIdLiteral>;
+
+// Enumerated attribute types
+<enumeratedType>						::= <notationType> | <enumeration>;
+
+<notationType>							::= "N" "O" "T" "A" "T" "I" "O" "N" <S> "(" <S> <name> <S> ("|" <S> <name> <S>)* ")";
+
+<enumeration>							::= "(" <nmToken> ("|" <nmToken>)*;
+
+// Attribute defaults
+<defaultDecl>							::= "#" "R" "E" "Q" "U" "I" "R" "E" "D" |
+											"#" "I" "M" "P" "L" "I" "E" "D" |
+											["#" "F" "I" "X" "E" "D"] <S> <attValue>;
+
+// Conditional section
+<conditionalSect>						::= <includeSect> | <ignoreSect>;
+
+<includeSect>							::= "<" "!" "[" "I" "N" "C" "L" "U" "D" "E" <S> "[" <S> <extSubsetDecl> <S> "]" <S> "]" <S> ">";
+
+<ignoreSect>							::= "<" "!" "[" "I" "G" "N" "O" "R" "E" <S> "[" <S> <ignoreSectContents>* <S> "]" <S> "]" <S> ">";
+
+<ignoreSectContents>					::= <ignore> ("<" "!" "[" <ignoreSectContents> "]" "]" ">" <ignore>)*;
+
+<ignore>								::= skip("<" "!" "[" | "]" "]" ">");	// I think this is sposed to stop nested sections
+
+// References
+<reference>								::= <charRef> | <entityRef>;
+
+// Character references
+<charRef>								::= "&" "#" "0".."9"+ ";" | "&" "#" "x" ("0".."9" | "a".."f" | "A".."F")+ ";";
+
+// Entity reference
+<entityRef>								::= "&" <name> ";";
+
+<peReference>							::= "%" <name> ";";
+
+// Entity declaration
+<entityDecl>							::= <geDecl> | <peDecl>;
+
+<geDecl>								::= node("ENTITY", "<" "!" "E" "N" "T" "I" "T" "Y" <S> attribute ("NAME", <name>) <S> <entityDef> ">");
+
+<entityDef>								::= <entityValue> | <externalId> [<nDataDecl>];
+
+<peDecl>								::= node("ENTITY", "<" "!" "E" "N" "T" "I" "T" "Y" <S> "%" <S> attribute ("NAME", <name>) <S> <peDef> <S> ">");
+
+<peDef>									::= <entityValue> | <externalId>;
+
+// External entities
+<externalId>							::= "S" "Y" "S" "T" "E" "M" <S> <systemLiteral> |
+											"P" "U" "B" "L" "I" "C" <S> <pubIdLiteral> <S> <systemLiteral>;
+
+<nDataDecl>								::= "N" "D" "A" "T" "A" <S> <name>;
+
+<textDecl>								::= "<" "?" "x" "m" "l" [<versionInfo>] <encodingDecl> "?" ">";
+
+// This rule seems to be unreferenced..  Where should it be referenced from?!
+<extParsedEnt>							::= [<textDecl>] <content>;
+
+// Encoding declaration
+<encodingDecl>							::= "e" "n" "c" "o" "d" "i" "n" "g" <S> "=" <S> ("\'" <encName> "\'" | "\"" <encName> "\"");
+
+<encName>								::= ("A".."Z" | "a".."z") ("A".."Z" | "a".."z" | "0".."9" | "." | "_" | "-")*;
+  

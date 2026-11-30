@@ -1,0 +1,312 @@
+#case sensitive
+
+#delimiter "\n"
+#delimiter "\r"
+#delimiter "\t"
+#delimiter " "
+#delimiter "~"
+#delimiter "`"
+#delimiter "!"
+#delimiter "@"
+#delimiter "#"
+#delimiter "$"
+#delimiter "%"
+#delimiter "^"
+#delimiter "&"
+#delimiter "*"
+#delimiter "("
+#delimiter ")"
+#delimiter "-"
+#delimiter "+"
+#delimiter "="
+#delimiter "{"
+#delimiter "["
+#delimiter "}"
+#delimiter "]"
+#delimiter ";"
+#delimiter ":"
+#delimiter "\\"
+#delimiter "\'"
+#delimiter "\""
+#delimiter ","
+#delimiter "<"
+#delimiter ">"
+#delimiter "/"
+#delimiter "?"
+#delimiter "|"
+#delimiter "."
+
+#whitespace " "
+#whitespace "\r"
+#whitespace "\t"
+#whitespace "\n"
+
+#indent tab = 8
+#continue "\\"
+//#continue "#", "\r\n"	// these can have any indentation with no effect, most of the time
+// noindent keyword..?
+#continue noindent "#", "\n"
+// where does that go in the context structure..?
+// different action?
+#continue "\"\"\"", "\"\"\"", <stringEscape>
+#continue "\'\'\'", "\'\'\'", <stringEscape>
+#continue "\"", "\"", <stringEscape>
+#continue "\'", "\'", <stringEscape>
+#continue balanced "(", ")", <codeEscape>
+#continue balanced "{", "}", <codeEscape>
+#continue balanced "[", "]", <codeEscape>
+
+<skip>					::= <lineCommentBlock:COMMENT> | <lineContinue>;
+
+<lineCommentBlock>			::= <lineComment>+;
+<lineComment>				::= "#" <*> "\n";
+<lineContinue>				::= "\\" "\n";
+
+<codeEscape>				::= <skip> | <literalString> | <string>;
+<stringEscape>				::= "\\\"" | "\\\'" | "\\\\";
+<strongCodeEscape>			::= <codeEscape> | <arrayExpression>;
+
+<expressionList>			::= <expression> ("," <expression>)*;
+
+// can have parenthesis (incl params) in the middle of a qualified name..?
+// But shouldn't.  It's an expression if it is.  Neither should there be <qualifiedNameArray>
+// SJM 810:C07010592. Finally found a situation where having the array in the qualified name causes
+// an issue.  Have created a separate rule without it which is called where I know arrays shouldn't
+// appear.
+<qualifiedName>				::= <identifier> ("." <identifier>)*;
+<qualifiedNameWithArray>    ::= <identifier> <qualifiedNameArray>* ("." <identifier> <qualifiedNameArray>*)*;
+<qualifiedNameArray>		::= "[" <**codeEscape> "]";
+
+<string>				::= ["u"] "\"\"\"" <*stringEscape> "\"\"\""
+					| ["u"] "\'\'\'" <*stringEscape> "\'\'\'"
+					| ["u"] "\"" <*stringEscape> "\""
+					| ["u"] "\'" <*stringEscape> "\'";
+
+<literalString>				::= "r" "\"\"\"" <*> "\"\"\""
+					| "r" "\'\'\'" <*> "\'\'\'"
+					| "r" "\"" <*> "\""
+					| "r" "\'" <*> "\'";
+
+// Use character map for this?
+// SJM_MNM 900: Add support for Long Integer literals					
+<literalNumber>		::= {{ "0" "x" ({"0".."9", "A" .. "F", "a" .. "f"})*[("L"|"l")]}}
+// SJM 852:C09125793. Add support for octal and binary literals.
+					| {{ "0" "o" ({"0".."8"})*[("L"|"l")]}}
+					| {{ "0" "b" ({"0", "1"})*[("L"|"l")]}}
+					| {{ ({"0".."9"})* [("L"|"l"|"J"|"j")]}};
+
+// SJM_MNM 900: Add support for Complex Floating Point literals		(Based on CPP grammar)			
+<FloatingPointLiteral>	::= <digits> "." [<floatAfterPoint>]
+						| "." <floatAfterPoint2>
+						| <floatWithoutPoint>;
+<floatAfterPoint>   ::= {{ <digits>* [<exponentChar> <digits>+] [<floatTypeChar>]}}
+					| {{ <digits>* <exponentChar> }} <sign> {{ <digits>+ [<floatTypeChar>]}};
+<floatAfterPoint2>  ::= {{ <digits>+ [<exponentChar> <digits>+] [<floatTypeChar>]}}
+					| {{ <digits>+ <exponentChar> }} <sign> {{ <digits>+ [<floatTypeChar>]}};
+<floatWithoutPoint>  ::= {{ <digits>+ <exponentChar> <digits>+ [<floatTypeChar>]}}
+					| {{ <digits>+ <exponentChar> }} <sign> {{ <digits>+ [<floatTypeChar>]}}
+					| {{ <digits>+ <floatTypeChar>}};
+<exponentChar>      ::= {"E", "e"};
+<floatTypeChar>     ::= {"J", "j"};
+<sign>              ::= {"+", "-"};
+<digits>			::= {"0" .. "9"};
+
+					
+<root>					::= <fileScope>*;
+
+<fileScope>				::= <statementList>;
+
+<classDefinition:CLASS>			::= <classDeclaration> <classBody>;
+<classDeclaration:DECLARATION>		::= <classDecorators> "class" <qualifiedName:name> [<classInheritance>] ":";
+// SJM 853:C10025987. Contents optional.
+<classInheritance>			::= "(" [<classParent> ("," <classParent>)* [","]] ")";
+<classBody>				::= <indent> <documentationString> <classBody2>
+					| <statementListAsBody>;
+<classBody2:BODY>			::= <fileScope>* <dedent> <"":INSERT_POSITION>;
+// SJM 810:C07010592. A parent can be any expression (which is probably where
+// the array in qualified name thing came from) though in general will just be a
+// class name.  Just whack the lot into the name.
+<classParent:PARENT>			::= <expression:NAME>;
+<statementListAsBody:BODY>      ::= <statementList>;
+
+<methodDefinition:METHOD>		::= <methodHeader> <methodBody>;
+// SJM 852:C09125793. Add support for annotations.
+<methodHeader:DECLARATION>		::= <methodDecorators> "def" <scopedIdentifier> "(" [<parameterList>] ")" <methodAnnotation> ":";
+<methodBody>				::= <indent> <documentationString> <*blockSkip:CODE> <dedent> | <statementList:CODE>;
+<blockSkip>                 ::= <indent> <*blockSkip> <dedent>;
+
+<argumentList>				::= <argument>  ("," <argument> )* [","];
+<parameterList>				::= <parameter> ("," <parameter>)* [","];
+//MMA C11088481. Fix the issue: Python parameter's notation, default argument of lambda expression, and their combination
+<lambdaParameterList:IGNORE>::= <lambdaParameter> ("," <lambdaParameter>)* [","];
+
+
+<argument>				::= <string>+ | <literalString>+ | <namedArgument> | <expression>;
+<namedArgument>				::= ("*")* <qualifiedNameWithArray> ["(" [<parameterList>] ")"] "=" <expression>;
+<parameter>				::= <parameterDeclaration>
+// Although this is essentially one array parameter I think it's more useful to map it as n parameters.
+					| "(" [<parameterList>] ")";
+// SJM 852:C09125793. Add support for annotations.
+// SZ C18078346. Changed parameter annotation to be optional. 
+<parameterDeclaration:parameter>	::= ("*")* <qualifiedNameWithArray:name> ["(" [<parameterList>] ")"] [<parameterAnnotation>] ["=" <expression:default>];
+//MMA C11088481. lambdaParameter can not have annotation
+<lambdaParameter>					::= ("*")* <qualifiedNameWithArray:name> ["(" [<parameterList>] ")"]  ["=" <expression:default>];
+
+//MMA C11088481. If annotation exist, use annotation as type; if not exist, use "var" as type
+// SZ C18078346. Stop using "var" as parameter type when type does not exist (parameter type "t_operationparams.Type" is nullable) 
+//				 This is to better support Python code generation/synchronization.  
+<parameterAnnotation:TYPE>          ::= ":" <annotatedType>;
+
+//MMA C11088481. Python parameter's notation should use Expression2 directly, detail analysis please refer to change ID
+<annotatedType>              ::= <Expression2:NAME>;
+// SZ C18078346. Added type context to pick-up the type hint. 
+<methodAnnotation:TYPE>                ::= ["->" <annotatedType>];
+
+<statementList>				::= <statement> (";" <statement>)* [";"];
+<statement>				::= <blockStatement>
+					| <simpleStatement>;
+
+
+// SZ C13122606. Modified import statement definition according to official grammar 'import_stmt' definition to allow it parse all different Python import statements. 
+//				 Also changed context attribute name from 'LOCATION' to 'NAMEPART' so that EA can create link correctly.
+//				 (Refer to "http://docs.python.org/2/reference/simple_stmts.html#the-import-statement" for 'import_stmt' definition)
+//
+//MMA C11088451. compared with official python grammar, python allow (".")* as prefix or just (".")+
+//
+<importStatement> 		::= "import" <importModule> ("," <importModule>)* 
+							| "from" <fromModule> "import" <importList>;
+<importModule:import>	::= <module> ["as" <identifier>];
+<fromModule:import>		::= (".")+ <module> | (".")+ | <module>; // SZ - it must be this order for greedy parser.
+<importList>			::= ["("] <importItem> ("," <importItem>)* [","] [")"] | <"*">;
+<importItem>			::= <identifier> ["as" <identifier>];
+<module>				::= "." <fail> | "import" <fail> | <identifier:NAMEPART> ("." <identifier:NAMEPART>)* ;
+
+<blockStatement>			::= <ifBlock> | <whileBlock> | <forBlock> | <tryBlock>
+					| <methodDefinition> | <classDefinition>
+					| <indent> <**> <dedent>;
+
+<simpleStatement>			::= <assertStatement>
+					| <importStatement>
+					| <passStatement>
+					| <printStatement>
+					| <returnStatement>
+					| <delStatement>
+					| <execStatement>
+					| <globalStatement>
+					| <raiseStatement>
+// SJM 852:C09125793. Add support for nonlocal.
+					| <nonlocalStatement>
+					//| <literal>
+					//| <functionCall>
+					| <variableDeclaration>
+					// Putting this here is necessary, but it also stuffs things up.
+					| <expression>
+;
+
+<assertStatement>			::= "assert" <expressionList>;
+<delStatement>				::= "del" <expressionList>;
+<execStatement>				::= "exec" <string> ["in" <identifier>];
+<globalStatement>			::= "global" <identifier> ("," <identifier>)*;
+<passStatement:BODY>		::= <"pass":PASS>;
+<printStatement>			::= "print" <*strongCodeEscape> "\n";
+// SJM 852:C09125793. Added "from"
+<raiseStatement>			::= "raise" <expressionList> ["from" <expression>];
+<returnStatement>			::= "return\n" | "return" <expressionList>;
+// SJM 852:C09125793. Add support for nonlocal.
+<nonlocalStatement>			::= "nonlocal" <identifier> ("," <identifier>)* ["=" (<target_list> "=")+ <expressionList>]
+                      | "nonlocal" <identifier> <AssignmentOperator> <expressionList>;
+<target_list>         ::= <target> ("," <target>)* [","];
+<target>              ::= <identifier>
+                      | "(" <target_list> ")"
+                      | "[" <target_list> "]"
+                      | <qualifiedNameWithArray>;
+
+<functionCall>				::= <qualifiedNameWithArray> <Arguments> ("." <functionCall>)*
+					| <qualifiedNameWithArray> "." <functionCall>;
+
+<ifBlock>				::= "if" <*strongCodeEscape> /*<expression>*/ ":" <blockBody> <elifBlock>* [<elseBlock>];
+<elifBlock>				::= "elif" <*strongCodeEscape> /*<expression>*/ ":" <blockBody>;
+<elseBlock>				::= "else" ":" <blockBody>;
+<whileBlock>				::= "while" <*strongCodeEscape> /*<expression>*/ ":" [<blockBody>] [<elseBlock>];
+<forBlock>				::= "for" <*strongCodeEscape> /*<identifier> ("," <identifier>)* "in" <expressionList>*/ ":" [<blockBody>] [<elseBlock>];
+<tryBlock>				::= "try" ":" <blockBody> (<tryFinallyBlock> | <tryExceptBlock>* [<elseBlock>]);
+<tryExceptBlock>			::= "except" <*strongCodeEscape> /*[<qualifiedNameWithArray> ("," <qualifiedNameWithArray>)*]*/ ":" <blockBody>
+					/*|"except" <qualifiedNameWithArray> ":" <statementList>*/;
+<tryFinallyBlock>			::= "finally" ":" <blockBody>;
+
+// SJM 810:C07010592. Any block in python can contain anything at the file level.  Parse the body because
+// skipping it is actually causing problems and anything at that level that would fail would also cause us
+// problems elsewhere.
+<blockBody>				::= <indent> <root> <dedent> | <statementList>;
+
+
+/**************************************/
+// XXX:  something like the following will set the wrong default value: a,b = 1,2
+<variableDeclaration:FIELD>		::= <"":type="var"> <declaratorList> <expressionList:DEFAULT>;
+<declaratorList>			::= (<fieldDeclarator> ("," <fieldDeclarator>)* "=" )+;
+<fieldDeclarator:DECLARATOR>		::= <scopedIdentifier>;
+
+<documentationString:DOCUMENTATION>	::= "\"\"\"" <*stringEscape:VALUE> "\"\"\""
+					| "\'\'\'" <*stringEscape:VALUE> "\'\'\'"
+					| <"":COMMENT_INSERT>;
+
+// "Any identifier of the form __spam
+// (at least two leading underscores, at most one trailing underscore)
+// is" a private variable (anything else is public)
+<scopedIdentifier>	::= <publicIdentifier:NAME> <"":SCOPE="public">
+			| <privateIdentifier> <"":SCOPE="private">
+			| <identifier:NAME> <"":SCOPE="public">;
+
+<identifier>		::= {{ <firstChar> <identifierChar>* }};
+<publicIdentifier>	::= {{ <firstChar> <notUnderscoreFinish> "_" ("_")+ }};
+<privateIdentifier>	::= {{ "_" "_" <privateRest:NAME> }};
+<privateRest>		::= <identifierChar>+;
+<firstChar>		::= {"a" .. "z", "A" .. "Z", "_"};
+<notUnderscoreFinish>	::= <notUnderscore>* (("_")+ <notUnderscore>+)*;
+<notUnderscore>		::= {"a" .. "z", "A" .. "Z", "0" .. "9"};
+<identifierChar>	::= {"a" .. "z", "A" .. "Z", "0" .. "9", "_" };
+
+<classDecorators>   ::= [<decoratorsTag>];
+<methodDecorators>  ::= [<decoratorsTag>];
+<decoratorsTag:TAG> ::= <"":NAME="decorators"> <decoratorValue>;
+<decoratorValue>	::= (<decorator:VALUE> "\n")+;
+//MMA C11088451. compared with official python grammar, python allows decorator to have "."
+<Decorator>			::= "@" <qualifiedName> [<arguments>];
+
+/************************************** Operators ***************************************/
+<InfixOperator>		::= "+" | "-" | "/" | "**" | "*" | "%"
+			| "|" | "&" | "^" | "<<" | ">>"
+			| "==" | "!=" | ">=" | "<=" | ">" | "<"
+			| "and" | "or" | ["not"] "in" | "not" | "is";
+<AssignmentOperator>	::= "=" | "+=" | "-=" | "*=" | "/=" | "&=" | "|=" | "^=" | "%="
+// SJM 852:C09125793. Added testascicircum.
+			| "<<=" | ">>=" | "textasciicircum=";
+<PrefixOperator>	::= "++" | "--" | "~" | "+" | "-" | "not";
+<PostfixOperator>	::= "++" | "--";
+
+/************************************* Expressions **************************************/
+// SJM 825:C08012677. Allow assigning lambda expressions.
+<Expression>		::= <lambdaExpression>
+			| <Expression2> (<AssignmentOperator> <Expression>)*;
+<Expression1>		::= <Expression2> ("," <Expression2>)*;
+<Expression2>		::= <Expression3> (<InfixOperator> <Expression3>)*;
+<Expression3>		::= <PrefixOperator> <Expression3>
+			| <Primary> <Selector>* <PostfixOperator>*;
+<Primary>		::= <arrayExpression>
+			| <Literal>
+			| <QualifiedIdentifier> [<Arguments>];
+
+//MNM 900 - Modified selector to support complex numbers
+<Selector>		::= "." {{ <identifierChar> <identifierChar>* }} [<Arguments>]
+			| <arrayExpression>;
+<arrayExpression>	::= "{" <**codeEscape> "}"
+			|   "(" <**codeEscape> ")"
+			|   "[" <**codeEscape> "]";
+
+<Literal>		::= <string> | <LiteralString> |<FloatingPointLiteral> | <LiteralNumber> ;
+<Arguments>		::= "(" /*[<ExpressionList>]*/ <**codeEscape> ")";
+<QualifiedIdentifier>	::= <identifier> ("." <identifier>)*;
+
+<lambdaExpression>	::= <lambdaDeclaration> <expression>;
+//MMA C11088481. use lambdaParameterList instead of parameterList, details refer to change ID
+<lambdaDeclaration>	::= "lambda" [<lambdaParameterList>] ":";  

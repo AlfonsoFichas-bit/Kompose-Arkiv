@@ -1,0 +1,478 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<UMLProfile profiletype="uml2">
+  <Documentation id="0677BDCD-0" name="Extended::Dashboard" version="7.0" notes="Dashboard diagram constructs"/>
+  <!-- The profile content -->
+  <Content>
+    <!-- List of stereotypes used in this profile-->
+    <Stereotypes>
+      <Stereotype name="Pie Charts" notes="" alias="Pie Charts">
+        <AppliesTo>
+          <Apply type="ToolboxPage"/>
+        </AppliesTo>
+        <TaggedValues>
+          <Tag name="Dashboard::Pie(Status)" type="" description="" unit="" values="" default="Elements by Status"/>
+          <Tag name="Dashboard::Pie(Phase)" type="" description="" unit="" values="" default="Elements by Phase"/>
+          <Tag name="Dashboard::Pie(Priority)" type="" description="" unit="" values="" default="Elements by Priority"/>
+          <Tag name="Dashboard::Pie(Author)" type="" description="" unit="" values="" default="Elements by Author"/>
+        </TaggedValues>
+        <Constraints/>
+      </Stereotype>
+      <Stereotype name="Bar Charts" notes="" alias="Bar Charts">
+        <AppliesTo>
+          <Apply type="ToolboxPage"/>
+        </AppliesTo>
+        <TaggedValues>
+          <Tag name="Dashboard::2DBar(Status)" type="" description="" unit="" values="" default="Elements by Status"/>
+          <Tag name="Dashboard::2DBar(Phase)" type="" description="" unit="" values="" default="Elements by Phase"/>
+          <Tag name="Dashboard::3DBar(Priority)" type="" description="" unit="" values="" default="Elements by Priority"/>
+          <Tag name="Dashboard::3DBar(Author)" type="" description="" unit="" values="" default="Elements by Author"/>
+        </TaggedValues>
+        <Constraints/>
+      </Stereotype>
+      <Stereotype name="Series" notes="" alias="Series Charts">
+        <AppliesTo>
+          <Apply type="ToolboxPage"/>
+        </AppliesTo>
+        <TaggedValues>
+          <Tag name="Dashboard::Series(Change)" type="" description="" unit="" values="" default="Total Changes"/>
+          <Tag name="Dashboard::Series(Requirement)" type="" description="" unit="" values="" default="Total Requirements"/>
+        </TaggedValues>
+        <Constraints/>
+      </Stereotype>
+      <Stereotype name="View" notes="" alias="Model Views">
+        <AppliesTo>
+          <Apply type="ToolboxPage"/>
+        </AppliesTo>
+        <TaggedValues>
+          <Tag name="Dashboard::View(Change)" type="" description="" unit="" values="" default="Changes"/>
+          <Tag name="Dashboard::View(Requirement)" type="" description="" unit="" values="" default="Unrealized Requirements"/>
+          <Tag name="Dashboard::View(FailedTests)" type="" description="" unit="" values="" default="Failed Tests"/>
+          <Tag name="Dashboard::View(Defects)" type="" description="" unit="" values="" default="Defects"/>
+        </TaggedValues>
+        <Constraints/>
+      </Stereotype>
+      <Stereotype name="Dashboard" notes="" alias="Dashboard">
+        <AppliesTo>
+          <Apply type="ToolboxPage"/>
+        </AppliesTo>
+        <TaggedValues>
+          <Tag name="isCollapsed" type="" description="" unit="" values="" default="true"/>
+          <Tag name="EAUML::Chart(UML::Class)" type="" description="" unit="" values="" default="Standard Chart"/>
+          <Tag name="EAUML::TimeSeriesChart(UML::Class)" type="" description="" unit="" values="" default="Time Series"/>
+          <Tag name="EAUML::ModelView(UML::Class)" type="" description="" unit="" values="" default="Model View"/>
+        </TaggedValues>
+        <Constraints/>
+      </Stereotype>
+      <Stereotype name="Dashboard::Pie(Status)" notes="">
+        <Icon type="bitmap" xmlns:dt="urn:schemas-microsoft-com:datatypes" dt:dt="bin.base64">
+          Qk02AwAAAAAAADYAAAAoAAAAEAAAABAAAAABABgAAAAAAAADAAASCwAAEgsAAAAAAAAAAAAA
+          wMDAwMDAwMDAvr7AuLa/r62/iYDCal3FZljGi4LFoZvEwMDAwMDAwMDAwMDAwMDAwMDAwMDA
+          wMDAvLzAaVvIOCLQLBPVLBTXLBTZOiPYbF7RurnAwMDAwMDAwMDAwMDAwMDAwMDAqKPFMRnR
+          LBPWLRTcLRTdLRTfLhThLhThLhTjLhTjoZzHwMDAwMDAwMDAwMDAo57GKxPSLBPVLRTfLhTh
+          LhTjLhTjLhTjLhTjLhTjNBbScCs8sJqVwMDAwMDAvr3ANR/LKxPRLRTbLhTjLhTjLhTjLhTj
+          LhTjLhTjPxq+ey43hjUidy8fubW0wMDAhXzDKRLDLBPULRTfLhTjLhTjLhTjLhTjLhTjPxq+
+          gjItjDYkjDYkejAgkm1mwMDAT0C7KRPFLBTYLhThLhTjLhTjLhTjLhTjPxq+gjItjDYkjDYk
+          jDYkfDEgczgqwMDAPSq6KRLJLRTbLhTjLhTjLhTjLhTjRiekjDYkjDYkjDYkjDYkjDYkfDEg
+          biwdwMDAOim5KRPILRTfLhTjLhTjLhTjLhTjMJzVWGRcjDYkjDYkjDYkjDYkfDEgcC0ewMDA
+          T0C5KRPHLhThLhTjLhTjLhTjLhTjLKfjLdrmWGRcjDYkjDYkjDYkfDEgezoswMDAenC7KBPA
+          LRTfLhTjLhTjLhTjLhTjLKfjLdrmLdrmTIeGjDYkjDYkfDEgmHRrwMDAurm/Mx66KhPNLhTj
+          LhTjLhTjLhTjLKfjLdrmLdrmLdXmQ5WdjDYkfTMhurW0wMDAwMDAkoy+KBK8KhPMLRTZLRTZ
+          LRTbLKfjLdnmLdLlLcnlLcLlNqnFqpOOwMDAwMDAwMDAwMDAioO+LBi7KRPGKxPOKxPRLKfj
+          Lc/lLcblLb/jLbnjkr/KwMDAwMDAwMDAwMDAwMDAwMDAsrC+VUa9MRzEKxPOLKfjLcDjNb3i
+          VbnZtb/CwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA
+          wMDAwMDAwMDAwMDAZQBsAHMAPQAwADsAUAByAGkAbgB0AFAAYQBnAGUASABlAGEAZABGAG8A
+          bwB0AD0AMAA7AFMAaABvAHcAQQBzAEwAaQBzAHQAPQAwADsASABhAG4AZABEAHIAYQB3AD0A
+          MQA7AFMAdQBwAHAAcgBlAHMAcwBlAGQAQwBvAG0AcABhAHIAdABtAGUAbgB0AHMAPQA7AFMA
+          YQB2AGUAVABhAGcAPQAzAEYARQA5ADkAOAAwAEEAOwAAAAAAAAAAAAAAAAAAAAAAAAAA
+          AA==
+        </Icon>
+        <AppliesTo>
+          <Apply type="ToolboxItemImage"/>
+        </AppliesTo>
+      </Stereotype>
+      <Stereotype name="Dashboard::Pie(Phase)" notes="">
+        <Icon type="bitmap" xmlns:dt="urn:schemas-microsoft-com:datatypes" dt:dt="bin.base64">
+          Qk02AwAAAAAAADYAAAAoAAAAEAAAABAAAAABABgAAAAAAAADAAASCwAAEgsAAAAAAAAAAAAA
+          wMDAwMDAwMDAvr7AuLa/r62/iYDCal3FZljGi4LFoZvEwMDAwMDAwMDAwMDAwMDAwMDAwMDA
+          wMDAvLzAaVvIOCLQLBPVLBTXLBTZOiPYbF7RurnAwMDAwMDAwMDAwMDAwMDAwMDAqKPFMRnR
+          LBPWLRTcLRTdLRTfLhThLhThLhTjLhTjoZzHwMDAwMDAwMDAwMDAo57GKxPSLBPVLRTfLhTh
+          LhTjLhTjLhTjLhTjLhTjNBbScCs8sJqVwMDAwMDAvr3ANR/LKxPRLRTbLhTjLhTjLhTjLhTj
+          LhTjLhTjPxq+ey43hjUidy8fubW0wMDAhXzDKRLDLBPULRTfLhTjLhTjLhTjLhTjLhTjPxq+
+          gjItjDYkjDYkejAgkm1mwMDAT0C7KRPFLBTYLhThLhTjLhTjLhTjLhTjPxq+gjItjDYkjDYk
+          jDYkfDEgczgqwMDAPSq6KRLJLRTbLhTjLhTjLhTjLhTjRiekjDYkjDYkjDYkjDYkjDYkfDEg
+          biwdwMDAOim5KRPILRTfLhTjLhTjLhTjLhTjMJzVWGRcjDYkjDYkjDYkjDYkfDEgcC0ewMDA
+          T0C5KRPHLhThLhTjLhTjLhTjLhTjLKfjLdrmWGRcjDYkjDYkjDYkfDEgezoswMDAenC7KBPA
+          LRTfLhTjLhTjLhTjLhTjLKfjLdrmLdrmTIeGjDYkjDYkfDEgmHRrwMDAurm/Mx66KhPNLhTj
+          LhTjLhTjLhTjLKfjLdrmLdrmLdXmQ5WdjDYkfTMhurW0wMDAwMDAkoy+KBK8KhPMLRTZLRTZ
+          LRTbLKfjLdnmLdLlLcnlLcLlNqnFqpOOwMDAwMDAwMDAwMDAioO+LBi7KRPGKxPOKxPRLKfj
+          Lc/lLcblLb/jLbnjkr/KwMDAwMDAwMDAwMDAwMDAwMDAsrC+VUa9MRzEKxPOLKfjLcDjNb3i
+          VbnZtb/CwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA
+          wMDAwMDAwMDAwMDAZQBsAHMAPQAwADsAUAByAGkAbgB0AFAAYQBnAGUASABlAGEAZABGAG8A
+          bwB0AD0AMAA7AFMAaABvAHcAQQBzAEwAaQBzAHQAPQAwADsASABhAG4AZABEAHIAYQB3AD0A
+          MQA7AFMAdQBwAHAAcgBlAHMAcwBlAGQAQwBvAG0AcABhAHIAdABtAGUAbgB0AHMAPQA7AFMA
+          YQB2AGUAVABhAGcAPQAzAEYARQA5ADkAOAAwAEEAOwAAAAAAAAAAAAAAAAAAAAAAAAAA
+          AA==
+        </Icon>
+        <AppliesTo>
+          <Apply type="ToolboxItemImage"/>
+        </AppliesTo>
+      </Stereotype>
+      <Stereotype name="Dashboard::Pie(Priority)" notes="">
+        <Icon type="bitmap" xmlns:dt="urn:schemas-microsoft-com:datatypes" dt:dt="bin.base64">
+          Qk02AwAAAAAAADYAAAAoAAAAEAAAABAAAAABABgAAAAAAAADAAASCwAAEgsAAAAAAAAAAAAA
+          wMDAwMDAwMDAvr7AuLa/r62/iYDCal3FZljGi4LFoZvEwMDAwMDAwMDAwMDAwMDAwMDAwMDA
+          wMDAvLzAaVvIOCLQLBPVLBTXLBTZOiPYbF7RurnAwMDAwMDAwMDAwMDAwMDAwMDAqKPFMRnR
+          LBPWLRTcLRTdLRTfLhThLhThLhTjLhTjoZzHwMDAwMDAwMDAwMDAo57GKxPSLBPVLRTfLhTh
+          LhTjLhTjLhTjLhTjLhTjNBbScCs8sJqVwMDAwMDAvr3ANR/LKxPRLRTbLhTjLhTjLhTjLhTj
+          LhTjLhTjPxq+ey43hjUidy8fubW0wMDAhXzDKRLDLBPULRTfLhTjLhTjLhTjLhTjLhTjPxq+
+          gjItjDYkjDYkejAgkm1mwMDAT0C7KRPFLBTYLhThLhTjLhTjLhTjLhTjPxq+gjItjDYkjDYk
+          jDYkfDEgczgqwMDAPSq6KRLJLRTbLhTjLhTjLhTjLhTjRiekjDYkjDYkjDYkjDYkjDYkfDEg
+          biwdwMDAOim5KRPILRTfLhTjLhTjLhTjLhTjMJzVWGRcjDYkjDYkjDYkjDYkfDEgcC0ewMDA
+          T0C5KRPHLhThLhTjLhTjLhTjLhTjLKfjLdrmWGRcjDYkjDYkjDYkfDEgezoswMDAenC7KBPA
+          LRTfLhTjLhTjLhTjLhTjLKfjLdrmLdrmTIeGjDYkjDYkfDEgmHRrwMDAurm/Mx66KhPNLhTj
+          LhTjLhTjLhTjLKfjLdrmLdrmLdXmQ5WdjDYkfTMhurW0wMDAwMDAkoy+KBK8KhPMLRTZLRTZ
+          LRTbLKfjLdnmLdLlLcnlLcLlNqnFqpOOwMDAwMDAwMDAwMDAioO+LBi7KRPGKxPOKxPRLKfj
+          Lc/lLcblLb/jLbnjkr/KwMDAwMDAwMDAwMDAwMDAwMDAsrC+VUa9MRzEKxPOLKfjLcDjNb3i
+          VbnZtb/CwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA
+          wMDAwMDAwMDAwMDAZQBsAHMAPQAwADsAUAByAGkAbgB0AFAAYQBnAGUASABlAGEAZABGAG8A
+          bwB0AD0AMAA7AFMAaABvAHcAQQBzAEwAaQBzAHQAPQAwADsASABhAG4AZABEAHIAYQB3AD0A
+          MQA7AFMAdQBwAHAAcgBlAHMAcwBlAGQAQwBvAG0AcABhAHIAdABtAGUAbgB0AHMAPQA7AFMA
+          YQB2AGUAVABhAGcAPQAzAEYARQA5ADkAOAAwAEEAOwAAAAAAAAAAAAAAAAAAAAAAAAAA
+          AA==
+        </Icon>
+        <AppliesTo>
+          <Apply type="ToolboxItemImage"/>
+        </AppliesTo>
+      </Stereotype>
+      <Stereotype name="Dashboard::Pie(Author)" notes="">
+        <Icon type="bitmap" xmlns:dt="urn:schemas-microsoft-com:datatypes" dt:dt="bin.base64">
+          Qk02AwAAAAAAADYAAAAoAAAAEAAAABAAAAABABgAAAAAAAADAAASCwAAEgsAAAAAAAAAAAAA
+          wMDAwMDAwMDAvr7AuLa/r62/iYDCal3FZljGi4LFoZvEwMDAwMDAwMDAwMDAwMDAwMDAwMDA
+          wMDAvLzAaVvIOCLQLBPVLBTXLBTZOiPYbF7RurnAwMDAwMDAwMDAwMDAwMDAwMDAqKPFMRnR
+          LBPWLRTcLRTdLRTfLhThLhThLhTjLhTjoZzHwMDAwMDAwMDAwMDAo57GKxPSLBPVLRTfLhTh
+          LhTjLhTjLhTjLhTjLhTjNBbScCs8sJqVwMDAwMDAvr3ANR/LKxPRLRTbLhTjLhTjLhTjLhTj
+          LhTjLhTjPxq+ey43hjUidy8fubW0wMDAhXzDKRLDLBPULRTfLhTjLhTjLhTjLhTjLhTjPxq+
+          gjItjDYkjDYkejAgkm1mwMDAT0C7KRPFLBTYLhThLhTjLhTjLhTjLhTjPxq+gjItjDYkjDYk
+          jDYkfDEgczgqwMDAPSq6KRLJLRTbLhTjLhTjLhTjLhTjRiekjDYkjDYkjDYkjDYkjDYkfDEg
+          biwdwMDAOim5KRPILRTfLhTjLhTjLhTjLhTjMJzVWGRcjDYkjDYkjDYkjDYkfDEgcC0ewMDA
+          T0C5KRPHLhThLhTjLhTjLhTjLhTjLKfjLdrmWGRcjDYkjDYkjDYkfDEgezoswMDAenC7KBPA
+          LRTfLhTjLhTjLhTjLhTjLKfjLdrmLdrmTIeGjDYkjDYkfDEgmHRrwMDAurm/Mx66KhPNLhTj
+          LhTjLhTjLhTjLKfjLdrmLdrmLdXmQ5WdjDYkfTMhurW0wMDAwMDAkoy+KBK8KhPMLRTZLRTZ
+          LRTbLKfjLdnmLdLlLcnlLcLlNqnFqpOOwMDAwMDAwMDAwMDAioO+LBi7KRPGKxPOKxPRLKfj
+          Lc/lLcblLb/jLbnjkr/KwMDAwMDAwMDAwMDAwMDAwMDAsrC+VUa9MRzEKxPOLKfjLcDjNb3i
+          VbnZtb/CwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA
+          wMDAwMDAwMDAwMDAZQBsAHMAPQAwADsAUAByAGkAbgB0AFAAYQBnAGUASABlAGEAZABGAG8A
+          bwB0AD0AMAA7AFMAaABvAHcAQQBzAEwAaQBzAHQAPQAwADsASABhAG4AZABEAHIAYQB3AD0A
+          MQA7AFMAdQBwAHAAcgBlAHMAcwBlAGQAQwBvAG0AcABhAHIAdABtAGUAbgB0AHMAPQA7AFMA
+          YQB2AGUAVABhAGcAPQAzAEYARQA5ADkAOAAwAEEAOwAAAAAAAAAAAAAAAAAAAAAAAAAA
+          AA==
+        </Icon>
+        <AppliesTo>
+          <Apply type="ToolboxItemImage"/>
+        </AppliesTo>
+      </Stereotype>
+      <Stereotype name="Dashboard::2DBar(Status)" notes="">
+        <Icon type="bitmap" xmlns:dt="urn:schemas-microsoft-com:datatypes" dt:dt="bin.base64">
+          Qk02AwAAAAAAADYAAAAoAAAAEAAAABAAAAABABgAAAAAAAADAAASCwAAEgsAAAAAAAAAAAAA
+          wMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAHR4dHR4d
+          HR4dHR4dHR4dHR4dHR4dHR4dHR4dHR4dHR4dHR4dHR4dHh8eHh8eHh8eSktKu5FVu5JVu5FV
+          u5FVSktKV0vPV0zPWEvPWEvPSktKa7dYardYardZardZSUpJWFlY3a1o3a1o3a1o3axoWFlY
+          ZVncZVjcZVjcZVncWFlYb71cbr1dbr1cb71cV1hXZ2hn9cF29cF29cF29cF2Z2hnc2frc2fr
+          c2frc2frZ2hndcdidcdidcdidcdiZ2hnd3h3/Md6/Md6/Md6/Md6d3h3e2/ye2/ye2/ye2/y
+          d3h3fdNpfdNpfdNpfdNpd3h3g4OD/Md6/Md6/Md6/Md6g4ODgnb5gnb5gnb5gnb5g4ODh+Fy
+          h+Fyh+Fyh+FygoOCiouK/Md6/Md6/Md6/Md6iouKh3v+h3v+h3v+h3v+iouKkO97kO97kO96
+          kO96iouKVFVUjo6Ojo6Ojo6Ojo6OjIyMh3v+h3v+h3v+h3v+jIyMlvd/lvd/lvd/lvd/jIyM
+          wMDAwMDAwMDAwMDAwMDAjo6Oh3v+h3v+h3v+h3v+jo6OmPqBmPqBmPqBmPqBjo6OwMDAwMDA
+          wMDAwMDAwMDAjo6Oh3v+h3v+h3v+h3v+jo6OmPqBmPqBmPqBmPqBjo6OwMDAwMDAwMDAwMDA
+          wMDAjo6Oh3v+h3v+h3v+h3v+jo6OmPqBmPqBmPqBmPqBjo6OwMDAwMDAwMDAwMDAwMDAVVZV
+          jo6Ojo6Ojo6OVVZVjo6OmPqBmPqBmPqBmPqBjo6OwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA
+          wMDAwMDAjo6OmPqBmPqBmPqBmPqBjo6OwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA
+          jo6OmPqBmPqBmPqBmPqBjo6OwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAjo6Ojo6O
+          jo6Ojo6Ojo6OcnNyZQBsAHMAPQAwADsAUAByAGkAbgB0AFAAYQBnAGUASABlAGEAZABGAG8A
+          bwB0AD0AMAA7AFMAaABvAHcAQQBzAEwAaQBzAHQAPQAwADsASABhAG4AZABEAHIAYQB3AD0A
+          MQA7AFMAdQBwAHAAcgBlAHMAcwBlAGQAQwBvAG0AcABhAHIAdABtAGUAbgB0AHMAPQA7AFMA
+          YQB2AGUAVABhAGcAPQAzAEYARQA5ADkAOAAwAEEAOwAAAAAAAAAAAAAAAAAAAAAAAAAA
+          AA==
+        </Icon>
+        <AppliesTo>
+          <Apply type="ToolboxItemImage"/>
+        </AppliesTo>
+      </Stereotype>
+      <Stereotype name="Dashboard::2DBar(Phase)" notes="">
+        <Icon type="bitmap" xmlns:dt="urn:schemas-microsoft-com:datatypes" dt:dt="bin.base64">
+          Qk02AwAAAAAAADYAAAAoAAAAEAAAABAAAAABABgAAAAAAAADAAASCwAAEgsAAAAAAAAAAAAA
+          wMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAHR4dHR4d
+          HR4dHR4dHR4dHR4dHR4dHR4dHR4dHR4dHR4dHR4dHR4dHh8eHh8eHh8eSktKu5FVu5JVu5FV
+          u5FVSktKV0vPV0zPWEvPWEvPSktKa7dYardYardZardZSUpJWFlY3a1o3a1o3a1o3axoWFlY
+          ZVncZVjcZVjcZVncWFlYb71cbr1dbr1cb71cV1hXZ2hn9cF29cF29cF29cF2Z2hnc2frc2fr
+          c2frc2frZ2hndcdidcdidcdidcdiZ2hnd3h3/Md6/Md6/Md6/Md6d3h3e2/ye2/ye2/ye2/y
+          d3h3fdNpfdNpfdNpfdNpd3h3g4OD/Md6/Md6/Md6/Md6g4ODgnb5gnb5gnb5gnb5g4ODh+Fy
+          h+Fyh+Fyh+FygoOCiouK/Md6/Md6/Md6/Md6iouKh3v+h3v+h3v+h3v+iouKkO97kO97kO96
+          kO96iouKVFVUjo6Ojo6Ojo6Ojo6OjIyMh3v+h3v+h3v+h3v+jIyMlvd/lvd/lvd/lvd/jIyM
+          wMDAwMDAwMDAwMDAwMDAjo6Oh3v+h3v+h3v+h3v+jo6OmPqBmPqBmPqBmPqBjo6OwMDAwMDA
+          wMDAwMDAwMDAjo6Oh3v+h3v+h3v+h3v+jo6OmPqBmPqBmPqBmPqBjo6OwMDAwMDAwMDAwMDA
+          wMDAjo6Oh3v+h3v+h3v+h3v+jo6OmPqBmPqBmPqBmPqBjo6OwMDAwMDAwMDAwMDAwMDAVVZV
+          jo6Ojo6Ojo6OVVZVjo6OmPqBmPqBmPqBmPqBjo6OwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA
+          wMDAwMDAjo6OmPqBmPqBmPqBmPqBjo6OwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA
+          jo6OmPqBmPqBmPqBmPqBjo6OwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAjo6Ojo6O
+          jo6Ojo6Ojo6OcnNyZQBsAHMAPQAwADsAUAByAGkAbgB0AFAAYQBnAGUASABlAGEAZABGAG8A
+          bwB0AD0AMAA7AFMAaABvAHcAQQBzAEwAaQBzAHQAPQAwADsASABhAG4AZABEAHIAYQB3AD0A
+          MQA7AFMAdQBwAHAAcgBlAHMAcwBlAGQAQwBvAG0AcABhAHIAdABtAGUAbgB0AHMAPQA7AFMA
+          YQB2AGUAVABhAGcAPQAzAEYARQA5ADkAOAAwAEEAOwAAAAAAAAAAAAAAAAAAAAAAAAAA
+          AA==
+        </Icon>
+        <AppliesTo>
+          <Apply type="ToolboxItemImage"/>
+        </AppliesTo>
+      </Stereotype>
+      <Stereotype name="Dashboard::3DBar(Priority)" notes="">
+        <Icon type="bitmap" xmlns:dt="urn:schemas-microsoft-com:datatypes" dt:dt="bin.base64">
+          Qk02AwAAAAAAADYAAAAoAAAAEAAAABAAAAABABgAAAAAAAADAAASCwAAEgsAAAAAAAAAAAAA
+          wMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAHR4dHR4d
+          HR4dHR4dHR4dHR4dHR4dHR4dHR4dHR4dHR4dHR4dHR4dHh8eHh8eHh8eSktKu5FVu5JVu5FV
+          u5FVSktKV0vPV0zPWEvPWEvPSktKa7dYardYardZardZSUpJWFlY3a1o3a1o3a1o3axoWFlY
+          ZVncZVjcZVjcZVncWFlYb71cbr1dbr1cb71cV1hXZ2hn9cF29cF29cF29cF2Z2hnc2frc2fr
+          c2frc2frZ2hndcdidcdidcdidcdiZ2hnd3h3/Md6/Md6/Md6/Md6d3h3e2/ye2/ye2/ye2/y
+          d3h3fdNpfdNpfdNpfdNpd3h3g4OD/Md6/Md6/Md6/Md6g4ODgnb5gnb5gnb5gnb5g4ODh+Fy
+          h+Fyh+Fyh+FygoOCiouK/Md6/Md6/Md6/Md6iouKh3v+h3v+h3v+h3v+iouKkO97kO97kO96
+          kO96iouKVFVUjo6Ojo6Ojo6Ojo6OjIyMh3v+h3v+h3v+h3v+jIyMlvd/lvd/lvd/lvd/jIyM
+          wMDAwMDAwMDAwMDAwMDAjo6Oh3v+h3v+h3v+h3v+jo6OmPqBmPqBmPqBmPqBjo6OwMDAwMDA
+          wMDAwMDAwMDAjo6Oh3v+h3v+h3v+h3v+jo6OmPqBmPqBmPqBmPqBjo6OwMDAwMDAwMDAwMDA
+          wMDAjo6Oh3v+h3v+h3v+h3v+jo6OmPqBmPqBmPqBmPqBjo6OwMDAwMDAwMDAwMDAwMDAVVZV
+          jo6Ojo6Ojo6OVVZVjo6OmPqBmPqBmPqBmPqBjo6OwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA
+          wMDAwMDAjo6OmPqBmPqBmPqBmPqBjo6OwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA
+          jo6OmPqBmPqBmPqBmPqBjo6OwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAjo6Ojo6O
+          jo6Ojo6Ojo6OcnNyZQBsAHMAPQAwADsAUAByAGkAbgB0AFAAYQBnAGUASABlAGEAZABGAG8A
+          bwB0AD0AMAA7AFMAaABvAHcAQQBzAEwAaQBzAHQAPQAwADsASABhAG4AZABEAHIAYQB3AD0A
+          MQA7AFMAdQBwAHAAcgBlAHMAcwBlAGQAQwBvAG0AcABhAHIAdABtAGUAbgB0AHMAPQA7AFMA
+          YQB2AGUAVABhAGcAPQAzAEYARQA5ADkAOAAwAEEAOwAAAAAAAAAAAAAAAAAAAAAAAAAA
+          AA==
+        </Icon>
+        <AppliesTo>
+          <Apply type="ToolboxItemImage"/>
+        </AppliesTo>
+      </Stereotype>
+      <Stereotype name="Dashboard::3DBar(Author)" notes="">
+        <Icon type="bitmap" xmlns:dt="urn:schemas-microsoft-com:datatypes" dt:dt="bin.base64">
+          Qk02AwAAAAAAADYAAAAoAAAAEAAAABAAAAABABgAAAAAAAADAAASCwAAEgsAAAAAAAAAAAAA
+          wMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAHR4dHR4d
+          HR4dHR4dHR4dHR4dHR4dHR4dHR4dHR4dHR4dHR4dHR4dHh8eHh8eHh8eSktKu5FVu5JVu5FV
+          u5FVSktKV0vPV0zPWEvPWEvPSktKa7dYardYardZardZSUpJWFlY3a1o3a1o3a1o3axoWFlY
+          ZVncZVjcZVjcZVncWFlYb71cbr1dbr1cb71cV1hXZ2hn9cF29cF29cF29cF2Z2hnc2frc2fr
+          c2frc2frZ2hndcdidcdidcdidcdiZ2hnd3h3/Md6/Md6/Md6/Md6d3h3e2/ye2/ye2/ye2/y
+          d3h3fdNpfdNpfdNpfdNpd3h3g4OD/Md6/Md6/Md6/Md6g4ODgnb5gnb5gnb5gnb5g4ODh+Fy
+          h+Fyh+Fyh+FygoOCiouK/Md6/Md6/Md6/Md6iouKh3v+h3v+h3v+h3v+iouKkO97kO97kO96
+          kO96iouKVFVUjo6Ojo6Ojo6Ojo6OjIyMh3v+h3v+h3v+h3v+jIyMlvd/lvd/lvd/lvd/jIyM
+          wMDAwMDAwMDAwMDAwMDAjo6Oh3v+h3v+h3v+h3v+jo6OmPqBmPqBmPqBmPqBjo6OwMDAwMDA
+          wMDAwMDAwMDAjo6Oh3v+h3v+h3v+h3v+jo6OmPqBmPqBmPqBmPqBjo6OwMDAwMDAwMDAwMDA
+          wMDAjo6Oh3v+h3v+h3v+h3v+jo6OmPqBmPqBmPqBmPqBjo6OwMDAwMDAwMDAwMDAwMDAVVZV
+          jo6Ojo6Ojo6OVVZVjo6OmPqBmPqBmPqBmPqBjo6OwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA
+          wMDAwMDAjo6OmPqBmPqBmPqBmPqBjo6OwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA
+          jo6OmPqBmPqBmPqBmPqBjo6OwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAjo6Ojo6O
+          jo6Ojo6Ojo6OcnNyZQBsAHMAPQAwADsAUAByAGkAbgB0AFAAYQBnAGUASABlAGEAZABGAG8A
+          bwB0AD0AMAA7AFMAaABvAHcAQQBzAEwAaQBzAHQAPQAwADsASABhAG4AZABEAHIAYQB3AD0A
+          MQA7AFMAdQBwAHAAcgBlAHMAcwBlAGQAQwBvAG0AcABhAHIAdABtAGUAbgB0AHMAPQA7AFMA
+          YQB2AGUAVABhAGcAPQAzAEYARQA5ADkAOAAwAEEAOwAAAAAAAAAAAAAAAAAAAAAAAAAA
+          AA==
+        </Icon>
+        <AppliesTo>
+          <Apply type="ToolboxItemImage"/>
+        </AppliesTo>
+      </Stereotype>
+      <Stereotype name="Dashboard::Series(Change)" notes="">
+        <Icon type="bitmap" xmlns:dt="urn:schemas-microsoft-com:datatypes" dt:dt="bin.base64">
+          Qk02BQAAAAAAADYEAAAoAAAAEAAAABAAAAABAAgAAAAAAAABAAATCwAAEwsAAAABAAAAAAAA
+          AAAAAAAAgAAAgAAAAICAAIAAAACAAIAAgIAAAMDAwADA3MAA8MqmAAAgQAAAIGAAACCAAAAg
+          oAAAIMAAACDgAABAAAAAQCAAAEBAAABAYAAAQIAAAECgAABAwAAAQOAAAGAAAABgIAAAYEAA
+          AGBgAABggAAAYKAAAGDAAABg4AAAgAAAAIAgAACAQAAAgGAAAICAAACAoAAAgMAAAIDgAACg
+          AAAAoCAAAKBAAACgYAAAoIAAAKCgAACgwAAAoOAAAMAAAADAIAAAwEAAAMBgAADAgAAAwKAA
+          AMDAAADA4AAA4AAAAOAgAADgQAAA4GAAAOCAAADgoAAA4MAAAODgAEAAAABAACAAQABAAEAA
+          YABAAIAAQACgAEAAwABAAOAAQCAAAEAgIABAIEAAQCBgAEAggABAIKAAQCDAAEAg4ABAQAAA
+          QEAgAEBAQABAQGAAQECAAEBAoABAQMAAQEDgAEBgAABAYCAAQGBAAEBgYABAYIAAQGCgAEBg
+          wABAYOAAQIAAAECAIABAgEAAQIBgAECAgABAgKAAQIDAAECA4ABAoAAAQKAgAECgQABAoGAA
+          QKCAAECgoABAoMAAQKDgAEDAAABAwCAAQMBAAEDAYABAwIAAQMCgAEDAwABAwOAAQOAAAEDg
+          IABA4EAAQOBgAEDggABA4KAAQODAAEDg4ACAAAAAgAAgAIAAQACAAGAAgACAAIAAoACAAMAA
+          gADgAIAgAACAICAAgCBAAIAgYACAIIAAgCCgAIAgwACAIOAAgEAAAIBAIACAQEAAgEBgAIBA
+          gACAQKAAgEDAAIBA4ACAYAAAgGAgAIBgQACAYGAAgGCAAIBgoACAYMAAgGDgAICAAACAgCAA
+          gIBAAICAYACAgIAAgICgAICAwACAgOAAgKAAAICgIACAoEAAgKBgAICggACAoKAAgKDAAICg
+          4ACAwAAAgMAgAIDAQACAwGAAgMCAAIDAoACAwMAAgMDgAIDgAACA4CAAgOBAAIDgYACA4IAA
+          gOCgAIDgwACA4OAAwAAAAMAAIADAAEAAwABgAMAAgADAAKAAwADAAMAA4ADAIAAAwCAgAMAg
+          QADAIGAAwCCAAMAgoADAIMAAwCDgAMBAAADAQCAAwEBAAMBAYADAQIAAwECgAMBAwADAQOAA
+          wGAAAMBgIADAYEAAwGBgAMBggADAYKAAwGDAAMBg4ADAgAAAwIAgAMCAQADAgGAAwICAAMCA
+          oADAgMAAwIDgAMCgAADAoCAAwKBAAMCgYADAoIAAwKCgAMCgwADAoOAAwMAAAMDAIADAwEAA
+          wMBgAMDAgADAwKAA8Pv/AKSgoACAgIAAAAD/AAD/AAAA//8A/wAAAP8A/wD//wAA////AAcH
+          BwcHBwcHBwcHBwcHBwdJSUlJSUlKSklJSUlJSQcHSU4HBwcHTk7vBwcHBwcHB0lXTu8Hn05X
+          TwcHBwcHBwdJB59O706nB07vBwcHBwcHSQcHV05PBweXTwcHBwcHB0kHBwfvBwcHB06nBwcH
+          BwdJ8wcHBwcHBwefTgcJ6uoHSaGpCQcHBwcHB06qoaGpB0kJqaHqBwcHB/ShofMHBwdJBwfz
+          oaH0Ceqh6VWnBwcHSQcHBwfqoaGh9AefTgcHB0kHBwcHBwnqBwcHB06fBwdJBwcHBwcHBwcH
+          BwenTgcHSQcHBwcHBwcHBwcHB06fBwcHBwcHBwcHBwcHBwenpwc=
+        </Icon>
+        <AppliesTo>
+          <Apply type="ToolboxItemImage"/>
+        </AppliesTo>
+      </Stereotype>
+      <Stereotype name="Dashboard::Series(Requirement)" notes="">
+        <Icon type="bitmap" xmlns:dt="urn:schemas-microsoft-com:datatypes" dt:dt="bin.base64">
+          Qk02BQAAAAAAADYEAAAoAAAAEAAAABAAAAABAAgAAAAAAAABAAATCwAAEwsAAAABAAAAAAAA
+          AAAAAAAAgAAAgAAAAICAAIAAAACAAIAAgIAAAMDAwADA3MAA8MqmAAAgQAAAIGAAACCAAAAg
+          oAAAIMAAACDgAABAAAAAQCAAAEBAAABAYAAAQIAAAECgAABAwAAAQOAAAGAAAABgIAAAYEAA
+          AGBgAABggAAAYKAAAGDAAABg4AAAgAAAAIAgAACAQAAAgGAAAICAAACAoAAAgMAAAIDgAACg
+          AAAAoCAAAKBAAACgYAAAoIAAAKCgAACgwAAAoOAAAMAAAADAIAAAwEAAAMBgAADAgAAAwKAA
+          AMDAAADA4AAA4AAAAOAgAADgQAAA4GAAAOCAAADgoAAA4MAAAODgAEAAAABAACAAQABAAEAA
+          YABAAIAAQACgAEAAwABAAOAAQCAAAEAgIABAIEAAQCBgAEAggABAIKAAQCDAAEAg4ABAQAAA
+          QEAgAEBAQABAQGAAQECAAEBAoABAQMAAQEDgAEBgAABAYCAAQGBAAEBgYABAYIAAQGCgAEBg
+          wABAYOAAQIAAAECAIABAgEAAQIBgAECAgABAgKAAQIDAAECA4ABAoAAAQKAgAECgQABAoGAA
+          QKCAAECgoABAoMAAQKDgAEDAAABAwCAAQMBAAEDAYABAwIAAQMCgAEDAwABAwOAAQOAAAEDg
+          IABA4EAAQOBgAEDggABA4KAAQODAAEDg4ACAAAAAgAAgAIAAQACAAGAAgACAAIAAoACAAMAA
+          gADgAIAgAACAICAAgCBAAIAgYACAIIAAgCCgAIAgwACAIOAAgEAAAIBAIACAQEAAgEBgAIBA
+          gACAQKAAgEDAAIBA4ACAYAAAgGAgAIBgQACAYGAAgGCAAIBgoACAYMAAgGDgAICAAACAgCAA
+          gIBAAICAYACAgIAAgICgAICAwACAgOAAgKAAAICgIACAoEAAgKBgAICggACAoKAAgKDAAICg
+          4ACAwAAAgMAgAIDAQACAwGAAgMCAAIDAoACAwMAAgMDgAIDgAACA4CAAgOBAAIDgYACA4IAA
+          gOCgAIDgwACA4OAAwAAAAMAAIADAAEAAwABgAMAAgADAAKAAwADAAMAA4ADAIAAAwCAgAMAg
+          QADAIGAAwCCAAMAgoADAIMAAwCDgAMBAAADAQCAAwEBAAMBAYADAQIAAwECgAMBAwADAQOAA
+          wGAAAMBgIADAYEAAwGBgAMBggADAYKAAwGDAAMBg4ADAgAAAwIAgAMCAQADAgGAAwICAAMCA
+          oADAgMAAwIDgAMCgAADAoCAAwKBAAMCgYADAoIAAwKCgAMCgwADAoOAAwMAAAMDAIADAwEAA
+          wMBgAMDAgADAwKAA8Pv/AKSgoACAgIAAAAD/AAD/AAAA//8A/wAAAP8A/wD//wAA////AAcH
+          BwcHBwcHBwcHBwcHBwdJSUlJSUlKSklJSUlJSQcHSU4HBwcHTk7vBwcHBwcHB0lXTu8Hn05X
+          TwcHBwcHBwdJB59O706nB07vBwcHBwcHSQcHV05PBweXTwcHBwcHB0kHBwfvBwcHB06nBwcH
+          BwdJ8wcHBwcHBwefTgcJ6uoHSaGpCQcHBwcHB06qoaGpB0kJqaHqBwcHB/ShofMHBwdJBwfz
+          oaH0Ceqh6VWnBwcHSQcHBwfqoaGh9AefTgcHB0kHBwcHBwnqBwcHB06fBwdJBwcHBwcHBwcH
+          BwenTgcHSQcHBwcHBwcHBwcHB06fBwcHBwcHBwcHBwcHBwenpwc=
+        </Icon>
+        <AppliesTo>
+          <Apply type="ToolboxItemImage"/>
+        </AppliesTo>
+      </Stereotype>
+      <Stereotype name="Dashboard::View(Change)" notes="">
+        <Icon type="bitmap" xmlns:dt="urn:schemas-microsoft-com:datatypes" dt:dt="bin.base64">
+          Qk02BQAAAAAAADYEAAAoAAAAEAAAABAAAAABAAgAAAAAAAABAAATCwAAEwsAAAABAAAAAAAA
+          AAAAAAAAgAAAgAAAAICAAIAAAACAAIAAgIAAAMDAwADA3MAA8MqmAAAgQAAAIGAAACCAAAAg
+          oAAAIMAAACDgAABAAAAAQCAAAEBAAABAYAAAQIAAAECgAABAwAAAQOAAAGAAAABgIAAAYEAA
+          AGBgAABggAAAYKAAAGDAAABg4AAAgAAAAIAgAACAQAAAgGAAAICAAACAoAAAgMAAAIDgAACg
+          AAAAoCAAAKBAAACgYAAAoIAAAKCgAACgwAAAoOAAAMAAAADAIAAAwEAAAMBgAADAgAAAwKAA
+          AMDAAADA4AAA4AAAAOAgAADgQAAA4GAAAOCAAADgoAAA4MAAAODgAEAAAABAACAAQABAAEAA
+          YABAAIAAQACgAEAAwABAAOAAQCAAAEAgIABAIEAAQCBgAEAggABAIKAAQCDAAEAg4ABAQAAA
+          QEAgAEBAQABAQGAAQECAAEBAoABAQMAAQEDgAEBgAABAYCAAQGBAAEBgYABAYIAAQGCgAEBg
+          wABAYOAAQIAAAECAIABAgEAAQIBgAECAgABAgKAAQIDAAECA4ABAoAAAQKAgAECgQABAoGAA
+          QKCAAECgoABAoMAAQKDgAEDAAABAwCAAQMBAAEDAYABAwIAAQMCgAEDAwABAwOAAQOAAAEDg
+          IABA4EAAQOBgAEDggABA4KAAQODAAEDg4ACAAAAAgAAgAIAAQACAAGAAgACAAIAAoACAAMAA
+          gADgAIAgAACAICAAgCBAAIAgYACAIIAAgCCgAIAgwACAIOAAgEAAAIBAIACAQEAAgEBgAIBA
+          gACAQKAAgEDAAIBA4ACAYAAAgGAgAIBgQACAYGAAgGCAAIBgoACAYMAAgGDgAICAAACAgCAA
+          gIBAAICAYACAgIAAgICgAICAwACAgOAAgKAAAICgIACAoEAAgKBgAICggACAoKAAgKDAAICg
+          4ACAwAAAgMAgAIDAQACAwGAAgMCAAIDAoACAwMAAgMDgAIDgAACA4CAAgOBAAIDgYACA4IAA
+          gOCgAIDgwACA4OAAwAAAAMAAIADAAEAAwABgAMAAgADAAKAAwADAAMAA4ADAIAAAwCAgAMAg
+          QADAIGAAwCCAAMAgoADAIMAAwCDgAMBAAADAQCAAwEBAAMBAYADAQIAAwECgAMBAwADAQOAA
+          wGAAAMBgIADAYEAAwGBgAMBggADAYKAAwGDAAMBg4ADAgAAAwIAgAMCAQADAgGAAwICAAMCA
+          oADAgMAAwIDgAMCgAADAoCAAwKBAAMCgYADAoIAAwKCgAMCgwADAoOAAwMAAAMDAIADAwEAA
+          wMBgAMDAgADAwKAA8Pv/AKSgoACAgIAAAAD/AAD/AAAA//8A/wAAAP8A/wD//wAA////AAcH
+          BwcHBwcHBwcHBwcHBwcHUlJSUlJSUlJSUlJSUkkHB1L29vak9vb29qT29vZJBwdS9vb2pPb2
+          9vak9vb2UgcHUqSkpJukpKSkm6SkpEkHB1L29vak9vb29qT29vZSBwdS9vb2pPb29vak9vb2
+          UgcHSaSkpJukpKSkm6SkpEkHB1L29vak9vb29qT29vZSBwdS////pP////+k////UgcHSaSk
+          pFKkpKSkUqSkpEkHB1Li4uKa4uLi4lLq6upSBwdS4uLimuLi6uqa6urqUgcHSVJSUklSUlJS
+          SVJSUkkHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=
+        </Icon>
+        <AppliesTo>
+          <Apply type="ToolboxItemImage"/>
+        </AppliesTo>
+      </Stereotype>
+      <Stereotype name="Dashboard::View(Requirement)" notes="">
+        <Icon type="bitmap" xmlns:dt="urn:schemas-microsoft-com:datatypes" dt:dt="bin.base64">
+          Qk02BQAAAAAAADYEAAAoAAAAEAAAABAAAAABAAgAAAAAAAABAAATCwAAEwsAAAABAAAAAAAA
+          AAAAAAAAgAAAgAAAAICAAIAAAACAAIAAgIAAAMDAwADA3MAA8MqmAAAgQAAAIGAAACCAAAAg
+          oAAAIMAAACDgAABAAAAAQCAAAEBAAABAYAAAQIAAAECgAABAwAAAQOAAAGAAAABgIAAAYEAA
+          AGBgAABggAAAYKAAAGDAAABg4AAAgAAAAIAgAACAQAAAgGAAAICAAACAoAAAgMAAAIDgAACg
+          AAAAoCAAAKBAAACgYAAAoIAAAKCgAACgwAAAoOAAAMAAAADAIAAAwEAAAMBgAADAgAAAwKAA
+          AMDAAADA4AAA4AAAAOAgAADgQAAA4GAAAOCAAADgoAAA4MAAAODgAEAAAABAACAAQABAAEAA
+          YABAAIAAQACgAEAAwABAAOAAQCAAAEAgIABAIEAAQCBgAEAggABAIKAAQCDAAEAg4ABAQAAA
+          QEAgAEBAQABAQGAAQECAAEBAoABAQMAAQEDgAEBgAABAYCAAQGBAAEBgYABAYIAAQGCgAEBg
+          wABAYOAAQIAAAECAIABAgEAAQIBgAECAgABAgKAAQIDAAECA4ABAoAAAQKAgAECgQABAoGAA
+          QKCAAECgoABAoMAAQKDgAEDAAABAwCAAQMBAAEDAYABAwIAAQMCgAEDAwABAwOAAQOAAAEDg
+          IABA4EAAQOBgAEDggABA4KAAQODAAEDg4ACAAAAAgAAgAIAAQACAAGAAgACAAIAAoACAAMAA
+          gADgAIAgAACAICAAgCBAAIAgYACAIIAAgCCgAIAgwACAIOAAgEAAAIBAIACAQEAAgEBgAIBA
+          gACAQKAAgEDAAIBA4ACAYAAAgGAgAIBgQACAYGAAgGCAAIBgoACAYMAAgGDgAICAAACAgCAA
+          gIBAAICAYACAgIAAgICgAICAwACAgOAAgKAAAICgIACAoEAAgKBgAICggACAoKAAgKDAAICg
+          4ACAwAAAgMAgAIDAQACAwGAAgMCAAIDAoACAwMAAgMDgAIDgAACA4CAAgOBAAIDgYACA4IAA
+          gOCgAIDgwACA4OAAwAAAAMAAIADAAEAAwABgAMAAgADAAKAAwADAAMAA4ADAIAAAwCAgAMAg
+          QADAIGAAwCCAAMAgoADAIMAAwCDgAMBAAADAQCAAwEBAAMBAYADAQIAAwECgAMBAwADAQOAA
+          wGAAAMBgIADAYEAAwGBgAMBggADAYKAAwGDAAMBg4ADAgAAAwIAgAMCAQADAgGAAwICAAMCA
+          oADAgMAAwIDgAMCgAADAoCAAwKBAAMCgYADAoIAAwKCgAMCgwADAoOAAwMAAAMDAIADAwEAA
+          wMBgAMDAgADAwKAA8Pv/AKSgoACAgIAAAAD/AAD/AAAA//8A/wAAAP8A/wD//wAA////AAcH
+          BwcHBwcHBwcHBwcHBwcHUlJSUlJSUlJSUlJSUkkHB1L29vak9vb29qT29vZJBwdS9vb2pPb2
+          9vak9vb2UgcHUqSkpJukpKSkm6SkpEkHB1L29vak9vb29qT29vZSBwdS9vb2pPb29vak9vb2
+          UgcHSaSkpJukpKSkm6SkpEkHB1L29vak9vb29qT29vZSBwdS////pP////+k////UgcHSaSk
+          pFKkpKSkUqSkpEkHB1Li4uKa4uLi4lLq6upSBwdS4uLimuLi6uqa6urqUgcHSVJSUklSUlJS
+          SVJSUkkHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=
+        </Icon>
+        <AppliesTo>
+          <Apply type="ToolboxItemImage"/>
+        </AppliesTo>
+      </Stereotype>
+      <Stereotype name="Dashboard::View(FailedTests)" notes="">
+        <Icon type="bitmap" xmlns:dt="urn:schemas-microsoft-com:datatypes" dt:dt="bin.base64">
+          Qk02BQAAAAAAADYEAAAoAAAAEAAAABAAAAABAAgAAAAAAAABAAATCwAAEwsAAAABAAAAAAAA
+          AAAAAAAAgAAAgAAAAICAAIAAAACAAIAAgIAAAMDAwADA3MAA8MqmAAAgQAAAIGAAACCAAAAg
+          oAAAIMAAACDgAABAAAAAQCAAAEBAAABAYAAAQIAAAECgAABAwAAAQOAAAGAAAABgIAAAYEAA
+          AGBgAABggAAAYKAAAGDAAABg4AAAgAAAAIAgAACAQAAAgGAAAICAAACAoAAAgMAAAIDgAACg
+          AAAAoCAAAKBAAACgYAAAoIAAAKCgAACgwAAAoOAAAMAAAADAIAAAwEAAAMBgAADAgAAAwKAA
+          AMDAAADA4AAA4AAAAOAgAADgQAAA4GAAAOCAAADgoAAA4MAAAODgAEAAAABAACAAQABAAEAA
+          YABAAIAAQACgAEAAwABAAOAAQCAAAEAgIABAIEAAQCBgAEAggABAIKAAQCDAAEAg4ABAQAAA
+          QEAgAEBAQABAQGAAQECAAEBAoABAQMAAQEDgAEBgAABAYCAAQGBAAEBgYABAYIAAQGCgAEBg
+          wABAYOAAQIAAAECAIABAgEAAQIBgAECAgABAgKAAQIDAAECA4ABAoAAAQKAgAECgQABAoGAA
+          QKCAAECgoABAoMAAQKDgAEDAAABAwCAAQMBAAEDAYABAwIAAQMCgAEDAwABAwOAAQOAAAEDg
+          IABA4EAAQOBgAEDggABA4KAAQODAAEDg4ACAAAAAgAAgAIAAQACAAGAAgACAAIAAoACAAMAA
+          gADgAIAgAACAICAAgCBAAIAgYACAIIAAgCCgAIAgwACAIOAAgEAAAIBAIACAQEAAgEBgAIBA
+          gACAQKAAgEDAAIBA4ACAYAAAgGAgAIBgQACAYGAAgGCAAIBgoACAYMAAgGDgAICAAACAgCAA
+          gIBAAICAYACAgIAAgICgAICAwACAgOAAgKAAAICgIACAoEAAgKBgAICggACAoKAAgKDAAICg
+          4ACAwAAAgMAgAIDAQACAwGAAgMCAAIDAoACAwMAAgMDgAIDgAACA4CAAgOBAAIDgYACA4IAA
+          gOCgAIDgwACA4OAAwAAAAMAAIADAAEAAwABgAMAAgADAAKAAwADAAMAA4ADAIAAAwCAgAMAg
+          QADAIGAAwCCAAMAgoADAIMAAwCDgAMBAAADAQCAAwEBAAMBAYADAQIAAwECgAMBAwADAQOAA
+          wGAAAMBgIADAYEAAwGBgAMBggADAYKAAwGDAAMBg4ADAgAAAwIAgAMCAQADAgGAAwICAAMCA
+          oADAgMAAwIDgAMCgAADAoCAAwKBAAMCgYADAoIAAwKCgAMCgwADAoOAAwMAAAMDAIADAwEAA
+          wMBgAMDAgADAwKAA8Pv/AKSgoACAgIAAAAD/AAD/AAAA//8A/wAAAP8A/wD//wAA////AAcH
+          BwcHBwcHBwcHBwcHBwcHUlJSUlJSUlJSUlJSUkkHB1L29vak9vb29qT29vZJBwdS9vb2pPb2
+          9vak9vb2UgcHUqSkpJukpKSkm6SkpEkHB1L29vak9vb29qT29vZSBwdS9vb2pPb29vak9vb2
+          UgcHSaSkpJukpKSkm6SkpEkHB1L29vak9vb29qT29vZSBwdS////pP////+k////UgcHSaSk
+          pFKkpKSkUqSkpEkHB1Li4uKa4uLi4lLq6upSBwdS4uLimuLi6uqa6urqUgcHSVJSUklSUlJS
+          SVJSUkkHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=
+        </Icon>
+        <AppliesTo>
+          <Apply type="ToolboxItemImage"/>
+        </AppliesTo>
+      </Stereotype>
+      <Stereotype name="Dashboard::View(Defects)" notes="">
+        <Icon type="bitmap" xmlns:dt="urn:schemas-microsoft-com:datatypes" dt:dt="bin.base64">
+          Qk02BQAAAAAAADYEAAAoAAAAEAAAABAAAAABAAgAAAAAAAABAAATCwAAEwsAAAABAAAAAAAA
+          AAAAAAAAgAAAgAAAAICAAIAAAACAAIAAgIAAAMDAwADA3MAA8MqmAAAgQAAAIGAAACCAAAAg
+          oAAAIMAAACDgAABAAAAAQCAAAEBAAABAYAAAQIAAAECgAABAwAAAQOAAAGAAAABgIAAAYEAA
+          AGBgAABggAAAYKAAAGDAAABg4AAAgAAAAIAgAACAQAAAgGAAAICAAACAoAAAgMAAAIDgAACg
+          AAAAoCAAAKBAAACgYAAAoIAAAKCgAACgwAAAoOAAAMAAAADAIAAAwEAAAMBgAADAgAAAwKAA
+          AMDAAADA4AAA4AAAAOAgAADgQAAA4GAAAOCAAADgoAAA4MAAAODgAEAAAABAACAAQABAAEAA
+          YABAAIAAQACgAEAAwABAAOAAQCAAAEAgIABAIEAAQCBgAEAggABAIKAAQCDAAEAg4ABAQAAA
+          QEAgAEBAQABAQGAAQECAAEBAoABAQMAAQEDgAEBgAABAYCAAQGBAAEBgYABAYIAAQGCgAEBg
+          wABAYOAAQIAAAECAIABAgEAAQIBgAECAgABAgKAAQIDAAECA4ABAoAAAQKAgAECgQABAoGAA
+          QKCAAECgoABAoMAAQKDgAEDAAABAwCAAQMBAAEDAYABAwIAAQMCgAEDAwABAwOAAQOAAAEDg
+          IABA4EAAQOBgAEDggABA4KAAQODAAEDg4ACAAAAAgAAgAIAAQACAAGAAgACAAIAAoACAAMAA
+          gADgAIAgAACAICAAgCBAAIAgYACAIIAAgCCgAIAgwACAIOAAgEAAAIBAIACAQEAAgEBgAIBA
+          gACAQKAAgEDAAIBA4ACAYAAAgGAgAIBgQACAYGAAgGCAAIBgoACAYMAAgGDgAICAAACAgCAA
+          gIBAAICAYACAgIAAgICgAICAwACAgOAAgKAAAICgIACAoEAAgKBgAICggACAoKAAgKDAAICg
+          4ACAwAAAgMAgAIDAQACAwGAAgMCAAIDAoACAwMAAgMDgAIDgAACA4CAAgOBAAIDgYACA4IAA
+          gOCgAIDgwACA4OAAwAAAAMAAIADAAEAAwABgAMAAgADAAKAAwADAAMAA4ADAIAAAwCAgAMAg
+          QADAIGAAwCCAAMAgoADAIMAAwCDgAMBAAADAQCAAwEBAAMBAYADAQIAAwECgAMBAwADAQOAA
+          wGAAAMBgIADAYEAAwGBgAMBggADAYKAAwGDAAMBg4ADAgAAAwIAgAMCAQADAgGAAwICAAMCA
+          oADAgMAAwIDgAMCgAADAoCAAwKBAAMCgYADAoIAAwKCgAMCgwADAoOAAwMAAAMDAIADAwEAA
+          wMBgAMDAgADAwKAA8Pv/AKSgoACAgIAAAAD/AAD/AAAA//8A/wAAAP8A/wD//wAA////AAcH
+          BwcHBwcHBwcHBwcHBwcHUlJSUlJSUlJSUlJSUkkHB1L29vak9vb29qT29vZJBwdS9vb2pPb2
+          9vak9vb2UgcHUqSkpJukpKSkm6SkpEkHB1L29vak9vb29qT29vZSBwdS9vb2pPb29vak9vb2
+          UgcHSaSkpJukpKSkm6SkpEkHB1L29vak9vb29qT29vZSBwdS////pP////+k////UgcHSaSk
+          pFKkpKSkUqSkpEkHB1Li4uKa4uLi4lLq6upSBwdS4uLimuLi6uqa6urqUgcHSVJSUklSUlJS
+          SVJSUkkHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=
+        </Icon>
+        <AppliesTo>
+          <Apply type="ToolboxItemImage"/>
+        </AppliesTo>
+      </Stereotype>
+    </Stereotypes>
+    <TaggedValueTypes/>
+  </Content>
+</UMLProfile>
+  

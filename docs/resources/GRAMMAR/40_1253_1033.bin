@@ -1,0 +1,353 @@
+#delimiter "\n"
+#delimiter "\r"
+#delimiter "\t"
+#delimiter " "
+#delimiter "~"
+#delimiter "`"
+#delimiter "!"
+#delimiter "@"
+#delimiter "#"
+#delimiter "$"
+#delimiter "%"
+#delimiter "^"
+#delimiter "&"
+#delimiter "*"
+#delimiter "("
+#delimiter ")"
+#delimiter "-"
+#delimiter "+"
+#delimiter "="
+#delimiter "{"
+#delimiter "["
+#delimiter "}"
+#delimiter "]"
+#delimiter ";"
+#delimiter ":"
+#delimiter "\\"
+#delimiter "\'"
+#delimiter "\""
+#delimiter ","
+#delimiter "<"
+#delimiter ">"
+#delimiter "/"
+#delimiter "?"
+#delimiter "|"
+#delimiter "."
+
+#whitespace " "
+#whitespace "\r"
+#whitespace "\n"
+#whitespace "\t"
+
+<skip>				::= <preElseBlock> | <comment:COMMENT> | "{$" <*> "}";
+<comment>			::= "{$" <fail>
+					| "{" <*> "}"
+					| "(*" <*> "*)"
+					| ("//" <*> "\n")+;
+<preElseBlock>		::= "{$" ("else" <*> "}"|"ENDIF" <*> "}" <preIf>) <*elseSkip> "{$ENDIF" <*> "}";
+<preIf>				::= "{$"("IFDEF"|"IFNDEF") <*> "}";
+<elseSkip>			::= <preIf> <*elseSkip> "{$ENDIF" <*> "}" | <comment>;
+
+<codeEscape>		::= <skip> | <string>;
+<endSkip>			::= <codeEscape>
+					| "case"	<*endSkip> "end" [";"]
+					| "try"		<*endSkip> "end" [";"]
+					| "begin"	<*endSkip> "end" [";"]
+					| "asm"		<*endSkip> "end" [";"];
+<stringEscape>		::= "\\\\" | "\\\"" | "\'\'";
+
+<root>				::= <unit> | <program>;
+
+<unit>				::= <nsUnit>
+					| "Unit" <name> ["experimental"] ";" <unitRest>;
+<nsUnit:PACKAGE>	::= "Unit" (<identifier:NAMEPART> ".")+ <identifier> <"":SUPRESS="true"> ["experimental"] ";"
+						<unitRest>;
+
+<unitRest>			::= [<interface>]
+						[<implementation>]
+						( "end" "."
+						| "initialization" <*> ("end" ".")
+						| "begin" <*> ("end" "."));
+
+<program>			::= "program" <*> ("end" ".");
+
+<uses>				::= "uses" <usedItem> ("," <usedItem>)* ";";
+<usedItem:IMPORT>	::= <qualifiedName> ["in" <filepath:FILE>];
+<filepath>			::= <>;
+
+<typeSection>		::= "type" <type>* <"":INSERT_POSITION>;
+<var:IGNORE>		::= ("var" | "threadvar") (("const" | "initialization") <fail> | <field>)+;
+// SJM 852:C09125792. Import consts as attributes.
+<const:ATTRIBUTE>		::= <"const":CONST> <"":STATIC> (<name> [":" <fieldType>] <default> ";")+;
+<interface>			::= "interface" <isectionBody>;
+<implementation>	::= "implementation" <isectionBody> <"":IMPL_INSERT_POSITION>;
+<resourcestring:IGNORE>	::= "resourcestring" (<name> <default> ";")+;
+
+<isectionBody>		::= [<uses>] (<typeSection> | <var> | <const> | <method1> | <resourcestring> | <exports>)* <optAttributes>;
+<locals>			::= (<var> | <resourcestring> | <const> | <method3> | <typeSection> | <label>)*;
+<label>				::= "label" <identifier> ("," <identifier>)* ";";
+
+// SJM 798:C06090120 Added handling for exports
+<exports:IGNORE>	::= "exports" <qualifiedName> ("," <qualifiedName>)* ";";
+
+
+/****************************** Types ******************************/
+<type>						::= <methodPointer>
+// Check all the declarations that we don't really care about first
+// including pointers and forward declarations.
+							| <> "=" ["set" "of"] (<> [<parentList>] ";" | <range> ";")
+							| <> "=" <range> ";"
+							|	<> "="	["type"
+										| "^"
+//RXU_854: C10015902 this type is included in <classType>			| "class" "of" 
+										| (["packed"] "array" (<fieldArrayBounds:ARRAY> | <"":ARRAY="">) "of")+]
+								<qualifiedName> [<stringLength> | <parentList>] ";"
+// Now the interesting types.
+							| <classType>
+							| <interfaceType>;
+<classType:CLASS>			::= <classDecl> (<classBody> | ";")
+							| <recordDecl> <recordBody>
+							| <enumDecl> <enumBody>
+//RXU_854:C10015919 add support for object classes
+							| <objectDecl><classBody>;
+<interfaceType:INTERFACE>	::= <interfaceDecl> <interfaceBody>
+							| <dispInterfaceDecl> <dispinterfaceBody>;
+
+<enumDecl:DECLARATION>		::= <name> <"":STEREOTYPE="enumeration"> "=" [<setofTag>] "(";
+// Must have at least one.
+<enumBody:BODY>				::= <enumBody2> ";";
+<enumBody2>                 ::= <enumField> ("," <enumField>)* ")";
+<setOfTag:TAG>              ::= <"set":NAME> "of";
+
+// SJM 852:C09125792. Add support for helper classes.
+// RXU_854:C10015902 Add support for "class of"
+<classDecl:DECLARATION>		::= <optAttributes> <name> "=" [<typePacked>]  "class" [<"of":STEREOTYPE = "metaclass"> <parent> | [<"helper":STEREOTYPE> "for"] <parentList>] <delphi05Modifiers>;
+//RXU_854:C10015919 object type should be inserted in EA as an Object, new I use CLASS because no Object codes in EA
+<objectDecl:DECLARATION>		::= <optAttributes> <name> <"":STEREOTYPE="object"> "=" [<typePacked>]  ("object" "of" <parent> | "object" [<"helper":STEREOTYPE> "for"] <parentList> <delphi05Modifiers>);
+<classBody:BODY>			::= [<implicitPublic>]
+								<scopeBlock>*
+								<"":INSERT_POSITION>
+								"end" ";";
+<delphi05Modifiers>			::= (<"abstract":ABSTRACT> | <"sealed":ISLEAF>)*;
+
+<dispInterfaceDecl:DECLARATION>
+							::= <optAttributes> <name> "=" <"dispinterface":STEREOTYPE="dispinterface">;
+<dispinterfaceBody:BODY>	::= <optAttributes> <dinterfaceContents> "end" ";";
+<dinterfaceContents:SCOPE>	::= <"":NAME="published"> <interfaceMember>* <"":INSERT_POSITION>;
+
+<interfaceDecl:DECLARATION>	::= <optAttributes> <name> "=" "interface" <parentList>;
+<interfaceBody:BODY>		::= <optAttributes> <interfaceContents> "end" ";";
+<interfaceContents:SCOPE>	::= <"":NAME="public"> <interfaceMember>* <"":INSERT_POSITION>;
+<interfaceMember>			::= <method2> | <property>;
+
+<recordDecl:DECLARATION>	::= <optAttributes> <name> "=" [<typePacked>] <"Record":STEREOTYPE="struct">;
+// SZ C16015446. Added <method2> to support operator overloads in record.
+<recordBody:BODY>			::= (<field> | <recordCases> | <scopeBlock> | <method2>)* <"":INSERT_POSITION> "end" ";";
+<recordCases>				::= "case" [<identifier> ":"] <> "of" <recordCase>+;
+<recordCase>				::= <expression> ("," <expression>)* ":" "(" <field>* ")" [";"];
+// SJM 796. Restricted record to simple case, because adding extra breaks more than it solves.
+<inlineFieldType:IGNORE>   ::= ["packed"] "record" <field> /*[<field>+ "end" ";"]*/
+							| "(" <enumBody2>;
+
+<parentList>				::= ["(" <parent> ("," <parentI>)* ")"];
+<parent:PARENT>				::= <qualifiedName>;
+<parentI:PARENT>			::= <qualifiedName> <"":TYPE="Implements">;
+<typePacked:TAG>			::= <"packed":NAME="packed">;
+
+<optAttributes>				::= [<attributesTag>];
+<attributesTag:TAG>			::= <dotNetAttribute:VALUE>
+								<"":NAME="Attribute">
+								(<"":VALUE=";"> <dotNetAttribute:VALUE>)*;
+<dotNetAttribute>			::= "[" <**codeEscape> "]";
+
+
+/****************************** Class Members ******************************/
+<implicitPublic:SCOPE>		::= <"":NAME="public"> <"":OPEN_POSITION> <classMember>+;
+// Automated scope is a deprecated part of the language that the old
+// parser handled.
+<scopeBlock:SCOPE>			::= <scope>
+								<"":OPEN_POSITION>
+								<classMember>*
+								<"":INSERT_POSITION>;
+<scope>						::= <"public":NAME>
+							| ["strict"] <"private":NAME>
+							| ["strict"] <"protected":NAME>
+							| <"published":NAME>
+							| <"automated":NAME="public">;
+
+<classMember>				::= <method2>
+							| <field>
+							| <property>
+							| <interfaceMethodImplementation>
+							| <typesection>
+							| ["class"] <var>
+							| <const>
+// SJM 852:C09125792. Can contain type sections.
+							| <classTypeSection>;
+
+<classTypeSection>  ::= <typeSection> "end;";
+
+<method1:METHOD>			::= (<procedureDec> | <functionDec> | <constructorDec> | <destructorDec>) [<methodBody>];
+<method2:METHOD>			::= <procedureDec> | <functionDec> | <constructorDec> | <destructorDec>;
+<method3:METHOD>			::= (<procedureDec> | <functionDec> | <constructorDec> | <destructorDec>) <methodBody>;
+// SJM 844:C09034672. Import method bodies from Delphi.
+<methodBody>				::= <locals> ("begin" | "asm") <*endSkip:CODE> "end" [";"];
+
+<procedureDec:DECLARATION>	::= <optAttributes>
+								[<"class":STATIC>]
+								"Procedure"
+								<methodNameAndParams>
+								<methodModifiers>;
+<functionDec:DECLARATION>	::= <optAttributes>
+								[<"class":STATIC>]
+								("Function" | <"Operator":STEREOTYPE="operator">)
+								<methodNameAndParams> <functionType> <methodModifiers>;
+<functionType>				::= ":" <noDetailsType> | <"":TYPE="Integer">;
+<constructorDec:DECLARATION>::= <optAttributes> [<"class":STATIC>] "constructor" <methodNameAndParams> <methodModifiers>;
+<destructorDec:DECLARATION>	::= <optAttributes> [<"class":STATIC>] "destructor" <methodNameAndParams> <methodModifiers>;
+<methodNameAndParams>		::= <qualifiedName> <parameters>;
+
+// SJM 800:C06100461. Moved final semi-colon out of property definition because
+// it is expected to not be in there for code generation.
+<property:PROPERTY>			::= <optAttributes> "property" <propertyValue:VALUE> ";";
+<propertyValue>				::= <identifier:NAME>
+								[<propertyIndexType>]
+								[":" <noDetailsType>]
+								["readonly" | "writeonly"]
+								[<index>]
+								["read" <propertyIdentifier:READ> ["implements" <qualifiedName>]]
+								// SJM 797:C06090095. Added implements to write
+								["write" <propertyIdentifier:WRITE> ["implements" <qualifiedName>]]
+								[<propertyDispID>]
+								[<propertyStored>]
+								[<propertyDefault>];
+<propertyIdentifier>        ::= <qualifiedName> [<propertyIndexType>];
+<propertyIndexType>			::= "[" <**> "]";
+<propertyDefault>			::= [";"] "default" [<constant>]
+							| [";"] "nodefault";
+<propertyStored>			::= [";"] "stored" [<constant>];
+<propertyDispID>			::= [";"] "dispid" <constant>;
+<index>                     ::= "index" ("Ord" "(" <**codeEscape> ")" | <constant>);
+
+// Static fields are not allowed.
+// Made the ";" optional to allow for the last field not including one.
+<field:FIELD>				::= <optAttributes>
+								<fieldDeclaratorList>
+								(":" <fieldType> | <"":TYPE="Integer">)
+								[<default>]
+								[<fieldAbsolute>]
+								[";"];
+// SJM 810:C07040863. Added ability to synchronize containment.
+<fieldType>					::= <methodPointerType>
+							| <fieldTypeModifiers> (<inlineFieldType> | <typeName:TYPE> [<stringLength>] | <range>);
+<fieldTypeModifiers>        ::= <fieldTypeModifier>* (<"^":CONTAINMENT="By Reference"> | <"":CONTAINMENT="By Value">) <fieldTypeModifier>*;
+<fieldTypeModifier>         ::= "set" "of"
+							| "array" (<fieldArrayBounds:ARRAY> | <"":ARRAY="">) "of";
+<fieldArrayBounds>			::= "[" <**> "]";
+<fieldDeclaratorList>		::= <declarator> ("," <declarator>)*;
+<fieldAbsolute:TAG>			::= <"absolute":NAME="absolute">
+								(<expression:VALUE> | <qualifiedName:VALUE>);
+<declarator:DECLARATOR>		::= <name>;
+<stringLength>				::= "[" <**> "]";
+
+<optTypeIdentifier>         ::= ["class"|"record"|"interface"|"dispinterface"|"type"];
+
+// SJM 831:C08063189. Mark as enum literal for mapper.
+<enumField:ATTRIBUTE>		::= <"":ENUMERATIONLITERAL="True"> <name> [<default>]
+							| <"":ENUMERATIONLITERAL="True"> <string:NAME>;
+<default>                   ::= "=" <expression:DEFAULT>;
+
+// SJM 798:C06090120. Modified this to include the semi-colon that appears to not
+// always be necessary, (possibly only because of preprocessor directives
+// modifying what modifers to use) but make sure that at least one semi-colon
+// is used anyway.
+<methodModifiers>			::= ";" (<methodmodifier> ";")* | (<methodmodifier> ";")+;
+<methodmodifier>			::= <"Abstract":ABSTRACT> | <"Virtual":PURE> | <methodTag>;
+<methodTag:TAG>				::= <"override":NAME="override">
+							| <"overload":NAME="overload">
+							| <"reintroduce":NAME="reintroduce">
+							| <"dynamic":NAME="dynamic">
+							| <"forward":NAME="forward">
+							| <"dispid":NAME="dispid"> <constant:VALUE>
+							| <"far":NAME="far">
+							| <"near":NAME="near">
+							| <"assembler":NAME="assembler">
+							| <methodCallingConvention:VALUE> <"":NAME="calling_convention">
+							// Delphi 2005 additions.
+							| <"inline":NAME="inline">
+							| <"static":NAME="static">
+							// Hints.
+							| <"platform":NAME>
+							| <"deprecated":NAME>
+							| <"library":NAME>
+							| <"message":NAME="message"> <identifier:VALUE>
+							| <"external":NAME="external"> [<methodExternalValue:VALUE>]
+// SJM 852:C09125792. Add final and sealed.
+							| <"final":NAME="final">
+							| <"sealed":NAME="sealed">;
+<methodCallingConvention>	::= "register" | "pascal" | "cdecl" | "stdcall" | "safecall" | "export";
+<methodExternalValue>		::=	<expression> ["name" <string> | <index>];
+
+
+<parameters>				::= ["(" [<parameter> (";" <parameter>)*] ")"];
+<parameter:MULTI_PARAMETER>	::= <optAttributes>
+								[<"const":FIXED>]
+								<parameterKind>
+								<parameterNames>
+								[":" <noDetailsType>]
+								[<Default>];
+<parameterKind>				::= <"Out":KIND="out"> | <"Var":KIND="inout"> | <"":KIND="in">;
+<parameterNames>			::= <parameterName> ("," <parameterName>)*;
+<parameterName:PARAMETER>	::= <name>;
+
+<methodPointer:IGNORE>		::= <name> "=" <methodPointerType>;
+<methodPointerType:IGNORE>	::= "procedure"
+								<parameters>
+								[<methodModifiers>] // Suspect this line in unecessary, but it shouldn't hurt anything.
+								["of" "object" [<default>] ";"]
+								[<methodModifiers>]
+							| "function"
+								<parameters>
+								":" <noDetailsType>
+								[<methodModifiers>] // Suspect this line in unecessary, but it shouldn't hurt anything.
+								["of" "object" [<default>] ";"]
+								[<methodModifiers>];
+
+<interfaceMethodImplementation:IGNORE> ::=
+						["function" | "procedure"] <qualifiedName> "=" <qualifiedName> ";";
+
+<recordInit>		::= "(" (<recordInitField> ";")* <recordInitField> [";"] ")";
+<recordInitField>	::= <identifier> ":" <expression>;
+
+//
+<qualifiedName>		::= (<:QUALIFIER> ".")* <name>
+					| (<:QUALIFIER> ".")+ <:NAME>;
+<name>				::= <identifier:NAME>;
+<typeName>			::= <optTypeIdentifier> <qualifiedName>;
+<noDetailsType>		::= <fullType:TYPE>;
+<fullType:IGNORE>	::= <fieldType>;
+<constant>			::= <string> | ["-"]<>["."<>] | "$"<> | "[" <**codeEscape> "]";
+<identifier>		::= ("public" | "private" | "protected" | "published"
+						| "strict" | "automated" | /*"const" | */"var"
+						| "object" | "class" | "record" | "interface"
+						| "dispinterface" | "type" | "procedure" | "property"
+						| "function" | "unit" | "program" | "begin" | "end"
+						| "implementation" | "uses" | "constructor"
+						| "destructor" | "case") <fail>
+					| ["&"] <>;
+<range>				::= <expression> ".." <expression>;
+<expression>		::= <exp1> [<infixOperator> <expression>];
+<exp1>				::= [<prefixOperator>] <exp2> ["^"];
+<exp2>				::= "(" <**codeEscape> ")"
+					| <recordInit>
+					| <constant> ["(" <**codeEscape> ")"];
+<string>			::= <quotedString> <altStrings>
+					| <stringSequence> [<quotedString> <altStrings>];
+<quotedString>		::= "\'" <*stringEscape> "\'"
+					| "\"" <*stringEscape> "\"";
+<stringSequence>	::= ("#" ["$"] <>)+;
+<altStrings>		::= (<stringSequence> <quotedString>)* [<stringSequence>];
+<infixOperator>		::= "*" | "/" | "div" | "mod" | "and" | "shl" | "shr"
+					| "as" | "+" | "-" | "or" | "xor" | "=" | ">=" | ">"
+					| "<=" | "<>" | "<" | "in" | "is";
+<prefixOperator>	::= "@" | "not" | "+" | "-";  

@@ -1,0 +1,207 @@
+/*
+ * MySQL
+ */ 
+#delimiter "\n"
+#delimiter "\r"
+#delimiter "\t"
+#delimiter " "
+#delimiter "~"
+#delimiter "`"
+#delimiter "!"
+#delimiter "@"
+#delimiter "#"
+#delimiter "$"
+#delimiter "%"
+#delimiter "^"
+#delimiter "&"
+#delimiter "*"
+#delimiter "("
+#delimiter ")"
+//#delimiter "-"
+#delimiter "+"
+#delimiter "="
+#delimiter "{"
+#delimiter "["
+#delimiter "}"
+#delimiter "]"
+#delimiter ";"
+#delimiter ":"
+#delimiter "\\"
+#delimiter "\'"
+#delimiter "\""
+#delimiter ","
+#delimiter "<"
+#delimiter ">"
+#delimiter "/"
+#delimiter "?"
+#delimiter "|"
+#delimiter "."
+
+#whitespace " "
+#whitespace "\r"
+#whitespace "\n"
+#whitespace "\t"
+
+//CHD:804 C07010563 Numerous MySQL grammar import fixes.
+//Added qualifier to table name.
+//Fixed column comments
+//Added ROW_FORMAT and AUTO_INCREMENT table options.
+//KEY column is text column eg. KEY `StyleEx` (`StyleEx`(255))
+
+<noskip>				::= <string>;
+//<preskip>				::=  "\\\n";
+
+<string>				::= "\"" <*stringEscape> "\""
+						| "\'"<*stringEscape>"\'"
+						| <literalString>+;
+						
+<literalString>			::= "\"" <*> "\"" | "\'" <*> "\'";
+						
+<stringEscape>			::= "\\\\" | "\\\"" | "\\\'" | "\''";
+
+//-------------------------  Root  --------------------------------------------/
+<root:ROOT>					::= <data_definition>;
+
+//-------------------------  Comment  -----------------------------------------/
+<comment>				::= <blockComment> | <lineCommentBlock>;				
+<blockComment>			::=	"/*" <*> "*/";				
+<lineCommentBlock>		::= <lineComment>+;
+<lineComment>			::= "//" <*> "\n"
+						|	"--" <*> "\n";
+
+//-------------------------  Data Definition  ---------------------------------/
+<data_definition>        ::= [<create_table>*];
+
+//-------------------------  Create Table  ------------------------------------/
+//CHD:812 C07061450 - Corrected parsing MySQL create table statement to allow for table names with spaces.
+<create_table:CREATE_TABLE>		
+	::= "CREATE" ["TEMPORARY"] "TABLE" ["IF" "NOT" "EXISTS"] [["`"]<identifier:QUALIFIER>["`"] "."]["`"]<identifier:TABLE_NAME>["`"]
+		"(" <create_definition> ["COMMENT" ("\'" <*stringEscape> "\'")] 
+		 [("," <create_definition> ["COMMENT" ("\'" <*stringEscape> "\'")] )*] ")"		
+		 [<table_options>]
+		 [";"]
+	;	
+<create_definition>
+	::=	"PRIMARY" "KEY" <primary_key>
+	|	"KEY" <index>
+	|	"UNIQUE" "KEY" <unique>
+	|	"CONSTRAINT" <foreign_key_constraint>
+	|	<column_definition>
+	;	
+<column_definition:COLUMN>
+	::=	["`"]<identifier:COLUMN_NAME>["`"] <datatype> 		
+		[["CHARACTER" "SET" <:CHARACTER_SET>]["COLLATE" <:COLLATE>]
+		[<null:NULL_CLAUSE> | <not_null:NULL_CLAUSE>]["DEFAULT" <default:DEFAULT>]
+		[<"AUTO_INCREMENT":AUTOINCREMENT>]][<column_comment>]
+	;		
+//CHD:900 C10107123 Added [<index_type>] clause. MySQL SQL syntax allows USING clause (index_type) before and after column list...	
+<primary_key:PRIMARY_KEY>
+	::= [["`"]<:PRIMARY_KEY_NAME>["`"]] [<index_type>] "(" ["`"]<identifier:COLUMN_NAME>["`"] [("," ["`"]<identifier:COLUMN_NAME>["`"])*] ")" [<index_type>] 
+	;		
+//CHD:900 C10107123 Added [<index_type>] clause.
+<index:INDEX>	
+	::=	["`"]<:INDEX_NAME>["`"] [<index_type>] "(" ["`"]<:INDEX_COLUMN>["`"] ["(" <digit>* ")"][("," ["`"]<:INDEX_COLUMN>["`"] ["(" <digit>* ")"])*] ")" [<index_type>]
+	;	
+//CHD:900 C10107123 Added [<index_type>] clause.
+<unique:UNIQUE>	
+	::= ["`"]<:UNIQUE_NAME>["`"] [<index_type>] "(" ["`"]<:UNIQUE_COLUMN>["`"] [("," ["`"]<:UNIQUE_COLUMN>["`"])*] ")" [<index_type>]
+	;
+//Ning:817(C07092058) - Corrected parsing MySQL create table statement to allow for delete and update cascade 
+<foreign_key_constraint:FOREIGN_KEY>
+	::=	[["`"]<:FOREIGN_KEY_NAME>["`"]] "FOREIGN" "KEY" "(" <foreign_key_columns> ")"
+		"REFERENCES" ["`"]<:REFERENCED_TABLE>["`"] "(" <referenced_columns> ")" [ <referential_integrity> ] //CHD C12111067 Removed second referential integrity - second option now handled in referential_integrity rule.
+	;	
+<foreign_key_columns:FOREIGN_KEY_COLUMNS>
+	::=	["`"]<identifier:COLUMN_NAME>["`"] [("," ["`"]<identifier:COLUMN_NAME>["`"])*]
+	;			
+<referenced_columns:REFERENCED_COLUMNS>
+	::=	["`"]<identifier:COLUMN_NAME>["`"] [("," ["`"]<identifier:COLUMN_NAME>["`"])*]	
+	;
+//CHD C12111067 Expanded to handle both ON UPDATE and ON DELETE rules.    
+<referential_integrity:REFERENTIAL_INTEGRITY>
+	::= <on_update> [ <on_delete>]
+    |   <on_delete> [ <on_update> ] 
+	;
+<on_update:ON_UPDATE>
+    ::= <on_update_clause> <option:REFINTEG_RULE>
+    ;
+<on_delete:ON_DELETE>
+    ::= <on_delete_clause> <option:REFINTEG_RULE>
+    ;  
+<on_update_clause>
+    ::= "ON" "UPDATE"    
+    ;
+<on_delete_clause>
+    ::= "ON" "DELETE"    
+    ;
+<option>
+    ::= "RESTRICT" | "CASCADE" | "SET" "NULL" | "NO" "ACTION"
+    ;
+//CHD:900 C10107123 Added [<index_type>] clause.
+<index_type>
+	::=	"USING" ("BTREE"|"HASH")
+	;
+<null>
+	::= "NULL"
+	;	
+<not_null>
+	::= "NOT" "NULL"
+	;	
+<default>	//CHD:801 C06120276 - Resolved issue importing MySQL tables with columns having certain default values.
+	::= <null>  ["ON" "UPDATE" "CURRENT_TIMESTAMP"]	 //CHD C12111067 Added ON UPDATE CURRENT_TIMESTAMP option.
+	|	[<literalString>*] ["CURRENT_TIMESTAMP"] ["ON" "UPDATE" "CURRENT_TIMESTAMP"]
+//	|	"\'" <digit> "-" <digit> "-" <digit> [<digit>":"<digit>":"<digit>] "\'" 	//'0000-00-00 00:00:00'
+//	|	"\'" <digit>* "\'"	
+//	|	"\'" ["-"] <digit> ["." <digit>] "\'"
+//	|	"\'" <def_value>* "\'"
+	;		
+<table_options:TABLE_OPTIONS>
+	::= <table_option> [(<table_option>)*]
+	;	
+<table_option:OPTION>
+	::=	(<engine> | <type>)
+	|	<character_set>
+	|	<table_comment>
+	|	<row_format>
+	|	<auto_increment>
+	;	
+<engine>
+	::=	"ENGINE" "=" <:ENGINE>
+	;
+<type:TYPE>
+	::= "TYPE" "=" <:TYPE>
+	;	
+<character_set:CHARACTER_SET>				
+	::=	[<"DEFAULT":DEFAULT>] ("CHARACTER" "SET" | "CHARSET") ["="] <:CHARSET_NAME> ["COLLATE" ["="] <:COLLATE>]
+	;
+<table_comment>
+	::= "COMMENT" "=" ("\'"|"\"")<*stringEscape:TABLE_COMMENT>("\'"|"\"")
+	;
+<row_format>
+	::= "ROW_FORMAT" ["="] ("DEFAULT"|"DYNAMIC"|"FIXED"|"COMPRESSED"|"REDUNDANT"|"COMPACT")
+	;
+<auto_increment>
+	::= "AUTO_INCREMENT" ["="] <digit>*
+	;
+<column_comment>
+	::=	"COMMENT" "\'" <*stringEscape:COLUMN_COMMENT> "\'"
+	;
+//-------------------------  Datatypes  ---------------------------------------/	
+<datatype>
+	::=	(<"SET":DATATYPE>|<"ENUM":DATATYPE>) "(" <set_values:VALUES> ")"
+	|	<:DATATYPE> "("<:LENGTH>")" [<"UNSIGNED":UNSIGNED>] ["ZEROFILL"] [<"BINARY":BINARY>]
+	|	<:DATATYPE> "("<:LENGTH>","<:DECIMALS>")" [<"UNSIGNED":UNSIGNED>] ["ZEROFILL"]
+	|	<:DATATYPE>	[<"UNSIGNED":UNSIGNED>]
+	|	"TINYBLOB" | "BLOB" | "MEDIUMBLOB" | "LONGBLOB"
+
+	;
+<set_values>
+	::=	["\'"][<def_value>*]["\'"]	[("," ["\'"][<def_value>*]["\'"])*] //CHD C12111067 should be <def_value>, not <identifier>
+	;
+	
+//-------------------------  Lexical Elements  --------------------------------/	
+<decimals>	::= <digit>*;
+<letter>	::= {"a".."z", "A".."Z"};
+<digit>		::= {"0".."9"};
+<identifier>::= {"a".."z", "A".."Z", "0".."9", "-", "_"};
+<def_value>	::= {"a".."z", "A".."Z", "0".."9", "/"};

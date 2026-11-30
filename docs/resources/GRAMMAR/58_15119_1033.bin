@@ -1,0 +1,545 @@
+caseSensitive();
+
+delimiters(<DELIMITER>);
+lex(<TOKENS>);
+
+parse(<language>, <languageEscape>);
+
+// Lexer rules
+<DELIMITER>								::= "\n" | "\r" | "\t" |  " " |
+											"~"  | "`"  | "!"  |  "@" |
+											"#"  | "%"  |  "^" |
+											"&"  | "*"  | "("  | ")"  |
+											"-"  | "+"  | "="  | "{"  |
+											"["  | "}"  | "]"  | ";"  |
+											":"  | "\\" | "\'" | "\"" |
+											","  | "<"  | ">"  | "/"  |
+											"?"  | "|"  | ".";
+
+<TOKENS>								::= <WHITESPACE>+ |
+											<COMMENT> |
+											<NUMBER> |
+											<STRING> |
+											token(
+												keywords() |
+												<IDENTIFIER>
+											);
+
+<WHITESPACE>							::= " " | "\r" | "\n" | "\t" | U+0xC;
+
+<COMMENT>								::= token(
+												"//" skip("\n") |
+												"//" [skipEof()] |
+												"/*" skip("*/") "*/"
+											);
+
+<NUMBER>								::= token(
+												<HEX_FLOAT_NUMBER> |
+												<DEC_FLOAT_NUMBER> |
+												<HEX_NUMBER> ["l" | "L"] |
+												<OCT_NUMBER> ["l" | "L"] |
+												<DEC_NUMBER> ["l" | "L"]
+											);
+
+// **FIX: Numbers can have underscores between digits
+// ALL NUMBER TYPES!
+// <DEC_NUMBER>							::= "0".."9" ("_"* "0".."9")*;
+
+<DEC_FLOAT_NUMBER>						::= "0".."9"+ "." ["0".."9"+] [("e" | "E") ["+" | "-"] "0".."9"+] ["f" | "F" | "d" | "D"] |
+											"." "0".."9"+ [("e" | "E") ["+" | "-"] "0".."9"+] ["f" | "F" | "d" | "D"] |
+											"0".."9"+ ("e" | "E") ["+" | "-"] "0".."9"+ ["f" | "F" | "d" | "D"] |
+											"0".."9"+ [("e" | "E") ["+" | "-"] "0".."9"+] ("f" | "F" | "d" | "D");
+
+<HEX_FLOAT_NUMBER>						::= "0" ("x" | "X") ("0".."9" | "a".."f" | "A".."F")+ "." ("0".."9" | "a".."f" | "A".."F")* [("p" | "P") ["+" | "-"] ("0".."9" | "a".."f" | "A".."F")+] ["f" | "F" | "d" | "D"] |
+											"0" ("x" | "X") "." ("0".."9" | "a".."f" | "A".."F")+ [("p" | "P") ["+" | "-"] ("0".."9" | "a".."f" | "A".."F")+] ["f" | "F" | "d" | "D"] |
+											"0" ("x" | "X") ("0".."9" | "a".."f" | "A".."F")+ ("p" | "P") ["+" | "-"] ("0".."9" | "a".."f" | "A".."F")+ ["f" | "F" | "d" | "D"] |
+											"0" ("x" | "X") ("0".."9" | "a".."f" | "A".."F")+ [("p" | "P") ["+" | "-"] ("0".."9" | "a".."f" | "A".."F")+] ("f" | "F" | "d" | "D");
+
+<DEC_NUMBER>							::= "0".."9"+;
+
+<OCT_NUMBER>							::= "0" "0".."7"+;
+
+<HEX_NUMBER>							::= "0" ("x" | "X") ("0".."9" | "a".."f" | "A".."F")+;
+
+<STRING>								::= token("\"") token(<STRING_BODY>) token("\"") |
+											token("\'") token(<CHAR_BODY>) token("\'");
+
+<STRING_BODY>							::= skip("\"", "\\\"" | "\\\\");
+
+<CHAR_BODY>								::= skip("\'", "\\\'" | "\\\\");
+
+<IDENTIFIER>							::= ("a".."z" | "A".."Z" | "_" | "$") ("a".."z" | "A".."Z" | "_" | "$" | "0".."9")*;
+
+// ***
+// * Parser rules
+// ***
+
+// Rule for identifiers, allowing for AspectJ keywords
+<innerName>								::= <IDENTIFIER> |
+											<nonKeyword>;
+
+// This nonKeyword rule exists because not all keywords can't be used as identifiers.  Don't blame the player, man!
+// This list of nonKeyword keywords may well need to be expanded over time.
+// So far, the only examples have been fringe cases where java.util.Enumerator object is called "enum"
+// So far, only Apache coders are this .. creative
+<nonKeyword>							::= "enum";
+
+// Generic name rule
+<name>									::= <innerName> ("." <innerName>)*;
+
+<nameAttribute>							::= attribute("NAMEPART", <innerName>) ("." attribute("NAMEPART", <innerName>))*;
+
+<shortName>								::= <innerName>;
+
+<shortNameAttribute>					::= attribute("NAMEPART", <innerName>);
+
+// Generic type rule
+<type>									::= <basicType> |
+											<name>;
+
+<typeAttribute>							::= attribute("NAMEPART", <basicType>) |
+											<nameAttribute>;
+
+<basicType>								::= "boolean" |
+											"byte" |
+											"char" |
+											"double" |
+											"float" |
+											"int" |
+											"long" |
+											"short" |
+											"void";
+
+// Generic modifier rule
+<modifier>								::= <scopeModifier> |
+											<otherModifier> |
+											<annotation>;
+
+<scopeModifier>							::= attribute("SCOPE", 
+												"public" |
+												"protected" |
+												"private"
+											);
+
+<otherModifier>							::= attribute("DEFAULT", "default") | 		// SZ C15044642. To support interface 'Default Method'
+											attribute("STATIC", "static") |
+											"abstract" |
+											attribute("CONST", "final") |
+											"native" |
+											attribute("SYNCHRONIZED", "synchronized") |
+											node("TAG", attribute("NAME", "transient")) |
+											"volatile" |
+											"strictfp";
+
+// Annotations
+<annotation>							::= <normalAnnotation> |
+											<singleElementAnnotation> |
+											<markerAnnotation>;
+
+<normalAnnotation>						::= "@" <nameAttribute> "(" <elementValuePairList> ")";
+
+<singleElementAnnotation>				::= "@" <nameAttribute> "(" <elementValue> ")";
+
+<markerAnnotation>						::= "@" <nameAttribute>;
+
+<elementValuePairList>					::= <elementValuePair> ("," <elementValuePair>)*;
+
+<elementValuePair>						::= <nameAttribute> "=" <elementValue>;
+
+<elementValue>							::= <conditionalExpression> |
+											<annotation> |
+											<elementValueArrayInitializer>;
+
+<elementValueArrayInitializer>			::= "{" [<elementValueList>] "}";
+
+<elementValueList>						::= <elementValue> ("," <elementValue>)*;
+
+// Generic array rules
+<arraySpec>								::= ("[" "]")+;
+
+<arrayAccess>							::= node("ARRAY_ACCESS", ("[" [<expression>] "]")+);
+
+// Generic parameters rule
+<parameters>							::= <parameter> ("," <parameter>)*;
+
+<parameter>								::= node("PARAMETER", <modifier>* attribute("TYPE", <type> [<templateSpecAttribute>]) [<arraySpec>] ["..."] attribute("NAME", <shortName>) [<arraySpec>]);
+
+// Generic arguments rule
+<arguments>								::= node("ARGUMENT", <fieldInitializer>) ("," node("ARGUMENT", <fieldInitializer>))*;
+
+// Language root
+<language>								::= <compilationUnit>+;
+
+<languageEscape>						::= attribute("COMMENT", <COMMENT>);
+
+<compilationUnit>						::= <packageDeclaration> |
+											<importDeclaration> |
+											<typeDeclaration> |
+											<annotationDeclaration>;
+
+<packageDeclaration>					::= node("PACKAGE", <annotation>* "package" node("NAME", <nameAttribute>) ";" <compilationUnit>*);
+
+<importDeclaration>						::= node("IMPORT", <annotation>* "import" [attribute("MODIFIER", "static")] <nameAttribute> [<importNameWild>] ";");
+
+<importNameWild>						::= "." "*";
+
+<typeDeclaration>						::= <classDeclaration> |
+											<interfaceDeclaration> |
+											<enumDeclaration> |
+											";";
+
+// Class declaration
+<classDeclaration>						::= node("CLASS", node("DECLARATION", <annotation>* <modifier>* "class" attribute("NAME", <shortNameAttribute>) [<templateDecl>] [<super>] [<interfaces>]) <classBody> [";"]);
+
+<super>									::= "extends" <superEx> ("," <superEx>)*;
+
+<superEx>								::= node("TEMPL_PARENT", attribute("NAME", <typeAttribute>) <templateSpecAttribute>) |
+											node("PARENT", attribute("NAME", <typeAttribute>));
+
+<interfaces>							::= "implements" <interfacesEx> ("," <interfacesEx>)*;
+
+<interfacesEx>							::= node("TEMPL_PARENT", attributeEx("TYPE", "Implements") attribute("NAME", <typeAttribute>) <templateSpecAttribute>) |
+											node("PARENT", attributeEx("TYPE", "Implements") attribute("NAME", <typeAttribute>));
+
+<classBody>								::= node("BODY", "{" <classBodyDeclaration>* "}");
+
+<classBodyDeclaration>					::= <classMemberDeclaration> |
+											<staticInitializer> |
+											<constructorDeclaration>;
+
+<classMemberDeclaration>				::= <methodDeclaration> |
+											<fieldDeclaration> |
+											<typeDeclaration> |
+											<annotationDeclaration> |
+											<statementBlock> |
+											";";
+
+<staticInitializer>						::= node("STATIC", "static" node("BODY", <statementBlock>));
+
+<constructorDeclaration>				::= node("METHOD", <annotation>* node("DECLARATION", <modifier>* [<templateSpecAttribute>] <shortNameAttribute> "(" [<parameters>] ")") [<throws>] <methodBody> [";"]);
+
+// Interface declaration
+// SZ C15044642. Added node("DECLARATION") for Code Editor to display structure tree of interface correctly.
+<interfaceDeclaration>					::= node("INTERFACE", node("DECLARATION", <annotation>* <modifier>* "interface" attribute("NAME", <shortNameAttribute>) [<templateSpecAttribute>] [<super>] [<interfaces>]) <interfaceBody> [";"]);
+
+<interfaceBody>							::= node("BODY", "{" <classMemberDeclaration>* "}");
+
+// Enum declaration
+<enumDeclaration>						::= node("ENUM", <annotation>* <modifier>* "enum" node("NAME", <shortNameAttribute>) [<templateSpecAttribute>] [<interfaces>] <enumBody> [";"]);
+
+<enumBody>								::= node("BODY", "{" [<enumFields>] [";"] [<enumMembers>] "}");
+
+<enumFields>							::= node("FIELD", <enumField>) ("," node("FIELD", <enumField>))* [","];
+
+<enumField>								::= node("FIELD", node("NAME", <shortNameAttribute>) ["(" <arguments> ")"] [<enumBody>] ["=" node("DEFAULT", <expression>)]);
+
+<enumMembers>							::= <classBodyDeclaration>*;
+
+// Field declaration
+<fieldDeclaration>						::= node("FIELD", <annotation>* <modifier>* attribute("TYPE", node("TYPE", <typeAttribute>)) [<templateSpecAttribute>] [<arraySpec>] <fieldDeclarator> ("," <fieldDeclarator>)* ";");
+
+<fieldDeclarator>						::= node("DECLARATOR", attribute("NAME", <shortName>)) [<arraySpec>] ["=" node("DEFAULT", <fieldInitializer>)];
+
+<fieldInitializer>						::= node("DIMENSION", "{" [<fieldInitializer> ("," <fieldInitializer>)*] [","] "}") [<arrayAccess>] |
+											<expression>;
+
+// Method declaration
+<methodDeclaration>						::= node("METHOD", <annotation>* node("DECLARATION", <modifier>* [<templateDecl>] attribute("TYPE", <type> [<templateSpec>]) [<arraySpec>] attribute("NAME", <shortName>) "(" [<parameters>] ")") [<arraySpec>] [<throws>] <methodBody>);
+
+<methodBody>							::= node("BODY", <statementBlock>) |
+											"default" (<expression> | "{" [<expression>] "}") ";" |
+											";";
+
+<throws>								::= node("THROWS", "throws" node("TYPE", <typeAttribute> [<templateSpecAttribute>]) ("," node("TYPE", <typeAttribute> [<templateSpecAttribute>]))*);
+
+// Template specifications
+
+// split this into args and params
+// when its used in a decl (class decl) use params
+// when its used in an impl (new) use args
+// TEMPLATE should always be a child of NAME!
+<templateDecl>							::= node("TEMPLATE", "<" [node("PARAMETER", <templateArg>) ("," node("PARAMETER", <templateArg>))*] ">");
+
+<templateSpecAttribute>					::= "<" [attribute("INSTANTIATION", <templateArg> ("," <templateArg>)*)] ">";
+
+<templateSpec>							::= "<" [<templateArg> ("," <templateArg>)*] ">";
+
+<templateArg>							::= "?" [<templateBound>] |
+											<shortName> <templateBound> |
+											<type> [<templateSpecAttribute>] ("[" "]")*;
+
+<templateBound>							::= node("PARENT", "extends" node("NAME", attribute("NAME", <typeAttribute>) [<templateSpecAttribute>] [<arraySpec>]) ("&" node("NAME", attribute("NAME", <typeAttribute>) [<templateSpecAttribute>] [<arraySpec>]))*) |
+											node("PARENT", "super" node("NAME", <typeAttribute> [<templateSpecAttribute>] [<arraySpec>]));
+
+<annotationDeclaration>					::= node("ANNOTATION", <annotation>* <modifier>* "@interface" <shortNameAttribute> <interfaceBody>);
+
+// Statements
+<statementBlock>						::= "{" <blockStatement>* "}";
+
+<blockStatement>						::= <fieldDeclaration> |
+											<statement>;
+
+<statement>								::= <statementBlock> |
+											<assertStatement> |
+											<switchStatement> |
+											<doStatement> |
+											<breakStatement> |
+											<continueStatement> |
+											<returnStatement> |
+											<synchronizedStatement> |
+											<throwStatement> |
+											<tryStatement> |
+											<labeledStatement> |
+											<ifStatement> |
+											<whileStatement> |
+											<forStatement> |
+											<forEach> |
+											<classDeclaration> |
+											node("EXPRESSION", <expressionStatement>) |
+											node("NOOP", ";");
+
+<expressionStatement>					::= <assignment> ";" |
+											<unaryExpression> ";";
+
+<assertStatement>						::= node("ASSERT", "assert" <expression> [":" <expression>] ";");
+
+<switchStatement>						::= node("SWITCH", "switch" "(" node("CONDITION", <expression>) ")" "{" node("CASE", <switchCase>)* "}");
+
+<switchCase>							::= node("CASE", "case" <expression> ":" node("BODY", <blockStatement>*)) |
+											node("CASE", "default" ":" node("BODY", <blockStatement>*));
+
+<doStatement>							::= node("DO", "do" node("BODY", <statement>) "while" "(" node("CONDITION", <expression>) ")" ";");
+
+<breakStatement>						::= node("BREAK", "break" [attribute("LABEL", <shortNameAttribute>)] ";");
+
+<continueStatement>						::= node("CONTINUE", "continue" [attribute("LABEL", <shortNameAttribute>)] ";");
+
+<returnStatement>						::= node("RETURN", "return" [<expression>] ";");
+
+<synchronizedStatement>					::= node("SYNCHRONIZED", "synchronized" "(" node("PARAMETER", <expression>) ")" node("BODY", <statement>));
+
+<throwStatement>						::= node("THROW", "throw" <expression> ";");
+
+// **FIX: Stupid Java..  Can have "try" "(" <declaration> ")"
+<tryStatement>							::= node("TRY", "try" [<tryResourceList>] node("BODY", <statement>) node("CATCH", "catch" "(" <catchParameter> ")" node("BODY", <statement>))* [node("FINALLY", "finally" node("BODY", <statement>))]);
+
+<tryResourceList>						::= "(" <tryResource> (";" <tryResource>)* ")";
+
+<tryResource>							::= node("FIELD", <annotation>* <modifier>* node("TYPE", <typeAttribute>) [<templateSpecAttribute>] [<arraySpec>] <fieldDeclarator> ("," <fieldDeclarator>)*);
+
+<catchParameter>						::= node("PARAMETER", <modifier>* node("TYPE", <typeAttribute>) ("|" node("TYPE", <typeAttribute>))* node("NAME", <shortNameAttribute>));
+
+<labeledStatement>						::= node("LABELED", node("NAME", <shortNameAttribute>) ":" node("BODY", <statement>));
+
+<ifStatement>							::= node("IF", "if" "(" node("CONDITION", <expression>) ")" node("BODY", <statement>) [node("ELSE", "else" node("BODY", <statement>))]);
+
+<whileStatement>						::= node("WHILE", "while" "(" node("CONDITION", <expression>) ")" node("BODY", <statement>));
+
+<forStatement>							::= node("FOR", "for" "(" node("INIT", <forInit> | ";") [node("CONDITION", <expression>)] ";" [node("ACTION", <expression> ("," <expression>)*)] ")" node("BODY", <statement>));
+
+<forInit>								::= <fieldDeclaration> | 
+											<expression> ("," <expression>)* ";";
+
+<forEach>								::= node("FOR_EACH", "for" "(" <parameter> ":" <expression> ")" <statement>);
+
+// Expressions
+// SZ C15105207. Added <LambdaExpression>. Refer to Java 8 Language Specification "15.2 - Forms of Expressions" 
+<expression>							::= <lambdaExpression> | 
+											<assignmentExpression>;
+
+// SZ C15105207. Added <LambdaExpression>. Refer to Java 8 Language Specification "15.27 - Lambda Expressions" 
+<lambdaExpression>						::= <lambdaParameters> "->" <lambdaBody>;
+<lambdaParameters>						::= <IDENTIFIER> |
+											"(" [<parameters>] ")" |
+											"(" <InferredFormalParameterList> ")";
+<InferredFormalParameterList>			::= <shortName> ("," <shortName>)*;
+<lambdaBody>							::= <expression> |
+											<statementBlock>;
+											
+<assignmentExpression>					::= preProcess(<conditionalExpression>,
+												node("ASSIGNMENT", node("LHS", <?>)							"=" node("RHS", <assignmentExpression>)) |
+												node("MULTIPLY_ASSIGNMENT", node("LHS", <?>)				"*=" node("RHS", <assignmentExpression>)) |
+												node("DIVIDE_ASSIGNMENT", node("LHS", <?>)					"/=" node("RHS", <assignmentExpression>)) |
+												node("MOD_ASSIGNMENT", node("LHS", <?>)						"%=" node("RHS", <assignmentExpression>)) |
+												node("PLUS_ASSIGNMENT", node("LHS", <?>)					"+=" node("RHS", <assignmentExpression>)) |
+												node("MINUS_ASSIGNMENT", node("LHS", <?>)					"-=" node("RHS", <assignmentExpression>)) |
+												node("SHIFT_LEFT_ASSIGNMENT", node("LHS", <?>)				"<" "<" "=" node("RHS", <assignmentExpression>)) |
+												node("SIGNED_SHIFT_RIGHT_ASSIGNMENT", node("LHS", <?>)		">" ">" "=" node("RHS", <assignmentExpression>)) |
+												node("UNSIGNED_SHIFT_RIGHT_ASSIGNMENT", node("LHS", <?>)	">" ">" ">" "=" node("RHS", <assignmentExpression>)) |
+												node("BITWISE_AND_ASSIGNMENT", node("LHS", <?>)				"&=" node("RHS", <assignmentExpression>)) |
+												node("BITWISE_XOR_ASSIGNMENT", node("LHS", <?>)				"^=" node("RHS", <assignmentExpression>)) |
+												node("BITWISE_OR_ASSIGNMENT", node("LHS", <?>)				"|=" node("RHS", <assignmentExpression>)) |
+												<?>
+											);
+
+<assignment>							::= preProcess(<conditionalExpression>,
+												node("ASSIGNMENT", node("LHS", <?>)							"=" node("RHS", <assignmentExpression>)) |
+												node("MULTIPLY_ASSIGNMENT", node("LHS", <?>)				"*=" node("RHS", <assignmentExpression>)) |
+												node("DIVIDE_ASSIGNMENT", node("LHS", <?>)					"/=" node("RHS", <assignmentExpression>)) |
+												node("MOD_ASSIGNMENT", node("LHS", <?>)						"%=" node("RHS", <assignmentExpression>)) |
+												node("PLUS_ASSIGNMENT", node("LHS", <?>)					"+=" node("RHS", <assignmentExpression>)) |
+												node("MINUS_ASSIGNMENT", node("LHS", <?>)					"-=" node("RHS", <assignmentExpression>)) |
+												node("SHIFT_LEFT_ASSIGNMENT", node("LHS", <?>)				"<" "<" "=" node("RHS", <assignmentExpression>)) |
+												node("SIGNED_SHIFT_RIGHT_ASSIGNMENT", node("LHS", <?>)		">" ">" "=" node("RHS", <assignmentExpression>)) |
+												node("UNSIGNED_SHIFT_RIGHT_ASSIGNMENT", node("LHS", <?>)	">" ">" ">" "=" node("RHS", <assignmentExpression>)) |
+												node("BITWISE_AND_ASSIGNMENT", node("LHS", <?>)				"&=" node("RHS", <assignmentExpression>)) |
+												node("BITWISE_XOR_ASSIGNMENT", node("LHS", <?>)				"^=" node("RHS", <assignmentExpression>)) |
+												node("BITWISE_OR_ASSIGNMENT", node("LHS", <?>)				"|=" node("RHS", <assignmentExpression>))
+											);
+
+<conditionalExpression>					::= preProcess(<logicalOrExpression>, 
+												node("CONDITIONAL", node("CONDITION", <?>) "?" node("TRUE", <assignmentExpression>) ":" node("FALSE", <assignmentExpression>)) |
+												<?>
+											);
+
+<logicalOrExpression>					::= preProcess(<logicalAndExpression>,
+												node("LOGICAL_OR", node("LHS", <?>)		"||" node("RHS", <logicalOrExpression>)) |
+												<?>
+											);
+
+<logicalAndExpression>					::= preProcess(<bitwiseOrExpression>,
+												node("LOGICAL_AND", node("LHS", <?>)	"&&" node("RHS" , <logicalAndExpression>)) |
+												<?>
+											);
+
+<bitwiseOrExpression>					::= preProcess(<bitwiseXorExpression>,
+												node("BITWISE_OR", node("LHS", <?>)		"|" node("RHS", <bitwiseOrExpression>)) |
+												<?>
+											);
+
+<bitwiseXorExpression>					::= preProcess(<bitwiseAndExpression>,
+												node("BITWISE_XOR", node("LHS", <?>)	"^" node("RHS", <bitwiseXorExpression>)) |
+												<?>
+											);
+
+<bitwiseAndExpression>					::= preProcess(<equalityExpression>,
+												node("BITWISE_AND", node("LHS", <?>)	"&" node("RHS", <bitwiseAndExpression>)) |
+												<?>
+											);
+
+<equalityExpression>					::= preProcess(<relationalExpression>,
+												node("EQUAL", node("LHS", <?>)			"==" node("RHS", <equalityExpression>)) |
+												node("NOT_EQUAL", node("LHS", <?>)		"!=" node("RHS", <equalityExpression>)) |
+												<?>
+											);
+
+<relationalExpression>					::= preProcess(<shiftExpression>,
+												node("LESSER_EQUAL", node("LHS", <?>)	"<" "=" node("RHS", <relationalExpression>)) |
+												node("GREATER_EQUAL", node("LHS", <?>)	">" "=" node("RHS", <relationalExpression>)) |
+												node("LESSER", node("LHS", <?>)			"<" node("RHS", <relationalExpression>)) |
+												node("GREATER", node("LHS", <?>)		">" node("RHS", <relationalExpression>)) |
+												node("INSTANCE_OF", node("LHS", <?>)	"instanceof" node("RHS", node("NAME", <typeAttribute> [<templateSpecAttribute>] [<arraySpec>]))) |
+												<?>
+											);
+
+<shiftExpression>						::= preProcess(<additiveExpression>,
+												node("SHIFT_LEFT", node("LHS", <?>)				"<" "<" node("RHS", <shiftExpression>)) |
+												// shift right has the > chars as seperate keywords to stop the lexer from
+												// thinking nested template specs are shifts.  ie:
+												// Iterator<Entry<K,V>> i = entrySet().iterator();
+												node("SIGNED_SHIFT_RIGHT", node("LHS", <?>)		">" ">" node("RHS", <shiftExpression>)) |
+												node("UNSIGNED_SHIFT_RIGHT", node("LHS", <?>)	">" ">" ">" node("RHS", <shiftExpression>)) |
+												<?>
+											);
+
+<additiveExpression>					::= preProcess(<multiplicativeExpression>,
+												node("ADD", node("LHS", <?>)		"+" node("RHS", <additiveExpression>)) |
+												node("SUBTRACT", node("LHS", <?>)	"-" node("RHS", <additiveExpression>)) |
+												<?>
+											);
+
+<multiplicativeExpression>				::= preProcess(<unaryExpression>,
+												node("MULTIPLY", node("LHS", <?>)	"*" node("RHS", <multiplicativeExpression>)) |
+												node("DIVIDE", node("LHS", <?>)		"/" node("RHS", <multiplicativeExpression>)) |
+												node("MOD", node("LHS", <?>)		"%" node("RHS", <multiplicativeExpression>)) |
+												<?>
+											);
+
+<unaryExpression>						::= <prefixExpression> |
+											<unaryExpression2>;
+
+<unaryExpression2>						::= "~" <unaryExpression> |
+											"!" <unaryExpression> |
+											<castExpression> |
+											<postfixExpression>;
+
+<prefixExpression>						::= node("PRE_INCREMENT", "++" <unaryExpression>) |
+											node("PRE_DECREMENT", "--" <unaryExpression>) |
+											node("POSITIVE", "+" <unaryExpression>) |
+											node("NEGATIVE", "-" <unaryExpression>);
+
+<postfixExpression>						::= preProcess(<primary>,
+												node("POST_INCREMENT", <?> "++") |
+												node("POST_DECREMENT", <?> "--") |
+												<?>
+											);
+
+// SZ C16065885. To include AdditionalBound in cast expression. Refer to Java 8 Specification section 15.15 
+<castExpression>						::= node("CAST", "(" node("TYPE", <typeAttribute> [<templateSpecAttribute>] [<arraySpec>]) <AdditionalBound>* ")" <unaryExpression2>) ["." <primary>] |
+											node("CAST", "(" node("TYPE", <typeAttribute> [<templateSpecAttribute>] [<arraySpec>]) <AdditionalBound>* ")" <lambdaExpression>) | 
+											node("CAST", "(" node("TYPE", <expression>) ")" <unaryExpression2>) ["." <primary>];
+
+// SZ C16065885. To support 'AdditionalBound' as in Java 8 Specification section 4.4
+<AdditionalBound>						::= "&" <name>;
+
+<primary>								::= <primaryNoNewArray> |
+											<arrayCreateExpression>;
+
+<primaryNoNewArray>						::= <literal> ["." <primary>] |
+											node("THIS_ACCESS", "this" ["(" [<arguments>] ")"]) ["." <primary>] |
+											node("SUPER_ACCESS", "super") "(" [<arguments>] ")" |
+											node("SUPER_ACCESS", "super") "." <primary> |
+											<qualifiedThisAccess> |
+											"(" <expression> ")" [<arrayAccess>] ["." <primary>] |
+											<classInstantiateExpression> |
+											<methodInvocation> |
+											<methodReference> | 	// SZ C15105207. Added <MethodReference>. Refer to Java 8 Language Specification "15.8 Primary Expressions"
+											<fieldAccess> |
+											<typeAccess> |
+											<classAccess>;
+
+<arrayCreateExpression>					::= node("INSTATIATE", "new" node("TYPE", <typeAttribute> [<templateSpecAttribute>]) ("[" [<expression>] "]")+ [<fieldInitializer>]) ["." <primary>];
+
+<literal>								::= node("LITERAL", 
+												<numberLiteral> |
+												<stringLiteral>+ |
+												<characterLiteral>+ |
+												<booleanLiteral> |
+												<nullLiteral>
+											);
+
+<numberLiteral>							::= attribute("NUMBER", <NUMBER>);
+
+<stringLiteral>							::= "\"" attribute("STRING", <STRING_BODY>) "\"" ["+" <stringLiteral>];
+
+<characterLiteral>						::= "\'" attribute("CHAR", <CHAR_BODY>) "\'";
+
+<booleanLiteral>						::= attribute("BOOL", "true" | "false");
+
+<nullLiteral>							::= attribute("NULL", "null");
+
+<classInstantiateExpression>			::= node("INSTANTIATE", "new" node("TYPE", <typeAttribute> [<templateSpecAttribute>]) "(" [<arguments>] ")" [node("BODY", <classBody>)]) ["." <primary>];
+
+<qualifiedThisAccess>					::= node("QUALIFIED_THIS", node("NAME", <shortNameAttribute>) "." "this") ["." <primary>];
+
+<methodInvocation>						::= //node("METHOD_ACCESS", node("NAME", attribute("NAMEPART", "super") [attribute("NAMEPART", ".") <shortName>]) "(" [<arguments>] ")") ["." <primary>] |
+											//node("METHOD_ACCESS", node("NAME", attribute("NAMEPART", "proceed")) "(" [<arguments>] ")") ["." <primary>] | // This should be up with this and super..?
+											// If this proceed bit is actually real, it'll have to be put in a "non-keyword" rule so that it can be matched as an identified
+											// its used as an identifier in sample source..
+											node("METHOD_ACCESS", [<templateSpecAttribute>] node("NAME", <shortNameAttribute>) "(" [<arguments>] ")") [<arrayAccess>] ["." <primary>];
+
+// SZ C15105207. Added <MethodReference>. Refer to Java 8 Language Specification "15.13 - Method Reference Expressions".
+<methodReference>						::= node("METHOD_REFERENCE", [<templateSpecAttribute>] node("CLASS", <shortName> [<Primary>] ["." "super"]) "::" node("NAME", <shortName>)) |
+											node("METHOD_REFERENCE", [<templateSpecAttribute>] node("CLASS", "super") "::" node("NAME", <shortName>)) |
+											node("METHOD_REFERENCE", [<templateSpecAttribute>] node("CLASS", <shortName>) "::" node("NAME", "new"));
+
+<fieldAccess>							::= node("VARIABLE_ACCESS", node("NAME", attribute("NAMEPART", "super") attribute("NAMEPART", ".") <shortNameAttribute>)) [<arrayAccess>] ["." <primary>] |
+											node("VARIABLE_ACCESS", node("NAME", <shortNameAttribute>)) [<arrayAccess>] ["." <primary>];
+
+<typeAccess>							::= <basicType> [<arrayAccess>] ["." <primary>];
+
+<classAccess>							::= "class" ["." <primary>];
+
+// The last 2 chars of an nBNF grammar file MUST be NULL (\0) if the grammar file
+// is to be accessed from a resource
+  

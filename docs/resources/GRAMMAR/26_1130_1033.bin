@@ -1,0 +1,290 @@
+#delimiter "\n"
+#delimiter "\r"
+#delimiter "\t"
+#delimiter " "
+#delimiter "~"
+#delimiter "`"
+#delimiter "!"
+#delimiter "@"
+#delimiter "#"
+#delimiter "$"
+#delimiter "%"
+#delimiter "^"
+#delimiter "&"
+#delimiter "*"
+#delimiter "("
+#delimiter ")"
+#delimiter "-"
+#delimiter "+"
+#delimiter "="
+#delimiter "{"
+#delimiter "["
+#delimiter "}"
+#delimiter "]"
+#delimiter ";"
+#delimiter ":"
+#delimiter "\\"
+#delimiter "\'"
+#delimiter "\""
+#delimiter ","
+#delimiter "<"
+#delimiter ">"
+#delimiter "/"
+#delimiter "?"
+#delimiter "|"
+#delimiter "."
+
+#whitespace "\n"
+#whitespace "\r"
+#whitespace "\t"
+#whitespace " "
+
+// SZ C15125382. Moved <phpEndToken> and its trailing here in order to make INSERT_POSITION before php end token.
+// SZ C16075995. Make <phpEndToken> optional so it would still import code even if it does not find matching end token.
+<root>			::= <*> <phpStartToken> <fileScope>* <"":INSERT_POSITION> [<phpEndToken>] [<phpEndTrail>];
+<identifier>		::= <>;
+//SJM_900 : C10117214 -- Introduced QualifiedName support
+<qualifiedName:NAME>::= <qualifiedName2>("::" <qualifiedName2>)*;
+<qualifiedName2>    ::= ["\\"] <identifier:NAMEPART> ("\\" <identifier:NAMEPART>)*;
+
+<phpStartToken>		::= "<?php="
+			| "<?="
+			| "<?php"
+			| "<?"
+			| "<" "script" "language" "=" "\"php\"" ">"
+			| "<%";
+<phpEndToken>		::= "?>"
+			| "<" "/" "script" ">";
+<phpEndToStart>		::= <phpEndToken> <*> <phpStartToken>;
+
+// SZ C15125382. Put the trailing into a rule definition.
+<phpEndTrail> ::= (<> | {"\n","\r","\t"," ","~","`","!","@","#","$","%","^","&","*","(",")","-","+","=","{","[","}","]",";",":","\\","\'","\"",",","<",">","/","?","|","."})+;
+
+//SJM_900 : C10117214
+// SZ C15125382. Moved <phpEndToken> and its trailing to <root>
+<skip>			::= (<comment:COMMENT> | <phpEndToStart>)+;
+<comment>		::= "/*" <*> "*/"
+			| (<lineCommentStart> <*> "\n")+;
+<lineCommentStart>	::= "//" | "#";
+<lineCommentEnd>	::= "\n" | <phpEndToStart>;
+
+//SJM_900 : C10117214-- Added Namespace support
+// SZ C15125382. Modified to allow multiple <namespace>
+<fileScope>		::= <namespace>+
+              | "{" <namespaceScope>* <"":INSERT_POSITION> "}"
+              | <namespaceScope>;
+
+<namespace:PACKAGE> ::= "namespace" <qualifiedName> <namespaceBody>;
+<namespaceBody>     ::= ";" <namespaceScope>* <"":INSERT_POSITION>
+                    | "{" <namespaceScope>* <"":INSERT_POSITION> "}";
+
+// SZ C15024443. Added support to <trait> on namespace scope.
+// SZ C15125382. Do not allow "namespace" to be <namespaceScope> otherwise the 2nd namespace and afterwards would be parse as namespaceScope
+<namespaceScope>    ::= "namespace" <fail> | <class> | <interface> | <trait> | <function> | <statement> | <import>;
+
+<import:IMPORT>     ::= "use" <qualifiedName> [<importAlias>] (","<qualifiedName> [<importAlias>])*
+					|	("require" | "include" | "require_once" | "include_once") <expression> [";"];
+
+<importAlias:ALIAS> ::= "as" <qualifiedName>;
+
+<classScope>		::= <classFeature> | <statement>;
+<classFeature>		::= <variable> | <function> | <class> | <interface>;
+
+<class:CLASS>		::= <classDeclaration> <classBody>;
+<classBody:BODY>	::= "{" <"":OPEN_POSITION> <classScope>* <"":INSERT_POSITION> "}";
+<classDeclaration:DECLARATION>
+			::= [<classModifier>] "class" <identifier:NAME> [<extends>] [<implements>];
+
+//SJM_900 : C10117214
+<classParent:PARENT>	::= <qualifiedName2>;
+<classParent2:PARENT>	::= <qualifiedName2> <"":TYPE="Implements">;
+<classModifier>		::= <"final":ISLEAF> | <"abstract":ABSTRACT>;
+
+<interface:INTERFACE>	::= <intDecl> <classBody>;
+<intDecl:DECLARATION>	::= "interface" <identifier:NAME> [<extends>] [<implements>];
+
+// SZ C15024443. Added support to 'trait'
+<trait:CLASS>			::= <traitDeclaration> <classBody>;
+<traitDeclaration:DECLARATION>	::= <"trait":STEREOTYPE> <identifier:NAME>; 
+
+<extends>		::= "extends" <classParent> ("," <classParent>)*;
+<implements>		::= "implements" <classParent2> ("," <classParent2>)*;
+
+
+<function:METHOD>	::= <functionDec> <functionBody>;
+<functionDec:DECLARATION>
+			::= <funcModifier>* <scope> <funcModifier>* "function" <functionType> <identifier:NAME> <params>
+			| <identifier:NAME> <params>;
+<functionBody>		::= "{" <**codeEscape:CODE> "}" | ";";
+<functionType>		::= <"&":TYPE="var*"> | <"":TYPE="var">;
+<funcModifier>		::= <finalTag> | <"static":STATIC> | <"abstract":ABSTRACT>;
+<params>		::= "(" [<param> ("," <param>)*] ")";
+// SJM 796. Moved handling of reference after type, where it should be.
+// MNM 900:C10117214 -- PHP 5.3 Support (callback functions as parameters , qualified strings for param types)
+<param:PARAMETER>	::= <paramType> [<"&":KIND="inout">] (<variableName>|<identifier:NAME>) [<defaultValue>];
+// SZ C15024443. To support variadic function via "..."
+<paramType>			::= <variadicParamType:TYPE> | <qualifiedName:TYPE> | <"":TYPE="var">;
+<variadicParamType>	::= [<qualifiedName>] [<"&">] <"...">;
+<defaultValue>		::= "=" <expression:DEFAULT>;
+<finalTag:TAG>		::= <"final":NAME>;
+
+<variable:FIELD>	::= <constVariable>
+					| [<"static":STATIC>] <scope> [<"static":STATIC>] <"":TYPE="var"> <declaratorList> [";"];
+<declaratorList>	::= <declarator> ("," <declarator>)*;
+// SJM 810:C07051017. Added declarator context so that we can import multiple attributes.
+<declarator:DECLARATOR>		::= <variableName> [<defaultValue>];
+
+// MNM 900:C10117214 - Added support for fields to be specified as comma separated list
+<constVariable>					::= <"const":CONST> <"":TYPE="var"> <fieldDeclaratorList> [";"];
+<fieldDeclaratorList>			::= <fieldDeclarator> ("," <fieldDeclarator>)*;
+<fieldDeclarator:DECLARATOR>	::= <identifier:NAME> [<defaultValue>];
+
+
+<stringEscape>		::= "\\\\" | "\\\'" | "\\\"";
+<codeEscape>		::= <string> | <skip>;
+<string>		::= "\'" <*stringEscape> "\'"
+			| "\"" <*stringEscape> "\""
+			// Treat the execution operator as a string for now.
+			| "`" <*stringEscape> "`"
+            | "<<<" <phpheredocstring>;
+
+// SZ C15024443. Added back the missing rule <phpheredocstring>.
+<phpheredocstring>	::= <*stringEscape>;
+            
+<variableName>		::= ["&"]"$" <identifier:NAME>;
+
+<scope>			::= <"public":SCOPE> | <"protected":SCOPE> | <"private":SCOPE>
+			| <"var":SCOPE="public"> | <"":SCOPE="public">;
+
+<Type>			::= <identifier>;
+
+
+/************************************** Operators ***************************************/
+<InfixOperator>		::= "&&" | "||" | "|" | "^" | "&" | "===" | "==" | "!==" | "!="
+			| "<<" | "<=" | "<>" | "<" | ">>>" | ">>" | ">=" | ">" | "+" | "-" | "**" | "*"			// SZ C15024443. Added exponentiation operator "**"
+			| "/" | "%" | "::" | "." | "and" | "or" | "=>";
+<AssignmentOperator>	::= "=" | "+=" | "-=" | "*=" | "**=" | "/=" | "&=" | "|=" | "^=" | "%="		// SZ C15024443. Added exponentiation assignment operator "**="
+			| "<<=" | ">>=" | ">>>=" | ".=";
+<PrefixOperator>	::= "++" | "--" | "!" | "~" | "+" | "-";
+<PostfixOperator>	::= "++" | "--";
+
+/************************************* Expressions **************************************/
+<Expression:EXPRESSION>	::= <Expression1> (<AssignmentOperator> <Expression1>)*;
+<Expression1>		::= <Expression2> ["?" <Expression> ":" <Expression1>];
+<Expression2>		::= <Expression3> <Expression2Ext>;
+<Expression2Ext>	::= "instanceof" <type>
+			| (<InfixOperator> <Expression3>)*;
+<Expression3>		::= <PrefixOperator> <Expression3>
+			| "(" <Type> ")" <Expression3>
+			| <Primary> <Selector>* <PostfixOperator>*;
+<Primary>		::= "{" <Expression> "}"
+			| "(" <Expression> ")"
+			| "new" <Expression>
+			| "$" <Primary>
+			| "@" <Primary>
+			| "&" <Primary>
+			| "const" <Primary>		// SZ C15024443. To support PHP 5.6 const expression.
+			| "..." <Primary>		// SZ C15024443. To support PHP 5.6 argument unpacking via '...'
+			| <qualifiedName> "::" <Primary>
+			// MNM 900:C10117214 - Php5.3 anonymous function(closures) support
+			| <functionDec> "{" <**codeEscape:CODE> "}"
+			// SJM 845:C09054862. Moved function call into primary to allow selector to be applied to it.
+			| <qualifiedName> ["(" [<expressionList>] ")"]
+			| <Literal>
+			| <variableName>;
+<Selector>		::= "->" <Expression>
+			| "[" [<ExpressionList>] "]"
+			| "(" [<expressionList>] ")"
+			| "{" [<expressionList>] "}";
+<expressionList>	::= [","] <Expression> ("," <Expression>)* [","];
+
+// SJM 796. Copied this from C++
+<Literal>		::= <FloatingPointLiteral>
+			| <IntegerLiteral>
+			| <StringLiteral>
+			| <ArrayLiteral>	// SZ C15024443. Included array literal.
+			| <>;
+
+<IntegerLiteral>	::= {{ "0" {"X","x"} <hexDigits>+ [<longTypeChar>]}}
+					| <digits>;
+<FloatingPointLiteral>	::= <digits> "." [<floatAfterPoint>]
+						| "." <floatAfterPoint2>
+						| <floatWithoutPoint>;
+// This rule can't parse nothing being after the decimal point, but it does allow
+// for any or all of it to be there.
+<floatAfterPoint>   ::= {{ <digits>* [<exponentChar> <digits>+] [<floatTypeChar>]}}
+					| {{ <digits>* <exponentChar> }} <sign> {{ <digits>+ [<floatTypeChar>]}};
+// This rule is the same as the previous one, except that the initial number is
+// not optional because no number was specified before the decimal point.
+<floatAfterPoint2>  ::= {{ <digits>+ [<exponentChar> <digits>+] [<floatTypeChar>]}}
+					| {{ <digits>+ <exponentChar> }} <sign> {{ <digits>+ [<floatTypeChar>]}};
+// This rule is the same as the previous one, except that not only is the initial
+// number not optional, but an exponent or float char is also required.
+<floatWithoutPoint>  ::= {{ <digits>+ <exponentChar> <digits>+ [<floatTypeChar>]}}
+					| {{ <digits>+ <exponentChar> }} <sign> {{ <digits>+ [<floatTypeChar>]}}
+					| {{ <digits>+ <floatTypeChar>}};
+<exponentChar>      ::= {"E", "e"};
+<floatTypeChar>     ::= {"F", "f"};
+<longTypeChar>      ::= {"L", "l"};
+<sign>              ::= {"+", "-"};
+// No longer needed.
+// <CharacterLiteral>	::= <string>;
+<StringLiteral>		::= <string>;
+<BooleanLiteral>	::= "true" | "false" | "TRUE" | "FALSE";
+<NullLiteral>		::= "NULL";
+// SZ C15024443. Added support to short array literal.
+<ArrayLiteral>		::= "{" <**codeEscape> "}" //"{" (<Literal> ",")* [<Literal>]"}"
+					| "[" <**codeEscape> "]";
+<digits>			::= {"0" .. "9"};
+<hexDigits>         ::= {"0" .. "9", "A" .. "F", "a" .. "f"};
+
+/************************************** Statements **************************************/
+<Statement>		::= <Block>
+			| "if" <ParExpression> <Statement> ("elseif" <ParExpression> <Statement>)* ["else" <Statement>]
+			| "for" <ForPar> <Statement>
+			// SZ C15024443. Now foreach control structure supports list() to unpacking nested arrays into separate variables.
+			| "foreach" "(" <expression> "as" (<variableName> | <expression>) ["=>" <variableName>] ")" <Statement>
+			| "while" <ParExpression> <Statement>
+			| "do" <Statement> "while" <ParExpression> [";"]
+			| "switch" <ParExpression> "{" <**codeEscape> /**<SwitchBlockStatementGroup>**/ "}"
+			| "synchronized" <ParExpression> <Block>
+			| "return" [<expressionList>] [";"]
+			| "throw" <Expression> [";"]
+			| "break" [<Expression>] [";"]
+			| "continue" [<Expression>] [";"]
+			| "echo" [<expressionList>] [";"]
+			| "declare" <ParExpression> [";"]
+			| "global" <expressionList> [";"]
+			| "<<<" <phpheredocstring>
+			// SJM 805:C07030797. Parse try catch blocks.
+			| "try" <Block> <catch>*
+			// MNM 900:C10117214 - Added
+			| "var_dump" "(" <expressionList> ")"   
+			| <expression> ":"
+			|  ";"
+			| <IfStatement> //RXU_900:C10076822 changed the code so that it supports nested if
+			| ("while" <ParExpression> ":") <**codeEscape> "endwhile;"
+			| ("for" <ForPar> ":") <**codeEscape> "endfor;"
+			| ("switch" <ParExpression> ":") <**codeEscape> "endswitch;"
+			// SJM 829:C08032882. Also have this syntax for foreach blocks.
+			| ("foreach" "(" <**codeEscape> ")" ":") <*codeEscape> "endforeach;"
+			| <import>
+			| <Expression> [";"]
+			| <Identifier> ":" <Statement>;
+<Block>			::= "{" <BlockStatement>* "}";
+<BlockStatement>	::= <class>
+			| <interface>
+			| <function>
+			| <Statement>;
+// SJM 805:C07030797. Parse try catch blocks.
+<catch>			::= "catch" "(" <> <variableName> ")" <Statement>;
+<ForPar>		::= "(" [<ForInit>] ";" [<expressionList>] ";" [<ForUpdate>] ")";
+<ForInit>		::= <expressionList>;
+<ForUpdate>		::= <expressionList>;
+<ParExpression>		::= "(" <Expression> ")";
+// RXU_900:C10076822 Rewrite "if" syntax
+<IfStatement> ::= "endif" [";"]
+				 |"if" (<ParExpression> ":" 
+				 | <Expression> ":")
+				 |"else" ":"
+				  |"elseif" (<ParExpression> ":" | <Expression> ":");  

@@ -1,0 +1,262 @@
+#case sensitive
+#delimiter "\n"
+#delimiter "\r"
+#delimiter "\t"
+#delimiter " "
+#delimiter "~"
+#delimiter "`"
+#delimiter "!"
+#delimiter "@"
+#delimiter "#"
+//#delimiter "$"  $ are legit parts of variable names
+#delimiter "%"
+#delimiter "^"
+#delimiter "&"
+#delimiter "*"
+#delimiter "("
+#delimiter ")"
+//#delimiter "_"
+#delimiter "-"
+#delimiter "+"
+#delimiter "="
+#delimiter "{"
+#delimiter "["
+#delimiter "}"
+#delimiter "]"
+#delimiter ";"
+#delimiter ":"
+#delimiter "\\"
+#delimiter "\'"
+#delimiter "\""
+#delimiter ","
+#delimiter "<"
+#delimiter ">"
+#delimiter "/"
+#delimiter "?"
+#delimiter "|"
+#delimiter "."
+#whitespace "\n"
+#whitespace "\r"
+#whitespace "\t"
+#whitespace " "
+
+<root>	::= <Element>*;
+// Including stuff to not fail on non-object oriented actionscript makes the
+// grammer fail in some inexplicable way.
+// Packages added for actionscript 3.
+<Element>	::= <Class> | <Interface> | <classMember> | <package>
+			| "package" "{" <Element>* "}" | <namespace> | <statement>;
+//Use the import statements to help the linker.
+<Import:IMPORT> ::= "import" <qualifiedNameEx> ["." "*"] [";"];
+
+<skip> ::= <BlockComment:COMMENT> | <LineComment:COMMENT>;
+<BodyCode>	::= <StringLiteral> | <characterLiteral> | <skip>;
+
+<blockComment>	::= "/*" <*> "*/";
+<lineComment>	::= ("//" <*> "\n")+;
+
+<qualifiedName:NAME>	::= <qualifiedNameEx>;
+
+// SJM 841:C09014068. Actionscript 3 also has at least one built in template class.
+<qualifiedNameEx>		::= <qualifiedNamePart:namepart> ("." <qualifiedNamePart:namepart>)*;
+<qualifiedNamePart> ::= <> [ "." "<" <qualifiedNameEx> ">" ];
+
+
+/************************* PACKAGE (Added for ActionScript 3) ************************/
+<package:PACKAGE>	::= "package" <qualifiedName> "{" <Element>* "}";
+/************************ NAMESPACE (Added for ActionScript 3) ***********************/
+<namespace:IGNORE>	::= ["use" | <scope>] "namespace" <qualifiedName> ["=" <stringLiteral>] ";";
+
+/************************************** CLASS ****************************************/
+<Class:CLASS> ::= <ClassDec> <ClassBody>;
+<ClassDec:DECLARATION> ::=  <AttributesTag>* <classModifier>* "class" [<qualifiedName>] ["extends" <InheritedClass>]
+							["implements" <ImplementedInterface> ("," <ImplementedInterface>)*];
+// SJM 798:C06090165. Added support of intrinsic classes.
+<classModifier>	::= <Dynamic> | <"final":ISLEAF> | <classScope:SCOPE> | <Intrinsic> | <namespaceTag>;
+<Dynamic:TAG>	::= <"dynamic":NAME="dynamic">;
+<Intrinsic:TAG> ::= <"intrinsic":NAME="intrinsic">; // Actionscript 2.0 only.
+<InheritedClass:PARENT> ::= <ClassName:NAME>;
+<ImplementedInterface:PARENT> ::= <"":TYPE="Implements"> <ClassName:NAME>;
+<ClassBody:BODY> ::= "{" <"":OPEN_POSITION> <ClassMember>* <"":INSERT_POSITION> "}";
+// Function contains a rule that is a valid subset of VariableList.
+// SJM 853:C10026021. Classes can use namespaces too.
+<ClassMember> ::= <Function> | <VariableList> | <statement> | <Namespace>;
+
+<ClassName> ::= <> ("." <>)*;
+<classScope>    ::= "public" | "internal";
+
+<AttributesTag:TAG>			::= <"":NAME="Attribute"> <AttSecVal> (<"":VALUE=";"> <AttSecVal>)*;
+<AttSecVal>					::= <AttributeSection:VALUE> | <include:VALUE>;
+<AttributeSection>			::= "[" <**BodyCode> "]";
+
+
+/************************************** INTERFACE ****************************************/
+<Interface:INTERFACE> ::= <InterfaceDec> <InterfaceBody>;
+<InterfaceDec:DECLARATION> ::= <AttributesTag>* <InterfaceModifier>* "interface" <qualifiedName>
+								["extends" <ExtendedInterface> ("," <ExtendedInterface>)*];
+<InterfaceModifier>	::= <classScope:SCOPE> | <namespaceTag>;
+<ExtendedInterface:PARENT> ::= <ClassName:NAME>;
+<InterfaceBody:BODY> ::= "{" <"":OPEN_POSITION> <InterfaceFunction>* <"":INSERT_POSITION> "}";
+// SJM 834:C08113728. It appears that literal functions don't need the semi-colon either.
+<InterfaceFunction:METHOD>	::= <FunctionDec> [";"]
+							| <LiteralFuncDec> [";"];
+
+/************************************** VARIABLES ****************************************/
+// const is supported in actionscript 3
+<VariableList:FIELD> 	::= <AttributesTag>* <AttModifiers>
+							([<prototype>] "var" | <"const":CONST>)
+							<VarDec> ("," <VarDec>)* [";"];
+<VarDec:DECLARATOR>	::= <:NAME> <Type> [<default>];
+<Type:TYPE> ::= ":" <qualifiedNameEx>
+			| ":" <"*":NAME="var">
+			| <"":NAME="var">;
+// Allow for static and scope in either order, and always include the default scope.
+<AttModifiers>		::= [<"static":STATIC>] <Scope> [<"static":STATIC>];
+<methodModifiers>	::= <methodModifier>* <Scope> <methodModifier>*;
+<methodModifier>	::= <"static":STATIC> | <methodInheritanceSpecifier>;
+<default>			::= "=" <expression:DEFAULT>;
+<prototype:TAG>		::= <"prototype":NAME>;
+<methodInheritanceSpecifier:TAG>      ::= <"override":NAME> | <"final":NAME>;
+
+/************************************** FUNCTIONS ****************************************/
+// SJM 834:C08113728. It appears that literal functions don't need the semi-colon either.
+<Function:METHOD> ::= <FunctionDec> <FunctionBody>
+					| <LiteralFuncDec> <FunctionBody> [";"];
+<FunctionDec:DECLARATION> ::= <AttributesTag>* <methodModifiers> "function" <FunctionTypeAndName> <ParmList> <Type>;
+// This allows for a function named set or get.
+<functionTypeAndName>		::= [<"get":STEREOTYPE="property get"> | <"set":STEREOTYPE="property set">] <:NAME>
+							| <:NAME>;
+<ParmList> ::= "(" [<Parm> ("," <Parm>)*] ")";
+// [<default>] and rest parameter added for actionscript 3.
+// SJM 834:C08113727. Allow a type on rest parameters.
+<Parm:PARAMETER>	::= [<rest>] <:NAME> <ParamType> [<default>];
+<ParamType>			::= <Type>;
+<rest:TAG>		::= <"...":NAME="rest">;
+<FunctionBody>	::= "{" <**BodyCode:CODE> "}"
+				| [";"];
+
+// SJM 834:C08113728. Allow function expressions to have a type.
+<LiteralFuncDec:DECLARATION>	::= <AttributesTag>* <methodModifiers>
+									([<prototype>] "var" | <"const":CONST>) <:NAME>
+									":" <"Function":STEREOTYPE="literal"> "=" "function" <ParmList> [<Type>];
+<functionExpression>    		::= "function" <ParmList> [<Type>] <FunctionBody>;
+
+// The default scope depends on the version of actionscript.
+// For actionscript 2.0 public is default, but ActionScript 3.0 internal is default.
+<Scope>	::= <specifiedScope:SCOPE> | <namespaceTag> | <"":SCOPE="public">;
+<specifiedScope> ::= "private" | "public" | "protected" | "internal";
+
+<namespaceTag:TAG>	::= <"":NAME="namespace"> <notkeyword:VALUE>;
+<keyword>			::= "static" | "const" | "var" | "function" | "class"
+					| "interface" | "private" | "public" | "protected" | "internal"
+					| "prototype";
+<notkeyword>		::= <keyword> <fail> | <>;
+
+/************************************** PROPERTIES ****************************************/
+/*<Property> ::= <PropertyHeader> <PropertyBody>;
+<PropertyHeader:DECLARATION> ::= [<MethodScope>] [<"Static":STATIC>] "Property" <PropertyDirection> <:NAME> "(" [<ParameterList>] ")" [<AsType>];
+<PropertyBody> ::= <*CodeEscape> ("End" "Property" "\n");
+
+<PropertyDirection> ::= <PropertyDirGet> | <PropertyDirLet> | <PropertyDirSet>;
+<PropertyDirGet> ::= <"Get":STEREOTYPE="property get">;
+<PropertyDirLet> ::= <"Let":STEREOTYPE="property let">;
+*/
+
+/************************************** LITERALS ****************************************/
+<Literal>		::= <FloatingPointLiteral>
+			| <IntegerLiteral>
+			| <HexLiteral>
+			| <BooleanLiteral>
+			| <CharacterLiteral>
+			| <StringLiteral>
+			| <NullLiteral>;
+
+<IntegerLiteral>	::= {"0" .. "9"};
+<FloatingPointLiteral>	::= [<IntegerLiteral>] "." <IntegerLiteral>;
+<CharacterLiteral>	::= "\'" <*stringEscape> "\'";
+<BooleanLiteral>	::= "true" | "false";
+<NullLiteral>		::= "null";
+<HexLiteral> ::= {{ <Hex> }};
+<Hex> ::= "0" "x" <HexDigits>+;
+<HexDigits> ::= {"0" .. "9", "a" .. "f", "A" .. "F"};
+
+<StringLiteral>		::= "\"" <*StringEscape> "\"";
+<StringEscape>	::= "\\\"" | "\\\'" | "\\\\";
+
+<statement>			::= [<> ":"]
+						(<block>
+						| "if" "(" <**bodyCode> ")" <statement> ["else" <statement>]
+						| "while" "(" <**bodyCode> ")" <statement>
+						| "for" "(" <**bodyCode> ")" <statement>
+						| "with" "(" <**bodyCode> ")" <statement>
+						| "switch" "(" <**bodyCode> ")" <statement>
+						| "continue" [<>] ";"
+						| "break" [<>] ";"
+						| "return" [<expression>] ";"
+						| "throw" <expression> ";"
+						| "try" <block>
+							("catch" "(" <**bodyCode> ")" <block>)*
+							["finally" <block>]
+						| <include> [";"]
+						| <import>
+						| <AttributeSection>
+						| [<expression>] ";")
+						| <Conditional_Compilation> // SZ C14012687. To support conditional compilation.
+						;
+<block>				::= "{" <**BodyCode> "}";
+<include>           ::= "include" <StringLiteral>;
+
+// SZ C14012687. To support conditional compilation.
+// 				 (refer to: http://www.flashdevelop.org/wikidocs/index.php?title=AS3_Conditional_Compilation)
+<Conditional_Compilation> ::=  <> "::" <> "{" <Element>* "}" 
+							|  <> "::" <> <Element> ;
+
+// SJM 853:C10026021. Added regular expressions.
+<expression:IGNORE> ::= <arrayExpression> | <xmlExpression> | <regularExpression> | <functionExpression>
+					| "{" <**BodyCode> "}" | <expr0>;
+
+<expr0>				::= <expr1> ["?" <expr0> ":" <expr0>];
+<expr1>				::= <expr2> [<infixOperator> <expr1>];
+<expr2>				::= <expr3> (<postfixOperator>)*;
+<expr3>				::= (<prefixOperator>)* <expr4>;
+<expr4>				::= "(" <**bodycode> ")"
+					| <literal>
+// SJM 847:C09065139. Modified to include vector.
+					| <qualifiedNamePart>;
+<ArrayExpression>	::= "[" <**> "]";
+
+// SJM 817:C07081878. Allow a lot more flexibility parsing xml expressions.
+<xmlExpression>		::= <xmlElement>;
+<xmlName>           ::= ({"A" .. "Z", "a" .. "z", "0" .. "9", ".", "-", "_", ":"})+;
+<xmlElement>        ::= <xmlStart> <*xmlSkip> <xmlEnd>
+                    | "<" <xmlName> [<xmlAttributeWithoutName> <xmlAttribute>*] "/" ">";
+<xmlAttribute>      ::= <xmlName> "=" <xmlString>;
+<xmlAttributeWithoutName>     ::= "=" <xmlString>;
+<xmlString>         ::= <StringLiteral>;
+<xmlStart>          ::= "<" <xmlName> [<xmlAttributeWithoutName> <xmlAttribute>*] ">";
+<xmlEnd>            ::= "<" "/" <xmlName> ">";
+<xmlSkip>           ::= <xmlComment> | <xmlCDATA> | <xmlElement>;
+<xmlCDATA>          ::= "<![CDATA[" <*> "]]>";
+<xmlComment>		::= "<!--" <*> "-->";
+
+// SJM 853:C10026021. Added regular expressions.
+<regularExpression> ::= "/" <*regExpEscape> "/" ["g"|"x"|"i"];
+<regExpEscape>	::= "\\/";
+
+// SJM 825:C07112397. Used for actionscript 3 "as" casts.
+// SJM 827:C08022823. Corrected handling of "as" casts.
+<typeInExpression:IGNORE>  ::= <qualifiedNameEx>;
+
+<infixOperator>		::= "instanceof" | "in" | "*=" | "*" | "/=" | "/" | "%="
+					| "%" | "+=" | "+" | "-=" | "-" | "<<=" | "<<" | ">>>="
+					| ">>>" | ">>=" | ">>" | "<=" | ">=" | ">" | "<" | "==="
+					| "==" | "!==" | "!=" | "&&" | "&=" | "&" | "^=" | "^"
+					| "||" | "|=" | "|" | "=" | "." | "::";
+<postfixOperator>	::= "++" | "--"
+                    | "(" <**bodycode> ")"
+                    | "[" <**bodycode> "]"
+// SJM 825:C07112397. Add support for actionscript 3 "as" casts.
+                    | "as" <typeInExpression>;
+<prefixOperator>	::= "delete" | "void" | "typeof" | "new" | "++" | "--"
+					| "+" | "-" | "~" | "!";
+  

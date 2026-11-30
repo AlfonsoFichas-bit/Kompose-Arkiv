@@ -1,0 +1,858 @@
+#case sensitive
+
+#delimiter "\n"
+#delimiter "\r"
+#delimiter "\t"
+#delimiter " "
+#delimiter "~"
+#delimiter "`"
+#delimiter "!"
+#delimiter "@"
+#delimiter "#"
+// SJM 831:C08063163. Allow $ in identifiers.
+//#delimiter "$"
+#delimiter "%"
+#delimiter "^"
+#delimiter "&"
+#delimiter "*"
+#delimiter "("
+#delimiter ")"
+#delimiter "-"
+#delimiter "+"
+#delimiter "="
+#delimiter "{"
+#delimiter "["
+#delimiter "}"
+#delimiter "]"
+#delimiter ";"
+#delimiter ":"
+#delimiter "\\"
+#delimiter "\'"
+#delimiter "\""
+#delimiter ","
+#delimiter "<"
+#delimiter ">"
+#delimiter "/"
+#delimiter "?"
+#delimiter "|"
+#delimiter "."
+
+#whitespace " "
+#whitespace "\r"
+#whitespace "\n"
+#whitespace "\t"
+
+
+<noskip>				::= <string>;
+<preskip>				::= <elsePragma>
+						| <comment:COMMENT> | <pragma:pragma>
+						| "\\\n"
+						| <builtInMacro:MACRO>;
+						// Built in to grammar instead of forcing users to add it.
+<builtInMacro>			::= <declspec>
+						| "_stdcall" | "__stdcall" | "THIS_"
+						| <vcFileMacro>
+						| <vcClassMacro>
+						| <atlMacro>
+						// standard template library.
+						| "__STL_BEGIN_NAMESPACE" | "__STL_TEMPLATE_NULL" | "__STL_END_NAMESPACE"
+						// Managed C++ extensions.
+						// SJM 810:C07051019. Added __restrict.
+						| "__delegate" | "__event" | "__restrict"
+						| "__pin"
+						| "__typeof"
+						| "Q_OBJECT";
+<comment>				::= <blockComment> | <lineCommentBlock>;
+<blockComment>			::= "/*" <*> "*/";
+<lineCommentBlock>		::= <lineComment>+;
+<lineComment>			::= "//" <*> "\n";
+<pragma>				::= "#" <*lineEscape> "\n";
+<declspec>				::= "__declspec" "(" <**codeEscape> ")";
+
+// SJM 810:C07051015. Also need to skip over comments in this context.
+<ifpragma>				::= "#" ("if" | "ifdef" | "ifndef") <*ifpragma> ("#" "endif" <*lineEscape:pragma> "\n")
+                        | <comment>;
+// SJM 825:C08012679. Skip over preprocessor conditions known to be false.
+<elsePragma>			::= "#" ("else" | "elif") <*ifpragma> ("#" "endif" <*lineEscape:pragma> "\n")
+                        | "#" <ifFalse> <*ifFalseEscape> ("#" ("else" | "elif" | "endif") <*lineEscape:pragma> "\n");
+<ifFalse>               ::= "ifdef" <undefinedMacro>
+                        | "if" <falseValue>;
+<ifFalseEscape>			::= <ifPragma>
+						| "#" "elif" <falseValue> <*ifFalseEscape> ("#" ("else" | "elif" | "endif") <*lineEscape:pragma> "\n");
+<undefinedMacro>        ::= <fail>;
+<falseValue>            ::= "0";
+
+<codeEscape>			::= <string>;
+<stringEscape>			::= "\\\"" | "\\\'" | "\\\\";
+<lineEscape>			::= "\\\n" | "\\\r\n" | <blockComment>;
+
+// SJM 818:C07102229. Added handling of concatenated strings using _T macro.
+<string>				::= (["L"] "\"" <*stringEscape> "\"")+
+                        | ("_T" "(" ("\"" <*stringEscape> "\"")+ ")")+
+						| ["L"] "\'" <*stringEscape> "\'";
+<stringValue>           ::= <string>;
+
+<identifier>			::= "__identifier" "(" <> ")"
+						| "public" <fail>
+						| "private" <fail>
+						| "protected" <fail>
+						| "class" <fail>
+						| "struct" <fail>
+						| <>;
+<qualifiedName>			::= <qualifier> <classOrNamespaceName:NAME>;
+<qualifiedName2:IGNORE>	::= <qualifier> <classOrNamespaceName>;
+// SJM 810:C07020643. Added handling of pointers to class members.
+<qualifier>				::= ["::"] (<classOrNamespaceName:QUALIFIER> "::")*;
+<classOrNamespaceName>	::= ["template"|"generic"] <> [<templateInstantiation>];
+<qualifiedNameList>		::= <qualifiedName2> ("," <qualifiedName2>)*;
+
+<root>					::= <fileScope>* <"":INSERT_POSITION>;
+
+<fileScope>				::= <namespace>
+						| <templBinding>	//MNM_900: C10066701
+						| <typeDefinition>
+						// SZ C18027524. Moved definition of <typeDefinitionEnum> to be within <typeDefinition>. 
+						//| <typeDefinitionEnum>	// YW C13112435. Added Enumeration type.
+						| <forwardDeclaration>
+						| <aliasDefinition>	// SZ C13061980. Definition to correctly parse 'Namespace alias' code.
+						| <usingStatement>
+						| <functionPointer> ";"
+						| [<scope>] <method>
+						| [<scope>] <field>
+						| <anonymousNamespace>
+						| <extern>
+						| <Interface>
+						| [<attributesTag>] ";"
+// SJM 826:C08012678. Added statement as gcc appears to allow this, and at this point the alternative is complete failure.
+                        | <statement>;
+
+// SZ C15085066. Rule to support alias declaration.
+<aliasDeclaration:DECLARATION>	::= [<templateDefinition>] <"using"> <identifier:NAME> <"":STEREOTYPE="alias"> [<attributesTag>] "=" <typedefParent> ";" ;
+
+// SJM 798:C06080115. Parse a using destructor.
+<usingStatement:IMPORT>	::= "using" ["namespace" | <typeKeyword>] <qualifiedName> ";"
+						| "using" <methodName> ";";
+
+<anonymousNamespace>	::= [<attributesTag>] "namespace" "{" <namespaceBody> "}";
+<namespace:PACKAGE>		::= [<attributesTag>] "namespace" <namespaceName> "{" <"":OPEN_POSITION> <namespaceBody> <"":INSERT_POSITION> "}";
+<namespaceBody>			::= <root>;
+
+// SZ C18118894.  Modified to support nested namespace definition. 
+<namespaceName:NAME>			::= "__identifier" "(" <string:name> ")" | (<identifier:NAMEPART> "::")* <identifier:NAMEPART>;
+
+// SZ C13061980. Namespace alias definition. 
+<aliasDefinition:IMPORT> 	::= <namespaceAliasDefinition>;
+<namespaceAliasDefinition>	::= "namespace" <aliasName> "=" <qualifiedName2:NAME> ";"; 	// Namespace Alias Definition. Refer to C++ Specification "7.3.2 Namespace alias" & "A.6"
+<aliasName:ALIAS>			::= <identifier:NAME>;
+
+// SZ C18027524. Refactored this rule and change order of the rule definition to allow parse enum definition first. 
+<typeDefinition>		::= <typeDefinitionEnum>
+						| <typeDefinitionClass>;
+
+// SZ C18027524. The is the origin <typeDefinition> to match type definition as CLASS. 
+<typeDefinitionClass:CLASS>	::= <classDefinition>
+						| <structDefinition>
+						// YW C13112435. Removed enumDefinition and added typeDefinitionEnum.
+						| <typeDef>
+						| <aliasDeclaration>	// SZ C15085066. Definition to support alias declaration.
+						| <inlineClass>;
+
+// YW C13112435. Added Enumeration type.
+<typeDefinitionEnum:ENUMERATION>	::= <enumDefinition>;
+						
+<classScope>					::= <scope>+ | <"":SCOPE="Public">;
+
+// SJM 795. NO_INSERT won't work unless it has a value.
+<implicitPublicScope:SCOPE>		::= <"":NAME="public"> <"":NO_INSERT="true"> <classMemberDetail>+;
+<implicitPrivateScope:SCOPE>	::= <"":NAME="private"> <"":NO_INSERT="true"> <classMemberDetail>+;
+
+<classModifier>                 ::= <"abstract":ABSTRACT>	| <"__abstract":ABSTRACT>
+								| <"final":ISLEAF>	// SZ C17117285. Added for class "final" specifier.
+								| <"sealed":ISLEAF>			| <"__sealed":ISLEAF>;
+
+<classDefinition>				::= <classDeclT> <classBody> <identifier:NAME> ["," <classExt>] ";"
+								| <classDecl> <classBody> [<classExt>] ";";
+<classDecl:DECLARATION>			::= <classBegin> <class_key> [<qualifiedName>] <classModifier>* [<parentList>];
+<classDeclT:DECLARATION>		::= <classBeginT> <class_key> <anonymous> [<parentList>];
+<classBody:BODY>				::= "{" [<implicitPrivateScope>] <"":OPEN_POSITION> <scopeBlock>* <"":INSERT_POSITION> "}";
+<classExt:TAG>					::= <"":NAME="typeSynonyms"> <classExtRest:VALUE>;
+<classExtRest>					::= <declaratorList>
+//*(huge * LinePtrW);
+								| <classInstanceDeclarator> ( "," <classInstanceDeclarator> )* ";";
+<classInstanceDeclarator>		::= <classInstancePointerType> "(" <classInstancePointerType> <identifier> ")";
+<classInstancePointerType>		::= (["FAR" | "far" | "__RPC_FAR" | "huge"] (<pointer> | <reference>))*;
+
+
+// SJM 811:C07010498. Multiple templateDefinitions appear to be possible.
+// SJM 826:C08012678. Accept .Net attributes after generic specification.
+<classBegin>					::= [<attributesTag>] [<typedefTag>] <templateDefinition>* [<attributesTag>] <classScope>;
+<classBeginT>					::= [<attributesTag>] <typedefTag> <templateDefinition>* [<attributesTag>] <classScope>;
+
+// SJM 818:C07102229. Added handling of scopes after the managed reference type.
+<class_key>						::= "class"
+								| <refOrValue> <scope>* <classManagedType>;
+
+<enumDefinition>				::= <EnumDeclT> <enumBody> <identifier:NAME> ["," <classExt>] ";"
+								| <EnumDecl> <enumBody> [<classExt>] ";";
+
+// SZ C14033048. Restructured in order to separated ANSI C++ 'enum class' from C++/CLI 'enum class'
+<enumDecl:DECLARATION>			::= [<attributesTag>] [<typedefTag>] <enumScopeKey> [<qualifiedName>] <classModifier>* [<enumBase>];
+<EnumDeclT:DECLARATION>			::= [<attributesTag>] <typedefTag> <enumScopeKey> <anonymous> [<enumBase>];
+
+<enumBase:TAG>					::= <":":NAME="enumType"> <enumParent:VALUE>;
+
+// SZ C14033048. To support simple type as standard C++ enum-base and C++/CLI enum underlying-type.
+//				 Refer to http://msdn.microsoft.com/en-us/library/a6cskb49.aspx.
+<enumParent:IGNORE>             ::= <simpleType> | <qualifiedName>;  
+
+// SZ C14033048. To separated Ansi C++ 'enum class' from C++/CLI 'enum class'
+//				 For Ansi C++ its TAG is 'scoped'; for C++/CLI its TAG is 'managedType'
+<enumScopeKey>					::= <scope>+ <enum_key> | <enumStandardKey>;
+<enumStandardKey>				::= <"enum":STEREOTYPE="enumeration"> [<enumScope>];			// Refer to C++ Standard 'enum-key'
+<enumScope:TAG>               	::= <"":NAME="scoped"> (<"class":VALUE> | <"struct":VALUE> ); 	// Refer to C++ Standard 'enum-key'
+
+// SJM 817:C07092045. Force the body context of the enumeration to be created.  We need it for synchronisation.
+<enumBody:BODY>					::= "{" (<enumMember> ",")* (<enumMember>|<"":SHOW_BODY>) "}";
+// SJM 831:C08063189. Mark as enum literal for mapper.
+<enumMember:ATTRIBUTE>			::= <"":ENUMERATIONLITERAL="True"> [<attributesTag>] <identifier:name> [<default>];
+// SJM 818:C07102229. Added handling on enums specifying a managed __value type with an optional scope after it.
+// YW C13112435. Removed stereotype for enum_key since it is now it's own type.
+<enum_key>                  	::= ["__value" <scope>*] <"enum"> [<managedType>];
+
+// SZ C15105213. Re-factored and added optional <bracedInitList> to default value.
+<default>						::= "=" <defaultValue:DEFAULT>; 
+<defaultValue>					::= <expr1> [<bracedInitList>]; // this is expr1 because expression includes commas.
+
+// SZ C14124185. Add C++11 uniform initialization.
+// SZ C15115303. Modified to restrict the <uniformInitialization> to prevent it from wrongly parse invalid namespace/class as field.
+//			     (refer to C++ specification "brace-or-equal-initializer" & "braced-init-list")
+<uniformInitialization:TAG>		::= <"":NAME="uniform_initialized"> <bracedInitList:VALUE="true">;
+<bracedInitList>				::= "{" <initializerList> [","] "}"
+								| "{" "}";
+<initializerList>				::= <initializerClause> ["..."] ("," <initializerClause> ["..."])*;
+<initializerClause>				::= <assignmentExpression>
+								| <bracedInitList>;
+<assignmentExpression>			::= <expr1>;
+
+<structDefinition>				::= <structDeclT> <classScope> <structBody> <identifier:NAME> ["," <classExt>] ";"
+								| <StructDecl> <classScope> <structBody> [<classExt>] ";";
+<structDecl:DECLARATION>		::= <classBegin> ["extern"] <struct_key> [<qualifiedName>] <classModifier>* [<parentList>];
+<StructDeclT:DECLARATION>		::= <classBeginT> <struct_key> <anonymous> [<parentList>];
+<struct_key>					::= <"struct":STEREOTYPE>
+								| <"union":STEREOTYPE>
+// SJM 818:C07102229. Added handling of scopes after the managed reference type.
+								| <refOrValue> <scope>* <structManagedType>;
+<refOrValue>                    ::= <"ref":STEREOTYPE="reference">	| <"__gc":STEREOTYPE="reference">
+								| <"value":STEREOTYPE>				| <"__value":STEREOTYPE="value">;
+<structManagedType:TAG>         ::= <"":NAME="managedType"> <"struct":VALUE>;
+<classManagedType:TAG>			::= <"":NAME="managedType"> <"class":VALUE>;
+<structBody:BODY>				::= "{" [<implicitPublicScope>] <"":OPEN_POSITION> <scopeBlock>* <"":INSERT_POSITION> "}";
+<anonymous:TAG>					::= <"":NAME="anonymous">;
+
+
+<interface:INTERFACE>			::= (<midlInterface> | <interfaceDecl>) <structBody> ";"
+								| <midlInterface> <structBody> ";"
+								| <interfaceDecl> <structBody> ";";
+<midlInterface:DECLARATION>		::= <"MIDL_INTERFACE":STEREOTYPE> <InterfaceUUID> [<qualifiedName>] [<parentList>];
+<InterfaceUUID:TAG>				::= <"(":NAME="uuid"> <stringValue> ")";
+<interfaceDecl:DECLARATION>     ::= <classBegin>
+									<interface_key> ["DECLSPEC_UUID" <InterfaceUUID>] [<qualifiedName>] <classModifier>* [<parentList>];
+
+<interface_key>					::= ["__gc"] "__interface"
+								| "interface" [<managedType>];
+<managedType:TAG>               ::= <"":NAME="managedType"> (<"struct":VALUE> | <"class":VALUE="class">);
+
+<typeDef>						::= <typedefDecl>
+								| "typedef" <*> ";";
+<typedefDecl:DECLARATION>		::= [<attributesTag>] <"typedef":STEREOTYPE> [<typedefForwardDeclare>] <typedefParent> <identifier:NAME> ";";
+// SJM 810:C07051038. Allow template instantiation behaviour for typedefs.
+// SJM 829:C08032879. Correct order to allow parents such as long long.
+<typedefParent:PARENT>			::= <type:NAME>
+                                | <parentName>;
+<typedefForwardDeclare:TAG>		::= <"":NAME="type"> <typeKeyword:VALUE>;
+
+// SZ 190601A553CHG. Added optional "class" after "enum" to support "enum class" declaration.
+<typeKeyword>					::= ["ref"|"__gc"|"interface"|"__nogc"|"value"|"__value"] ("class"|"struct")
+								| "enum" ["class" | "struct"] | "union" | "typename" | "__interface";
+
+<typedefTag:TAG>				::= <"typedef":NAME>;
+
+//MNM_900: C10066701 -- Improve Template Pameters and Template Bindings support
+
+<parentList>					::= ":" <genParent> ("," <genParent>)*;
+<genParent>                     ::= <templParent> | <parent>;
+<parent:PARENT>					::= [<"virtual":TYPE="VirtualP">] [<basicScope:SCOPE>] [<"virtual":TYPE="VirtualP">] <parentName>;
+<parentName>                    ::= <templateClassInstantiation:NAME>
+                                    | <parentNameEx:NAME> [<templateInstantiation>];
+                                    
+<templParent:TEMPL_PARENT>      ::= [<"virtual":TYPE="VirtualP">] [<basicScope:SCOPE>] [<"virtual":TYPE="VirtualP">] <templInstantiation>;
+
+// SZ C14073625. Added rule to support vaiadic template parameter list.
+<templInstantiation>            ::= <variadicTemplInitiation:NAME>
+									| <qualifier><identifier:NAME><templateInstantiation>;
+<variadicTemplInitiation>       ::= <identifier> "...";
+
+<templBinding:CLASS>            ::= <templBindingDecl>;
+
+//MMA C11108698. whenever see typedef keyword, create STEREOTYPE action which is used to generate typedef stereotype for a class 
+<templBindingDecl:DECLARATION> ::= <"typedef":STEREOTYPE><templBindingInst><identifier:NAME>";";
+//MMA C11108698. Generate TEMPL_PARENT context so that EA can establish generalization relationship and set template binding as well
+<templBindingInst:TEMPL_PARENT>   ::=<templInstantiation>;
+                                    
+<parentNameEx:IGNORE>			::= <qualifier> (<classOrNamespaceName>|<identifier>);
+<templateClassInstantiation:INSTANTIATION>    ::= <qualifier> <identifier> "<" <**templateArgEscape> ">";
+
+
+// SJM 795. Added this method to parse inline classes even though we can't really model everything about them.
+<inlineClass>                   ::= <inlineTypeDeclaration> <classBody> <declaratorList> ";";
+<inlineTypeDeclaration:DECLARATION>::= [<attributesTag>] <fieldPreType> (<struct_key>|<class_key>|<enum_key>) <anonymous> [<parentList>];
+
+<field:FIELD>					::= [<attributesTag>] <fieldPreType> <fieldRest>;
+<fieldModifier>					::= <"static":STATIC> | <"const":CONST> | <"volatile":VOLATILE> | <externKW> [<string>] | "AFX_DATA" | <fieldTag> | <vcFieldExt>;
+<fieldTag:TAG>					::= <"mutable":NAME> | <"literal":NAME> | <"initonly":NAME> | <"register":NAME> | <"constexpr":NAME>;
+<vcFieldExt>					::= "NEAR" | "BASED_CODE";
+// SJM 811:C07010498. Multiple templateDefinitions appear to be possible.
+<fieldPreType>					::= <templateDefinition>* <fieldModifier>*;
+<fieldRest>						::= <unnamedBitfield> ";" // SZ C13011404. To support unnamed bitfield declaration within union/struct/class.
+								| <type:TYPE> <fieldModifier>* <declaratorList> ";"
+								| <"":TYPE="int"> <fieldModifier>* <declaratorList> ";";
+// SZ C13011404. To support unnamed bitfield declaration within union/struct/class.
+<unnamedBitfield>				::= <"":STEREOTYPE="alignment"> <type:TYPE> <unnamedBitfieldRest>;
+<unnamedBitfieldRest:DECLARATOR>	::= <bitfield>;
+
+<declaratorList>				::= <fieldDeclarator> ("," <fieldDeclarator>)*;
+<fieldDeclarator:DECLARATOR>	::= <far> <declarator>;
+<declarator>					::= ([<declaratorPointer:REFERENCE>] <qualifier> <identifier:NAME> [<declaratorRest>]
+								| "(" "&" <methodName> <paramList> ")") [<declaratorRest>];
+// Not all of these can be used in all contexts, but they are allowed for the sake of simplicity.
+<declaratorRest>				::= <bitfield>
+								| <default>
+								| <uniformInitialization:DEFAULT>		// SZ C14124185. Add C++11 uniform initialization.
+								| <array:CONTAINER> [<default>]
+/***************************************************************************************\
+|******* This has HUGE potential to fail, but it seems like it needs to be done. *******|
+\***************************************************************************************/
+								| <arguments>;
+// Attempt to do 2 or more first then if that fails do a single one.
+<array>							::= <multipleArray:ARRAY>;
+<multipleArray>					::= <singleArray>+;
+<singleArray>					::= "[" <digits:HIGHBOUND> "]"
+								| ("__gc" | "__nogc") "[" (",")* "]"
+								| ("[" <**codeEscape> "]");
+<declaratorPointer>				::= (["__gc" | "__nogc"] "*" | "&")+;
+// SJM 810:C07030748. Don't allow comma in expression here as that means moving to next variable.
+<bitfield:TAG>					::= <":":NAME="bitfield"> <expr1:VALUE>;
+
+// I think this essentially needs to correspond to any valid class/enum/struct/union declaration.
+// SJM 811:C07010498. Multiple templateDefinitions appear to be possible.
+// SZ 190601A553CHG. Added [<enumBase>] to support forward declaration with parent. 
+<forwardDeclaration:FORWARD>	::= [<attributesTag>] ["friend"] [<templateDefinition>+ | "template" | "generic"] ["friend" | <scope>] <typeKeyword> <qualifiedName> [<enumBase>] ";"
+								| [<attributesTag>] [<templateDefinition>+ | "template" | "generic"] "friend" <qualifiedName> [<enumBase>] ";"
+								// SJM 853:C10026018. Add handler for explicit template instantiations.
+                | "template" <fullType> ";";
+
+<scopeBlock:SCOPE>				::= <scopeBlockName> ":" <"":OPEN_POSITION> <classMemberDetail>* <"":INSERT_POSITION>;
+<scopeBlockName>				::= "public" <"protected":NAME="public protected">
+								| "protected" <"public":NAME="public protected">
+								| "private" <"protected":NAME="protected private">
+								| "protected" <"private":NAME="protected private">
+								| <"__published":NAME="Published">
+								| <basicScope:NAME>;
+<scope>							::= <basicScope:SCOPE>;
+<basicScope>                    ::= "public" | "private" | "protected" | "internal";
+<classMemberDetail>				::= <qtBlock>
+								| <typeDefinition>
+								// SZ C18027524. Moved definition of <typeDefinitionEnum> to be within <typeDefinition>. 
+								//| <typeDefinitionEnum>	// YW C13112435. Added type for Enumeration.
+								| <forwardDeclaration>
+                                // SJM 798:C06080115. A class can include a using statement.
+                                // SJM 811:C07010498. We need to check for it early or we'll think it's an attribute.
+								| <usingStatement>
+								| <Interface>
+								| <scope> <fail>
+				                | <STDMETHOD>
+				                //| <dialogID>
+								| <property>
+								| <event>
+								| <functionPointer> ";"
+								| <method>
+								| <field>
+								| ";";
+
+<qtBlock>						::= "signals" ":"
+								| <scope> "slots" ":";
+
+<far>							::= (("FAR" | "far" | "__RPC_FAR") [<pointer> | <reference>])*;
+<handle>                        ::= "^" ["%"] | "%";
+<pointer>						::= (["__gc" | "__nogc"] ["const"] [<classMemberPointer>] "*")+;
+<reference>						::= ["const"] ("&&" | "&");	// SZ 1906334350CHG. Added support to rvalue reference.
+<optReferenceType>              ::= [<pointer:REFERENCE>] [<reference:REFERENCE>] [<handle:REFERENCE>];
+
+// SJM 810:C07020643. It's possible for a type to specify that it has to be a pointer to
+// a member of a particular class.
+// The use of TEMPLATE here is to force a space while working around a bug in the parser.
+<classMemberPointer>            ::= <"":TEMPLATE=" "> (<classOrNamespaceName> "::")+;
+
+// SJM 800:C06100460. Volatile can appear anywhere const does.
+<functionPointer:IGNORE>		::= <methodDecBeforeType> <nonEmptyType> <far> <optReferenceType> (<constOrVolatile>)* <funcPtrExt> ["=" <expression>];
+<fullType>						::= (<constOrVolatile>)* <nonEmptyType> <far> <optReferenceType> (<constOrVolatile>)* [<funcPtrExt>];
+// SJM C12079630. Prevents parser from interpreting a constructor initialization of a field as a method declaration.
+<paramType>						::= <Literal> <fail> | <paramTypeName:TYPE> <far> [<paramTag>] <optFixed> <parampointer> <paramreference> [<handle:TYPE>] <optFixed> [<funcPtrExt>];
+// SJM 811:C07010498. Multiple templateDefinitions appear to be possible.
+<typePrefix>					::= <templateDefinition>* <typeKeyword>;
+<nodetailsType:IGNORE>			::= <fullType>;
+
+<type:TYPE>						::= <fullType>
+								| <"":NAME="int">;
+
+<constOrVolatile>               ::= "const" | "volatile";
+<compulsaryType:TYPE>			::= <fullType>;
+<compulsaryType2>				::= <fullType>;
+
+// SZ C15105258. Modified to allow wrapper "()" around type.
+<nonEmptyType>					::= "(" <nodetailsType> ")"
+								| <simpleType:NAME>
+								| [<typePrefix>] <qualifiedName2:NAME>;
+
+<simpleType>					::= "void"
+								| <decltypeSpecifier>	// SZ C14043228. C++ standerd section 7.1.6.2: <simple-type-specifier> include <decltype-specifier>.
+								| <simpleTypeModifier>* <simpleTypeName>
+								| <simpleTypeModifier>+; // "long" means "long int"
+
+// SZ C14043228. Refer to C++ Standard n3337/3485 section 7.1.6.2 on 'decltype-specifier'.
+// SZ 20040E5618FET. Added support to C++14 decltype(auto)
+<decltypeSpecifier>				::= "decltype" "(" "auto" ")"  
+								| "decltype" "(" <Expression> ")";
+
+// SJM 796. Const can appear after simpleTypeModifier, and it should only ever be picked up
+// here if it does.
+<simpleTypeModifier>			::= "signed" | "unsigned" | "long" | "short" | <constOrVolatile>;
+<simpleTypeName>				::= "char" | "bool" | "int" | "float" | "double"
+								/* MS Specific */
+								// SJM 800:C06100402. Added MS types with single underscore.
+								| "__int64" | "_int64"
+								| "__int32" | "_int32"
+								// SJM 850:C09095504. Added 16 bit variants.
+								| "__int16" | "_int16"
+								| "__int8"  | "_int8";
+
+<method:METHOD>					::= <methodDeclaration> [<methodBody>];
+
+
+<methodDeclaration:DECLARATION>	::= <methodDecBeforeType>
+								// These two options are ordered this way because otherwise the
+								// compulsary type, that will always succeed (for all methods),
+								// will not be rolled back, and the constructors will have the
+								// return type equal to the method name.
+								(<methodDecAfterType>
+									| "ATLAPI_" "(" <nonEmptyType:TYPE> ")" <methodDecAfterType>
+									| <nodetailsType:TYPE> <methodDecAfterType>);
+
+// SZ 20040E5618FET. Added condition to prevent wrongly parsing 'decltype(auto)' as method. 
+<methodName>					::= <decltypeSpecifier> <fail> 
+								| <qualifier> <methodNamePart:NAME>;
+
+<methodNamePart>				::= "~" <identifier> [<templateInstantiation>]
+								| "!" <identifier> [<templateInstantiation>]
+								| "operator" <operator>
+								| "_AFX_FUNCNAME" "(" <identifier> ")"
+								| <identifier> [<templateInstantiation>];
+// SJM 811:C07010498. Multiple templateDefinitions appear to be possible.
+// SJM 826:C08012678. Allow template keyword at start and brackets after name.
+// SJM 830:C08043058. Add multiple templateDefinitions back again.
+<methodDecBeforeType>			::= [<attributesTag>] [<templateDefinition>+|"template"] <methodModifier>*;
+<methodDecAfterType>			::= [<callback>]
+                                    <methodModifier>*
+                                    <methodName>
+                                    [<methodTemplate>] // SJM 825:C08012678.
+                                    <paramList>
+                                    <methodAfterParams>
+                                    [";"];
+// SZ C14043228. Added <TrailingReturnType>. Refer to C++ standard section A.7 on 'trailing-return-type'
+<methodAfterParams>             ::= [<array>] <methodModifier2>* [<constructorInit>] [<methodPure:PURE> | <overridesTag>] [<TrailingReturnType>];
+<methodModifier>				::= <"static":STATIC>
+								| <"virtual":ABSTRACT>
+								| <"const":CONST>
+								| "pascal"
+								| <methodTag>
+								| <"__property":STEREOTYPE="property">
+								| <"delegate":STEREOTYPE="delegate">
+								| <STDMETHODIMP:STEREOTYPE="STDMETHOD">
+								// SJM 790. Use friend stereotype.
+								| <"friend":STEREOTYPE>
+								| <borlandMethExt:MACRO>
+								// MMA C11108643. Volatile can appear anywhere const does
+								| <VolatileReturnTag>;
+
+// SZ C14043228. Definition for <TrailingReturnType>
+<TrailingReturnType:TAG>		::= "->" <"":NAME="TrailingReturnType"> <nodetailsType:VALUE>;
+
+// MMA C11108643. Volatile can appear anywhere const does
+<VolatileReturnTag:TAG>				::=	<"":NAME="volatileReturn"><"volatile":VALUE="true">;
+								
+<methodModifier2>              ::= <"const":ISQUERY>
+								| <methodTag2>
+								| <"abstract":PURE>
+								// SJM 790. Use friend stereotype.
+								| <"friend":STEREOTYPE>
+								| <"CONST":ISQUERY>;
+<methodTag:TAG>					::= <"afx_msg":NAME> | <"inline":NAME> | <"explicit":NAME>
+								| <externKW:NAME> [<string>]
+								| <"constexpr":NAME>;	// SZ 2004265163CHG. Added to support C++14 constexpr for function with more function body statement type. 
+<methodTag2:TAG>				::= <"throw":NAME="throws"> <throwsValue:VALUE>
+								| <"noexcept":NAME> [<throwsValue:VALUE>] // SZ C17046774. Added to support C++11 function 'noexcept' specification 
+								| <"volatile":NAME>
+								| <"override":NAME> 
+								| <"final":NAME>	// SZ C14063478. C++11 allow a virtual function to be final.
+								| <"sealed":NAME> | <"new":NAME>;
+<overridesTag:TAG>              ::= <"=":NAME="overrides"> <qualifiedNameList:VALUE>;
+<methodPure>					::= "=" "0" | "PURE";
+<throwsValue>					::= "(" <**codeEscape> ")";
+<borlandMethExt>				::= "__fastcall";
+<callback:TAG>					::= <"CALLBACK":NAME>;
+
+// SZ C14073625. Added [<"...":VALUE>] to support initialization list which contains base class which are variadic parameter.
+<constructorInit:TAG>			::= <":":NAME="initializer"> <constructorInitTerm:VALUE> [<"...":VALUE>] (<",":VALUE> <constructorInitTerm:VALUE> [<"...":VALUE>])*;
+
+// SZ C15105213. Added support to C++11 Braced Init list in constructor initializer.
+<constructorInitTerm:IGNORE>	::= <qualifier> <classOrNamespaceName> "(" <**codeEscape> ")"
+								| <qualifier> <classOrNamespaceName> <bracedInitList>;
+
+<methodBody>					::= "{" <**codeEscape:CODE> "}";
+// SJM 826:C08012678. Template signature of a method.  Don't care what's inside.
+<methodTemplate>                ::= "<" <**codeEscape> ">";
+
+<operator>						::= "new" "[]" | "new" | "delete" "[]" | "delete"
+								| "||" | "|=" | "|"
+								| ">>=" | ">>" | ">=" | ">" | "==" | "<=" | "<<=" | "<<" | "<"
+								| "+=" | "++" | "+" | "%=" | "%" | "&=" | "&&" | "&"
+								| "="
+								| "/=" | "/" | "*=" | "*" | "[]"
+								| "!=" | "!" | "," | "->*" | "->"
+								| "-=" | "--" | "-" | "^=" | "^" | "~"
+								| ".*" | "." | "->*" | "->"
+								| "(" ")"
+								| <fullType>;
+
+<paramList>						::= ("(" "void" ")") | ("(" [<parameter> ("," <parameter>)*] ")");
+// SJM. Re-ordered and added a rule handling function/array pointers
+<parameter:PARAMETER>			::=  <ComplexPtr>
+								| <ComplexReference>	// SZ 19062E5A2DCHG. Added support to complex reference parameter type.
+								| <variadicParameter> // SZ C14073625. To match variadic parameter.
+								| [<attributesTag>] [<paramType>] <"...":TYPE>
+								| [<attributesTag>] <paramModifiers> <paramType> <paramModifiers> <paramName:NAME> [<array>] [<default>];
+
+// SZ C14073625. Added definition to match variadic template parameter type.
+<variadicParameter>				::= <paramModifiers> <paramType> <"...":TYPE> <paramName:NAME>;
+
+<paramTypeName:IGNORE>			::= <nonEmptyType>;
+<optFixed>						::= [<fixedModifier>];
+// CONST required to import MFC from VS2003.
+<fixedModifier>                 ::= <"const":FIXED> | <"CONST":FIXED>;
+// SJM 810:C07020643. Added handling of pointers to class members.
+// (["__gc" | "__nogc"] ["const"] [<classMemberPointer>] "*")+;
+<parampointer>					::= ([<paramTag>] <paramGC> [<"":TYPE=" "> <paramClassMemberPointer>] <"*":TYPE> <constInType>)*;
+
+// SZ C14043228. Added support for rvalue reference. Refer to C++ standard section A.7 on <parameters-and-qualifiers> and <ref-qualifier>.
+<paramreference>				::= [[<paramTag>] (<"&&":TYPE> | <"&":TYPE>) <constInType>];
+
+<ComplexPtr>					::= <paramType> "(" (<:CLASSSCOPE> "::" )* "*" <paramName:NAME> ")" [<FunctionOrArrayExt>];
+<FunctionOrArrayExt:SIGNATURE>	::= <paramList>	| <array>;
+
+// SZ 19062E5A2DCHG. Added support to complex reference parameter e.g. "void fun1(int (&ary1)[8]) {}"
+<ComplexReference>				::= [<attributesTag>] <paramModifiers> <ComplexReferenceType:TYPE> <paramModifiers> <ComplexReferenceName:NAME>;
+<ComplexReferenceType>			::= <Literal> <fail> | <paramTypeName>;
+<ComplexReferenceName>			::= "(" "&" <paramName> ")" <multipleArray:CONTAINER>;
+
+<constInType>					::= [<"const":TYPE=" const">];
+<paramName>						::= [<identifier>] ("[" <**codeEscape> "]")* [<paramList>];
+<paramModifiers>				::= (<paramTag> | <fixedModifier> | <mfcDirectionModifier>)* ["..."];
+<paramTag:TAG>					::= <"volatile":NAME> | <"register":NAME>;
+<paramGC>                       ::= [<"__gc":TYPE=" __gc"> | <"__nogc":TYPE=" __nogc">];
+<paramClassMemberPointer>       ::= <classMemberPointer:TYPE>;
+// SJM 810:C07010498. Added MFC parameter kinds.
+<mfcDirectionModifier>  ::= <"IN":KIND="in"> | <"IN":KIND="out"> | "OPTIONAL";
+
+// SJM 810:C07010498. A balanced skip isn't a strong enough parse condition here.
+// SJM 811:C07010498. But we aren't clever enough to properly parse them, so we need to skip
+// with a better escape rule.
+<templateInstantiation>			::= "<<" <fail>		//MNM_900 C10117264: Added fail case to disambiguate bitwise operators from template instantiations
+									| "<" <**templateArgEscape:INSTANTIATION> ">";
+//<templateArgs:IGNORE>			::= [<templateArg> ("," <templateArg>)*];
+//<templateArg>					::= <compulsaryType2> | <expr3a>;
+<templateArgEscape>				::= <codeEscape> | "(" <**codeEscape> ")";
+
+// SJM 826:C08012678. Added support for generic constraints.
+<templateDefinition:TEMPLATE>	::= "template" "<" <templateParameters> ">"
+                                | "generic" "<" <templateParameters> ">" [<genericConstraints>];
+<templateParameters>			::= [<templateParameter> ("," <templateParameter>)*];
+
+//MNM_900: C10066701 -- Read the compulsary field as Name
+<templateParameter:PARAMETER>	::= <compulsaryType> <identifier:NAME> ["=" <expr3a:DEFAULT>]
+								| <methodDecBeforeType> <nonEmptyType:TYPE> <far> <optReferenceType> (<constOrVolatile>)* <funcPtrExt:NAME> ["=" <expr3a:DEFAULT>]
+								| <variadicTemplateType:TYPE> [<identifier:NAME>] // SZ C14073625. To match variadic template parameter.
+								| <typePrefix:TYPE> [<identifier:NAME>] ["=" <defaultType:DEFAULT>]
+								| <identifier:NAME> ["=" <expr3a:DEFAULT>];
+// SZ C14073625. Definition to support variadic template parameter.	
+// SZ 1906009CD4CHG. Added <paramTypeName>.
+<variadicTemplateType:IGNORE>	::= (<typePrefix> | <paramTypeName>) <"..."> ;
+								
+<genericConstraints>::= <multipleContstraints>;
+<multipleContstraints>			::= <genericParameterConstraint>+;
+<genericParameterConstraint:CONSTRAINT>	::= "where" <identifier:NAME> ":" <genericConstraintList:TYPE>;
+<genericConstraintList>			::= <genericConstraint> ("," <genericConstraint>)*;
+<genericConstraint>				::= "new" "(" ")"
+								| <classOrNamespaceName>;
+<defaultType:IGNORE>			::= <compulsaryType2>;
+
+// SJM 810:C07020643. Added handling of pointers to class members.
+// SJM 826:C08012678. Function pointers to class members can also have method modifiers (such as const)
+// MNM 900:C10066701 - Function ptr can also assign to an index
+<funcPtrExt:IGNORE>				::= //"(" ["AFX_MSG_CALL"] <qualifier> "*" [<identifier:NAME>] ")" <paramList> <methodModifier2>*;
+                                    "(" <**codeEscape> ")" "(" <**codeEscape> ")" <methodModifier2>*
+									|"(" <**codeEscape> ")" <property_indexes>;
+
+<property>                  ::= <propertyField> | <propertyMethod>;
+<propertyField:ATTRIBUTE>       ::= [<AttributesTag>] <eventorpropertyfield_modifier>* <"property":STEREOTYPE> <eventorpropertyfield_modifier>* <type> <identifier:NAME> ";";
+<propertyMethod:METHOD>		::= <propertyDecl> <propertyBody>;
+<propertyDecl:DECLARATION>  ::= [<AttributesTag>] <eventorpropertymethod_modifier>* <"property":STEREOTYPE> <eventorpropertymethod_modifier>* <type> <identifier:NAME> [<property_indexes>];
+<propertyBody:BODY>         ::= "{" <**codeEscape:CODE> "}";
+<property_indexes>          ::= "[" [<parameter> ("," <parameter>)*] "]";
+<virtualTag:TAG>            ::= <"virtual":NAME>;
+
+<event>                  	::= <eventField> | <eventMethod>;
+<eventField:ATTRIBUTE>       	::= [<AttributesTag>] <eventorpropertyfield_modifier>* <"event":STEREOTYPE> <eventorpropertyfield_modifier>* <type> <identifier:NAME> ";";
+<eventMethod:METHOD>        ::= <eventDecl> <eventBody>;
+<eventDecl:DECLARATION>     ::= [<AttributesTag>] <eventorpropertymethod_modifier>* <"event":STEREOTYPE> <eventorpropertymethod_modifier>* <type> <identifier:NAME>;
+<eventBody:BODY>         	::= "{" <**codeEscape:CODE> "}";
+<eventorpropertymethod_modifier>    ::= <virtualTag> | <"static":STATIC>;
+<eventorpropertyfield_modifier>		::= <"virtual":ABSTRACT> | <"static":STATIC>;
+
+/************************************** Literals ****************************************/
+<Literal>		::= <FloatingPointLiteral>
+			| <IntegerLiteral>
+			//| <CharacterLiteral>
+			| <StringLiteral>
+			| <BooleanLiteral>
+			| <NullLiteral>
+			| <ArrayLiteral>;
+
+<IntegerLiteral>	::= {{ "0" {"X","x"} <hexDigits>+ [<longTypeChar>]}}
+					| <digits>;
+<FloatingPointLiteral>	::= <digits> "." [<floatAfterPoint>]
+						| "." <floatAfterPoint2>
+						| <floatWithoutPoint>;
+// This rule can't parse nothing being after the decimal point, but it does allow
+// for any or all of it to be there.
+<floatAfterPoint>   ::= {{ <digits>* [<exponentChar> <digits>+] [<floatTypeChar>]}}
+					| {{ <digits>* <exponentChar> }} <sign> {{ <digits>+ [<floatTypeChar>]}};
+// This rule is the same as the previous one, except that the initial number is
+// not optional because no number was specified before the decimal point.
+<floatAfterPoint2>  ::= {{ <digits>+ [<exponentChar> <digits>+] [<floatTypeChar>]}}
+					| {{ <digits>+ <exponentChar> }} <sign> {{ <digits>+ [<floatTypeChar>]}};
+// This rule is the same as the previous one, except that not only is the initial
+// number not optional, but an exponent or float char is also required.
+<floatWithoutPoint>  ::= {{ <digits>+ <exponentChar> <digits>+ [<floatTypeChar>]}}
+					| {{ <digits>+ <exponentChar> }} <sign> {{ <digits>+ [<floatTypeChar>]}}
+					| {{ <digits>+ <floatTypeChar>}};
+<exponentChar>      ::= {"E", "e"};
+<floatTypeChar>     ::= {"F", "f"};
+<longTypeChar>      ::= {"L", "l"};
+<sign>              ::= {"+", "-"};
+// No longer needed.
+// <CharacterLiteral>	::= <string>;
+<StringLiteral>		::= <string>;
+<BooleanLiteral>	::= "true" | "false" | "TRUE" | "FALSE";
+<NullLiteral>		::= "NULL";
+<ArrayLiteral>		::= "{" <**codeEscape> "}";//"{" (<Literal> ",")* [<Literal>]"}";
+<digits>			::= {"0" .. "9"};
+<hexDigits>         ::= {"0" .. "9", "A" .. "F", "a" .. "f"};
+
+/************************************** Operators ***************************************/
+//RXU 19023981B9TSK-19062278: Add "~" operator to <InfixOperator> and <InfixExceptGT>
+<InfixOperator>		::= "||" | "&&" | "|" | "^" | "&" | "==" | "!=" | "<<" | "<=" | "<"
+					| ">>" | ">=" | ">" | "+" | "-" | "*" | "/" | "%" | "~";
+<InfixExceptGT>		::= "||" | "&&" | "|" | "^" | "&" | "==" | "!=" | "<<" | "<=" | "<"
+					| ">>" | ">=" | "+" | "-" | "*" | "/" | "%" | "~";
+<AssignmentOperator>	::= "=" | "+=" | "-=" | "*=" | "/=" | "&=" | "|=" | "^=" | "%="
+					| "<<=" | ">>=";
+<PrefixOperator>	::= "++" | "--" | "!" | "~" | "+" | "-" | "&" | "*"
+					| "delete" | "sizeof";
+<PostfixOperator>	::= "++" | "--" | <Arguments> | "[" <Expression> "]" | "." <identifier> | "->" <identifier>;
+
+<ptrToMember>		::= ".*" | "->*";
+<casting>			::= "(" <nodetailsType> ")";
+<specialcasting>	::= ("static_cast" | "reinterpret_cast" | "dynamic_cast" | "const_cast" | "safe_cast")
+						"<" <fullType> ">"
+					| "__box" | "__try_cast";
+
+/************************************* Expressions **************************************/
+<Expression>		::= <expr0> ("," <expr0>)*;
+<expr0>				::= ["throw"] <expr1>;
+<expr1>				::= <expr2> (<AssignmentOperator> <expr2>)*;
+<expr2>				::= <expr3> ["?" <expr3> ":" <expr3>];
+<expr3>				::= <expr4> (<InfixOperator> <expr2>)*;
+<expr3a>			::= <expr4> (<InfixExceptGT> <expr4>)*;
+<expr4>				::= <expr5> (<ptrToMember> <expr5>)*;
+// Because "sizeof" and casting are both prefix operators, a sizeof() needs
+// to be checked for before them.
+// SZ C14073625. Added ["..."] to support sizeof of variadic template parameter pack.
+<expr5>				::= "sizeof" ["..."] "(" <**codeEscape> ")"
+// Separated casting from prefix operators because a bracketed identifier
+// is always mistaken for a casting.
+					| (<PrefixOperator>* <casting>+)+ [<expr6>]
+					| (<PrefixOperator> | <casting>)* <expr6>;
+<expr6>				::= <specialcasting> "(" <expr7> ")"
+					| <expr7>;
+<expr7>				::= <expr8> <postfixOperator>*;
+<expr8>				::= "(" <expression> ")"
+					| <lambdaExpression> 	// SZ C14124172. Added definition to support C++11 lambda-expression.
+					| <expr9>;
+<expr9>				::= <Literal>
+					| <creator>
+					| ["::"] (<classOrNamespaceName>|<ident>) ("::" (<classOrNamespaceName>|<ident>))*;
+<ident>				::= <identifier> [<templateInstantiation>];
+
+// SZ C14124172. Added new rules to support C++11 Lambda Expression.
+<lambdaExpression:IGNORE>	::= "[" [<lambdaCapture>] "]" [<lambdaDeclarator>] <blockStatement>;
+<lambdaCapture>		::= <captureDefault> "," <captureList> |
+						<captureList> |
+						<captureDefault>;
+<captureDefault>	::= "&" | "=";
+<captureList>		::= <capture> ["..."] ("," <capture> ["..."])*;
+// The definition of <capture> rule also incorporate C++14 <capture> definition which has optional <default>.
+<capture>			::= ["&"] <identifier> [<default>] |
+						"this";
+<lambdaDeclarator>	::= <paramList> ["mutable"] [<methodTag2>] [<AttributesTag>] [<trailingReturnType>];
+
+// SZ C15105213. <creator> is only used in <expr9> and its context (e.g. NAME from <fulltype>) should be ignored otherwise it would make NAME confusion for in-class member initialization.
+//		   Note: this rule is called originally by <default> where it has already generated context of 'DEFAULT' and the NAME context from this rule is totally meaningless at all.
+<creator:IGNORE>	::= (["__gc" | "__nogc"] "new" | "gcnew") <fulltype> [<arguments>] [<ArrayLiteral>];
+
+/************************************* Misc Stuff ***************************************/
+<Arguments>	::= "(" [<expressionList>] ["..."] ")";
+<expressionList>	::= <expr1> ("," <expr1>)*;
+<extern:EXTERN>		::= <externKW> (	<declarator>
+									| <string> <namedExtern>);
+<externKW>          ::= "extern" | "EXTERN_C";
+// SZ C16035639. Based on C++ specification 7.5 the <fileScope> definition could be in linkage definition. 
+<namedExtern>       ::= "{" <root> "}"
+					| "{" <**codeEscape> "}"
+					| <fileScope>;	// SZ C16035639. Modified.
+
+/********************************* Visual C++ Support ***********************************/
+<vcClassMacro>	::= "DECLARE_DYNAMIC"				"(" <**> ")"
+				| "DECLARE_DYNCREATE"				"(" <**> ")"
+				| "DECLARE_MESSAGE_MAP"				"(" <**> ")"
+				| "DECLARE_OLECREATE"				"(" <**> ")"
+				| "DECLARE_DISPATCH_MAP"			"(" <**> ")"
+				| "DECLARE_INTERFACE_MAP"			"(" <**> ")"
+				| "DECLARE_DUAL_ERRORINFO"			"(" <**> ")"
+				| "DECLARE_SERIAL"					"(" <**> ")"
+				| "BEGIN_INTERFACE_PART"			"(" <**> ")"
+				| "END_INTERFACE_PART"				"(" <**> ")"
+				| "BEGIN_DUAL_INTERFACE_PART"		"(" <**> ")"
+				| "END_DUAL_INTERFACE_PART"			"(" <**> ")"
+				| "DECLARE_EVENTSINK_MAP"			"(" <**> ")"
+				| "AFX_DEPRECATED"					"(" <**codeEscape> ")"
+				| "ATL_DEPRECATED"					"(" <**codeEscape> ")"
+				;
+<vcFileMacro>	::= ("BEGIN_COLUMN_MAP"				"(" <**> ")") <*> ("END_COLUMN_MAP"				"(" <**> ")")
+				| ("BEGIN_COM_MAP"					"(" <**> ")") <*> ("END_COM_MAP"				"(" <**> ")")
+				| ("BEGIN_COUNTER_MAP"				"(" <**> ")") <*> ("END_COUNTER_MAP"			"(" <**> ")")
+				| ("BEGIN_EVENTSINK_MAP"			"(" <**> ")") <*> ("END_EVENTSINK_MAP"			"(" <**> ")")
+				| ("BEGIN_MESSAGE_MAP"				"(" <**> ")") <*> ("END_MESSAGE_MAP"			"(" <**> ")")
+				| ("BEGIN_MSG_MAP"					"(" <**> ")") <*> ("END_MSG_MAP"				"(" <**> ")")
+				| ("BEGIN_PARAM_MAP"				"(" <**> ")") <*> ("END_PARAM_MAP"				"(" <**> ")")
+				| ("BEGIN_PERF_MAP"					"(" <**> ")") <*> ("END_PERF_MAP"				"(" <**> ")")
+				| ("BEGIN_PROVIDER_COLUMN_MAP"		"(" <**> ")") <*> ("END_PROVIDER_COLUMN_MAP"	"(" <**> ")")
+				| ("BEGIN_REPLACEMENT_METHOD_MAP"	"(" <**> ")") <*> ("END_REPLACEMENT_METHOD_MAP"	"(" <**> ")")
+				| "IMPLEMENT_DYNCREATE"				"(" <**> ")"
+				| "BEGIN_DISPATCH_MAP"				"(" <**> ")"
+				| "BEGIN_INTERFACE_MAP"				"(" <**> ")"
+				| "END_DISPATCH_MAP"				"(" <**> ")"
+				| "END_INTERFACE_MAP"				"(" <**> ")"
+				| "DISP_PROPERTY_EX"				"(" <**> ")"
+				| "DISP_PROPERTY_EX_ID"				"(" <**> ")"
+				| "DISP_FUNCTION"					"(" <**> ")"
+				| "DISP_FUNCTION_ID"				"(" <**> ")"
+				// SJM 798:C06090060. Automatically skip these dispatch properties.
+				| "DISP_PROPERTY_NOTIFY"			"(" <**> ")"
+				| "DISP_PROPERTY_NOTIFY_ID"			"(" <**> ")"
+				| "DISP_PROPERTY_PARAM"				"(" <**> ")"
+				| "DISP_PROPERTY_PARAM_ID"			"(" <**> ")"
+				| "DISP_DEFVALUE"					"(" <**> ")"
+				| "DISP_DEFVALUE_ID"				"(" <**> ")"
+				| "INTERFACE_PART"					"(" <**> ")"
+				| "DUAL_ERRORINFO_PART"				"(" <**> ")"
+				| "IMPLEMENT_OLECREATE"				"(" <**> ")"
+				| "SINGLE_USE_IMPLEMENT_OLECREATE"	"(" <**> ")"
+				| "IMPLEMENT_DUAL_ERRORINFO"		"(" <**> ")"
+				| "IMPLEMENT_DYNAMIC"				"(" <**> ")"
+				| "IMPLEMENT_SERIAL"				"(" <**> ")"
+				| "DELEGATE_DUAL_INTERFACE"			"(" <**> ")"
+				| "EXTERN_PROCESS_LOCAL"			"(" <**> ")"
+				| "DECLARE_PERF_OBJECT"				"(" <**> ")"
+				| "DECLARE_PERF_OBJECT_EX"			"(" <**> ")"
+				| "DEFINE_OLEDB_TYPE_FUNCTION"		"(" <**> ")"
+				| "DECLARE_WND_CLASS_EX"			"(" <**> ")"
+				| "DECLARE_LIBID"					"(" <**> ")"
+				| "DECLARE_REGISTRY_APPID_RESOURCEID" "(" <**> ")"
+				| "AFX_DATA"
+				| "AFX_INLINE"
+				| "AFX_EXPORT"
+				| "AFX_NOVTABLE"
+				| "AFX_EXT_CLASS"
+				| "__pascal"
+				| "_inline" | "__inline" | "__forceinline"
+				| "_cdecl" | "__cdecl" | "CDECL"
+				| "FASTCALL"
+				| "STDAPICALLTYPE"
+				| "STDMETHODCALLTYPE"
+				| "APIENTRY"
+				| "AFXAPI" | "AFX_CDECL" | "WINAPI" | "PASCAL" | "__RPC_USER"
+				| "OUT_OF_LINE"
+				| "WINBASEAPI"
+				;
+<atlMacro>      ::= "ATL_NO_VTABLE"
+				| "ATLINLINE" | "ATL_NOINLINE" | "ATL_FORCEINLINE"
+				| "ATLAPI"
+				| "ATL_NO_VTABLE"
+				| "VARIANT::*" | "C::*"
+				;
+
+<STDMETHOD:METHOD>			::= <STDMETHODDec> (";" | <methodBody>);
+// SJM 810:C07010498. Also get the return type of the STDMETHOD.
+<STDMETHODDec:DECLARATION>	::= <methodDecBeforeType> <STDMETHODStereotype:STEREOTYPE> <STDMETHODNameAndType> <STDMETHODParams> <methodAfterParams>;
+<STDMETHODNameAndType>      ::= "(" <nonEmptyType:TYPE> "," <identifier:NAME> ")"
+							| "(" <identifier:NAME> <"":TYPE="HRESULT"> ")";
+<STDMETHODIMP>				::= "STDMETHODIMP_" "(" <**codeEscape> ")"
+							| "STDMETHODIMP";
+<STDMETHODStereotype>		::= "STDMETHOD"	| "STDMETHOD_" | "IFACEMETHOD" | "IFACEMETHOD_";
+<STDMETHODParams>			::= <paramList> | "(" <**codeEscape> ")";
+
+
+//<dialogID:TAG>				::= "enum" "{" <"IDD":NAME="DialogID"> "=" <:VALUE> "}" ";";
+
+// Managed C++ attributes.
+<AttributesTag:TAG>			::= <"":NAME="Attribute"> <AttSecVal> (<"":VALUE=";"> <AttSecVal>)*;
+<AttSecVal>					::= <AttributeSection:VALUE>;
+<AttributeSection>			::= "[" <**codeEscape> "]";
+
+/************************************ Method Bodies *************************************/
+<statement>			::= "return" <expression> ";"
+					| <ifStatement> ("else" <ifStatement>)* ["else" <body>]
+					| "while" "(" <expression> ")" <body>
+					| "for" "(" <**codeEscape> ")" <body>
+					| "try" <body> <catch>+ [<finally>]
+					| "switch" "(" <expression> ")" "{" <**codeEscape> "}"
+					| <field>
+					| [<expression>] ";";
+
+<blockStatement>	::= "{" <**codeEscape> "}"; //"{" <statement>* "}";
+<body>				::= <blockStatement>
+					| <statement>;
+
+<ifStatement>		::= "if" "(" <expression> ")" <body>;
+<catch:CATCH>		::= "catch" <paramList> <body>;
+<finally:FINALLY>   ::= "finally" <body>;  

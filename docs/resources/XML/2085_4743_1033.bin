@@ -1,0 +1,706 @@
+<Groups>
+	<Group name="Continuous components">
+		<Blocks>
+			<Block name="Integrator" simulinkName="Integrator" modelicaName="Modelica.Blocks.Continuous.Integrator">
+				<Ports>
+					<Port name="u" type="RealInSignalElement"/>
+					<Port name="y" type="RealOutSignalElement"/>
+				</Ports>
+				<Parameters>
+					<Parameter name="init" simulinkName="InitialCondition" modelicaName="y_start" type="Real"/>
+				</Parameters>
+			</Block>
+			<Block name="Derivative" simulinkName="Derivative" modelicaName="Modelica.Blocks.Continuous.Derivative" >
+				<Ports>
+					<Port name="u" type="RealInSignalElement"/>
+					<Port name="y" type="RealOutSignalElement"/>
+				</Ports>
+			</Block>
+			<Block name="StateSpace" simulinkName="StateSpace" modelicaName="Modelica.Blocks.Continuous.StateSpace">
+				<Ports>
+					<Port name="u" type="RealVectorSignalInElement"/>
+					<Port name="y" type="RealVectorSignalOutElement"/>
+				</Ports>
+				<Parameters>
+					<Parameter name="A" simulinkName="A" modelicaName="A" type="" dimension="*,*"/>
+					<Parameter name="B" simulinkName="B" modelicaName="B" type="" dimension="*,*"/>
+					<Parameter name="C" simulinkName="C" modelicaName="C" type="" dimension="*,*"/>
+					<Parameter name="D" simulinkName="D" modelicaName="D" type="" dimension="*,*"/>
+					<Parameter name="init" simulinkName="X0" modelicaName="x_start" type="" dimension="*"/>
+				</Parameters>
+			</Block>
+			<Block name="TransferFunction" simulinkName="TransferFcn" modelicaName="Modelica.Blocks.Continuous.TransferFunction">
+				<Ports>
+					<Port name="u" type="RealInSignalElement"/>
+					<Port name="y" type="RealOutSignalElement"/>
+				</Ports>
+				<Parameters>
+					<Parameter name="num" simulinkName="Numerator" modelicaName="b" type="" dimension="*"/>
+					<Parameter name="denom" simulinkName="Denominator" modelicaName="a" type="" dimension="*"/>
+				</Parameters>
+			</Block>
+			<Block name="FixedDelay" simulinkName="TransportDelay" modelicaName="Modelica.Blocks.Nonlinear.FixedDelay" simulinkSettings="InitialOutput:0">
+				<Ports>
+					<Port name="u" type="RealInSignalElement"/>
+					<Port name="y" type="RealOutSignalElement"/>
+				</Ports>
+				<Parameters>
+					<Parameter name="delay" simulinkName="DelayTime" modelicaName="delayTime" type="Real"/>
+				</Parameters>
+			</Block>
+			<Block name="VariableDelay" simulinkName="VariableTransportDelay" modelicaName="Modelica.Blocks.Nonlinear.VariableDelay" simulinkSettings="InitialOutput:0,VariableDelayType:Variable time delay,ZeroDelay:on">
+				<Ports>
+					<Port name="u" type="RealInSignalElement"/>
+					<Port name="delayTime" type="RealInSignalElement"/>
+					<Port name="y" type="RealOutSignalElement"/>
+				</Ports>
+				<Parameters>
+					<Parameter name="delayMax" simulinkName="MaximumDelay" modelicaName="delayMax" type="Real"/>
+				</Parameters>
+			</Block>
+		</Blocks>
+	</Group>
+	<Group name="Discrete components">
+		<Blocks>
+			<Block name="StateSpace" simulinkName="DiscreteStateSpace" modelicaName="Modelica.Blocks.Discrete.StateSpace">
+				<Ports>
+					<Port name="u" type="RealVectorSignalInElement"/>
+					<Port name="y" type="RealVectorSignalOutElement"/>
+				</Ports>
+				<Parameters>
+					<Parameter name="A" simulinkName="A" modelicaName="A" type="" dimension="*,*"/>
+					<Parameter name="B" simulinkName="B" modelicaName="B" type="" dimension="*,*"/>
+					<Parameter name="C" simulinkName="C" modelicaName="C" type="" dimension="*,*"/>
+					<Parameter name="D" simulinkName="D" modelicaName="D" type="" dimension="*,*"/>
+				</Parameters>
+			</Block>
+			<Block name="TransferFunction" simulinkName="DiscreteTransferFcn" modelicaName="Modelica.Blocks.Discrete.TransferFunction">
+				<Ports>
+					<Port name="u" type="RealInSignalElement"/>
+					<Port name="y" type="RealOutSignalElement"/>
+				</Ports>
+				<Parameters>
+					<Parameter name="numerator" simulinkName="Numerator" modelicaName="b" type="" dimension="*"/>
+					<Parameter name="denominator" simulinkName="Denominator" modelicaName="a" type="" dimension="*"/>
+				</Parameters>
+			</Block>
+			<Block name="UnitDelay" simulinkName="UnitDelay" modelicaName="Modelica.Blocks.Discrete.UnitDelay">
+				<Ports>
+					<Port name="u" type="RealInSignalElement"/>
+					<Port name="y" type="RealOutSignalElement"/>
+				</Ports>
+				<Parameters>
+					<Parameter name="initialCondition" simulinkName="InitialCondition" modelicaName="y_start" type="Real"/>
+				</Parameters>
+			</Block>
+			<Block name="Saturation" simulinkName="Saturate" modelicaName="Modelica.Blocks.Nonlinear.Limiter">
+				<Ports>
+					<Port name="u" type="RealInSignalElement"/>
+					<Port name="y" type="RealOutSignalElement"/>
+				</Ports>
+				<Parameters>
+					<Parameter name="upper" simulinkName="UpperLimit" modelicaName="uMax" type="Real"/>
+					<Parameter name="lower" simulinkName="LowerLimit" modelicaName="uMin" type="Real"/>
+				</Parameters>
+			</Block>
+			<Block name="DynamicSaturation" simulinkName="Reference" modelicaName="Modelica.Blocks.Nonlinear.VariableLimiter" simulinkSettings="SourceBlock:simulink/Discontinuties/Saturation Dynamic,SourceType:Saturation Dynamic">
+				<Ports>
+					<Port name="limit1" type="RealInSignalElement"/>
+					<Port name="u" type="RealInSignalElement"/>
+					<Port name="limit2" type="RealInSignalElement"/>
+					<Port name="y" type="RealOutSignalElement"/>
+				</Ports>
+			</Block>
+			<Block name="DeadZone" simulinkName="DeadZone" modelicaName="Modelica.Blocks.Nonlinear.DeadZone">
+				<Ports>
+					<Port name="u" type="RealInSignalElement"/>
+					<Port name="y" type="RealOutSignalElement"/>
+				</Ports>
+				<Parameters>
+					<Parameter name="lower" simulinkName="LowerValue" modelicaName="uMin" type="Real"/>
+					<Parameter name="upper" simulinkName="UpperValue" modelicaName="uMax" type="Real"/>
+				</Parameters>
+			</Block>
+			<Block name="RateLimiter" simulinkName="RateLimiter" modelicaName="Modelica.Blocks.Nonlinear.SlewRateLimiter">
+				<Ports>
+					<Port name="u" type="RealInSignalElement"/>
+					<Port name="y" type="RealOutSignalElement"/>
+				</Ports>
+				<Parameters>
+					<Parameter name="rising" simulinkName="RisingSlewLimit" modelicaName="Rising" type="Real"/>
+					<Parameter name="falling" simulinkName="FallingSlewLimit" modelicaName="Falling" type="Real"/>
+				</Parameters>
+			</Block>
+		</Blocks>
+	</Group>
+	<Group name="Mathematical components">
+		<Blocks>
+			<Block name="Gain" simulinkName="Gain" modelicaName="Modelica.Blocks.Math.Gain">
+				<Ports>
+					<Port name="u" type="RealInSignalElement"/>
+					<Port name="y" type="RealOutSignalElement"/>
+				</Ports>
+				<Parameters>
+					<Parameter name="gain" simulinkName="Gain" modelicaName="k" type="Real"/>
+				</Parameters>
+			</Block>
+			<Block name="Product" simulinkName="Product" modelicaName="Modelica.Blocks.Math.Product" simulinkSettings="Inputs:**">
+				<Ports>
+					<Port name="u1" type="RealInSignalElement"/>
+					<Port name="u2" type="RealInSignalElement"/>
+					<Port name="y" type="RealOutSignalElement"/>
+				</Ports>
+			</Block>
+			<Block name="Division" simulinkName="Product" modelicaName="Modelica.Blocks.Math.Division" simulinkSettings="Inputs:*/">
+				<Ports>
+					<Port name="u1" type="RealInSignalElement"/>
+					<Port name="u2" type="RealInSignalElement"/>
+					<Port name="y" type="RealOutSignalElement"/>
+				</Ports>
+			</Block>
+			<Block name="Addition" simulinkName="Sum" modelicaName="Modelica.Blocks.Math.Add" simulinkSettings="Inputs:++">
+				<Ports>
+					<Port name="u1" type="RealInSignalElement"/>
+					<Port name="u2" type="RealInSignalElement"/>
+					<Port name="y" type="RealOutSignalElement"/>
+				</Ports>
+			</Block>
+			<Block name="Subtraction" simulinkName="Sum" modelicaName="Modelica.Blocks.Math.Add" simulinkSettings="Inputs:+-">
+				<Ports>
+					<Port name="u1" type="RealInSignalElement"/>
+					<Port name="u2" type="RealInSignalElement"/>
+					<Port name="y" type="RealOutSignalElement"/>
+				</Ports>
+			</Block>
+			<Block name="Abs" simulinkName="Abs" modelicaName="Modelica.Blocks.Math.Abs">
+				<Ports>
+					<Port name="u" type="RealInSignalElement"/>
+					<Port name="y" type="RealOutSignalElement"/>
+				</Ports>
+			</Block>
+			<Block name="Exp" simulinkName="Math" modelicaName="Modelica.Blocks.Math.Exp" simulinkSettings="Operator:exp">
+				<Ports>
+					<Port name="u" type="RealInSignalElement"/>
+					<Port name="y" type="RealOutSignalElement"/>
+				</Ports>
+			</Block>
+			<Block name="Log" simulinkName="Math" modelicaName="Modelica.Blocks.Math.Log" simulinkSettings="Operator:log">
+				<Ports>
+					<Port name="u" type="RealInSignalElement"/>
+					<Port name="y" type="RealOutSignalElement"/>
+				</Ports>
+			</Block>
+			<Block name="Log10" simulinkName="Math" modelicaName="Modelica.Blocks.Math.Log10" simulinkSettings="Operator:log10">
+				<Ports>
+					<Port name="u" type="RealInSignalElement"/>
+					<Port name="y" type="RealOutSignalElement"/>
+				</Ports>
+			</Block>
+			<Block name="Sign" simulinkName="Signum" modelicaName="Modelica.Blocks.Math.Sign">
+				<Ports>
+					<Port name="u" type="RealInSignalElement"/>
+					<Port name="y" type="RealOutSignalElement"/>
+				</Ports>
+			</Block>
+			<Block name="Sqrt" simulinkName="Sqrt" modelicaName="Modelica.Blocks.Math.Sqrt">
+				<Ports>
+					<Port name="u" type="RealInSignalElement"/>
+					<Port name="y" type="RealOutSignalElement"/>
+				</Ports>
+			</Block>
+			<Block name="Sin" simulinkName="Trigonometry" modelicaName="Modelica.Blocks.Math.Sin" simulinkSettings="Operator:sin">
+				<Ports>
+					<Port name="u" type="RealInSignalElement"/>
+					<Port name="y" type="RealOutSignalElement"/>
+				</Ports>
+			</Block>
+			<Block name="Cos" simulinkName="Trigonometry" modelicaName="Modelica.Blocks.Math.Cos" simulinkSettings="Operator:cos">
+				<Ports>
+					<Port name="u" type="RealInSignalElement"/>
+					<Port name="y" type="RealOutSignalElement"/>
+				</Ports>
+			</Block>
+			<Block name="Tan" simulinkName="Trigonometry" modelicaName="Modelica.Blocks.Math.Tan" simulinkSettings="Operator:tan">
+				<Ports>
+					<Port name="u" type="RealInSignalElement"/>
+					<Port name="y" type="RealOutSignalElement"/>
+				</Ports>
+			</Block>
+			<Block name="Asin" simulinkName="Trigonometry" modelicaName="Modelica.Blocks.Math.Asin" simulinkSettings="Operator:asin">
+				<Ports>
+					<Port name="u" type="RealInSignalElement"/>
+					<Port name="y" type="RealOutSignalElement"/>
+				</Ports>
+			</Block>
+			<Block name="Acos" simulinkName="Trigonometry" modelicaName="Modelica.Blocks.Math.Acos" simulinkSettings="Operator:acos">
+				<Ports>
+					<Port name="u" type="RealInSignalElement"/>
+					<Port name="y" type="RealOutSignalElement"/>
+				</Ports>
+			</Block>
+			<Block name="Atan" simulinkName="Trigonometry" modelicaName="Modelica.Blocks.Math.Atan" simulinkSettings="Operator:atan">
+				<Ports>
+					<Port name="u" type="RealInSignalElement"/>
+					<Port name="y" type="RealOutSignalElement"/>
+				</Ports>
+			</Block>
+			<Block name="Atan2" simulinkName="Trigonometry" modelicaName="Modelica.Blocks.Math.Atan2" simulinkSettings="Operator:atan2">
+				<Ports>
+					<Port name="u1" type="RealInSignalElement"/>
+					<Port name="u2" type="RealInSignalElement"/>
+					<Port name="y" type="RealOutSignalElement"/>
+				</Ports>
+			</Block>
+			<Block name="Sinh" simulinkName="Trigonometry" modelicaName="Modelica.Blocks.Math.Sinh" simulinkSettings="Operator:sinh">
+				<Ports>
+					<Port name="u" type="RealInSignalElement"/>
+					<Port name="y" type="RealOutSignalElement"/>
+				</Ports>
+			</Block>
+			<Block name="Cosh" simulinkName="Trigonometry" modelicaName="Modelica.Blocks.Math.Cosh" simulinkSettings="Operator:cosh">
+				<Ports>
+					<Port name="u" type="RealInSignalElement"/>
+					<Port name="y" type="RealOutSignalElement"/>
+				</Ports>
+			</Block>
+			<Block name="Tanh" simulinkName="Trigonometry" modelicaName="Modelica.Blocks.Math.Tanh" simulinkSettings="Operator:tanh">
+				<Ports>
+					<Port name="u" type="RealInSignalElement"/>
+					<Port name="y" type="RealOutSignalElement"/>
+				</Ports>
+			</Block>
+		</Blocks>
+	</Group>
+	<Group name="Sources and sinks">
+		<Blocks>
+			<Block name="Constant" simulinkName="Constant" modelicaName="Modelica.Blocks.Sources.Constant">
+				<Ports>
+					<Port name="y" type="RealOutSignalElement"/>
+				</Ports>
+				<Parameters>
+					<Parameter name="k" simulinkName="Value" modelicaName="k" type="Real"/>
+				</Parameters>
+			</Block>
+			<Block name="SineWave" simulinkName="Sin" modelicaName="Modelica.Blocks.Sources.Sine">
+				<Ports>
+					<Port name="y" type="RealOutSignalElement"/>
+				</Ports>
+				<Parameters>
+					<Parameter name="amplitude" simulinkName="Amplitude" modelicaName="amplitude" type="Real"/>
+					<Parameter name="offset" simulinkName="Bias" modelicaName="offset" type="Real"/>
+					<Parameter name="frequency" simulinkName="Frequency" modelicaName="freqHz" type="Real"/>
+					<Parameter name="phase" simulinkName="Phase" modelicaName="phase" type="Real"/>
+				</Parameters>
+			</Block>
+			<Block name="Clock" simulinkName="Clock" modelicaName="Modelica.Blocks.Sources.Clock" >
+				<Ports>
+					<Port name="y" type="RealOutSignalElement"/>
+				</Ports>
+			</Block>
+			<Block name="Pulse" simulinkName="DiscretePulseGenerator" modelicaName="Modelica.Blocks.Sources.Pulse">
+				<Ports>
+					<Port name="y" type="RealOutSignalElement"/>
+				</Ports>
+				<Parameters>
+					<Parameter name="amplitude" simulinkName="Amplitude" modelicaName="amplitude" type="Real"/>
+					<Parameter name="period" simulinkName="Period" modelicaName="period" type="Real"/>
+					<Parameter name="width" simulinkName="PulseWidth" modelicaName="width" type="Real"/>
+					<Parameter name="delay" simulinkName="PhaseDelay" modelicaName="startTime" type="Real"/>
+				</Parameters>
+			</Block>
+			<Block name="Step" simulinkName="Step" modelicaName="Modelica.Blocks.Sources.Step" simulinkSettings="Before:0">
+				<Ports>
+					<Port name="y" type="RealOutSignalElement"/>
+				</Ports>
+				<Parameters>
+					<Parameter name="startTime" simulinkName="Time" modelicaName="startTime" type="Real"/>
+					<Parameter name="after" simulinkName="After" modelicaName="height" type="Real"/>
+				</Parameters>
+			</Block>
+			<Block name="RealScope" simulinkName="Scope" modelicaName="Modelica.Blocks.Interaction.Show.RealValue">
+				<Ports>
+					<Port name="numberPort" type="RealInSignalElement"/>
+				</Ports>
+			</Block>
+			<Block name="BooleanScope" simulinkName="Scope" modelicaName="Modelica.Blocks.Interaction.Show.BooleanValue">
+				<Ports>
+					<Port name="activePort" type="BooleanInSignalElement"/>
+				</Ports>
+			</Block>
+		</Blocks>
+	</Group>
+	<Group name="Routing components">
+		<Blocks>
+			<!--
+				Modelica treats the ports on the mux/demux blocks as vectors, with a single element by default.
+				Simulink treats them just as single input/outputs.
+				The SysPhS standard says these are single input/outputs so we'll do the same but add a flag
+				to tell Modelica to connect a real to a vector using index 1. eg "connect(part1.port, part2.port[1])"
+			-->
+			<Block name="Mux2" simulinkName="Mux" modelicaName="Modelica.Blocks.Routing.Multiplex2" simulinkSettings="Inputs:2">
+				<Ports>
+					<Port name="u1" type="RealInSignalElement" modelicaTreatAsVector="true"/>
+					<Port name="u2" type="RealInSignalElement" modelicaTreatAsVector="true"/>
+					<Port name="y" type="RealVectorSignal2OutElement"/>
+				</Ports>
+			</Block>
+			<Block name="Mux3" simulinkName="Mux" modelicaName="Modelica.Blocks.Routing.Multiplex3" simulinkSettings="Inputs:3">
+				<Ports>
+					<Port name="u1" type="RealInSignalElement" modelicaTreatAsVector="true"/>
+					<Port name="u2" type="RealInSignalElement" modelicaTreatAsVector="true"/>
+					<Port name="u3" type="RealInSignalElement" modelicaTreatAsVector="true"/>
+					<Port name="y" type="RealVectorSignal3OutElement"/>
+				</Ports>
+			</Block>
+			<Block name="Mux4" simulinkName="Mux" modelicaName="Modelica.Blocks.Routing.Multiplex4" simulinkSettings="Inputs:4">
+				<Ports>
+					<Port name="u1" type="RealInSignalElement" modelicaTreatAsVector="true"/>
+					<Port name="u2" type="RealInSignalElement" modelicaTreatAsVector="true"/>
+					<Port name="u3" type="RealInSignalElement" modelicaTreatAsVector="true"/>
+					<Port name="u4" type="RealInSignalElement" modelicaTreatAsVector="true"/>
+					<Port name="y" type="RealVectorSignal4OutElement"/>
+				</Ports>
+			</Block>
+			<Block name="Mux5" simulinkName="Mux" modelicaName="Modelica.Blocks.Routing.Multiplex5" simulinkSettings="Inputs:5">
+				<Ports>
+					<Port name="u1" type="RealInSignalElement" modelicaTreatAsVector="true"/>
+					<Port name="u2" type="RealInSignalElement" modelicaTreatAsVector="true"/>
+					<Port name="u3" type="RealInSignalElement" modelicaTreatAsVector="true"/>
+					<Port name="u4" type="RealInSignalElement" modelicaTreatAsVector="true"/>
+					<Port name="u5" type="RealInSignalElement" modelicaTreatAsVector="true"/>
+					<Port name="y" type="RealVectorSignal5OutElement"/>
+				</Ports>
+			</Block>
+			<Block name="Mux6" simulinkName="Mux" modelicaName="Modelica.Blocks.Routing.Multiplex6" simulinkSettings="Inputs:6">
+				<Ports>
+					<Port name="u1" type="RealInSignalElement" modelicaTreatAsVector="true"/>
+					<Port name="u2" type="RealInSignalElement" modelicaTreatAsVector="true"/>
+					<Port name="u3" type="RealInSignalElement" modelicaTreatAsVector="true"/>
+					<Port name="u4" type="RealInSignalElement" modelicaTreatAsVector="true"/>
+					<Port name="u5" type="RealInSignalElement" modelicaTreatAsVector="true"/>
+					<Port name="u6" type="RealInSignalElement" modelicaTreatAsVector="true"/>
+					<Port name="y" type="RealVectorSignal6OutElement"/>
+				</Ports>
+			</Block>
+			<Block name="Demux2" simulinkName="Demux" modelicaName="Modelica.Blocks.Routing.DeMultiplex2" simulinkSettings="Outputs:2">
+				<Ports>
+					<Port name="u" type="RealVectorSignal2InElement"/>
+					<Port name="y1" type="RealOutSignalElement" modelicaTreatAsVector="true"/>
+					<Port name="y2" type="RealOutSignalElement" modelicaTreatAsVector="true"/>
+				</Ports>
+			</Block>
+			<Block name="Demux3" simulinkName="Demux" modelicaName="Modelica.Blocks.Routing.DeMultiplex3" simulinkSettings="Outputs:3">
+				<Ports>
+					<Port name="u" type="RealVectorSignal3InElement"/>
+					<Port name="y1" type="RealOutSignalElement" modelicaTreatAsVector="true"/>
+					<Port name="y2" type="RealOutSignalElement" modelicaTreatAsVector="true"/>
+					<Port name="y3" type="RealOutSignalElement" modelicaTreatAsVector="true"/>
+				</Ports>
+			</Block>
+			<Block name="Demux4" simulinkName="Demux" modelicaName="Modelica.Blocks.Routing.DeMultiplex4" simulinkSettings="Outputs:4">
+				<Ports>
+					<Port name="u" type="RealVectorSignal4InElement"/>
+					<Port name="y1" type="RealOutSignalElement" modelicaTreatAsVector="true"/>
+					<Port name="y2" type="RealOutSignalElement" modelicaTreatAsVector="true"/>
+					<Port name="y3" type="RealOutSignalElement" modelicaTreatAsVector="true"/>
+					<Port name="y4" type="RealOutSignalElement" modelicaTreatAsVector="true"/>
+				</Ports>
+			</Block>
+			<Block name="Demux5" simulinkName="Demux" modelicaName="Modelica.Blocks.Routing.DeMultiplex5" simulinkSettings="Outputs:5">
+				<Ports>
+					<Port name="u" type="RealVectorSignal5InElement"/>
+					<Port name="y1" type="RealOutSignalElement" modelicaTreatAsVector="true"/>
+					<Port name="y2" type="RealOutSignalElement" modelicaTreatAsVector="true"/>
+					<Port name="y3" type="RealOutSignalElement" modelicaTreatAsVector="true"/>
+					<Port name="y4" type="RealOutSignalElement" modelicaTreatAsVector="true"/>
+					<Port name="y5" type="RealOutSignalElement" modelicaTreatAsVector="true"/>
+				</Ports>
+			</Block>
+			<Block name="Demux6" simulinkName="Demux" modelicaName="Modelica.Blocks.Routing.DeMultiplex6" simulinkSettings="Outputs:6">
+				<Ports>
+					<Port name="u" type="RealVectorSignal6InElement"/>
+					<Port name="y1" type="RealOutSignalElement" modelicaTreatAsVector="true"/>
+					<Port name="y2" type="RealOutSignalElement" modelicaTreatAsVector="true"/>
+					<Port name="y3" type="RealOutSignalElement" modelicaTreatAsVector="true"/>
+					<Port name="y4" type="RealOutSignalElement" modelicaTreatAsVector="true"/>
+					<Port name="y5" type="RealOutSignalElement" modelicaTreatAsVector="true"/>
+					<Port name="y6" type="RealOutSignalElement" modelicaTreatAsVector="true"/>
+				</Ports>
+			</Block>
+			<Block name="Switch" simulinkName="Switch" modelicaName="Modelica.Blocks.Logical.Switch" simulinkSettings="Criteria:u2~=0,Threshold:0">
+				<Ports>
+					<Port name="u1" type="RealInSignalElement"/>
+					<Port name="u2" type="RealInSignalElement"/>
+					<Port name="u3" type="RealInSignalElement"/>
+					<Port name="y" type="RealOutSignalElement"/>
+				</Ports>
+			</Block>
+		</Blocks>
+	</Group>
+	<Group name="Logical components">
+		<Blocks>
+			<Block name="AND" simulinkName="Logic" modelicaName="Modelica.Blocks.Logical.And" simulinkSettings="Operator:AND,Inputs:2">
+				<Ports>
+					<Port name="u1" type="BooleanInSignalElement"/>
+					<Port name="u2" type="BooleanInSignalElement"/>
+					<Port name="y" type="BooleanOutSignalElement"/>
+				</Ports>
+			</Block>
+			<Block name="OR" simulinkName="Logic" modelicaName="Modelica.Blocks.Logical.Or" simulinkSettings="Operator:OR,Inputs:2">
+				<Ports>
+					<Port name="u1" type="BooleanInSignalElement"/>
+					<Port name="u2" type="BooleanInSignalElement"/>
+					<Port name="y" type="BooleanOutSignalElement"/>
+				</Ports>
+			</Block>
+			<Block name="NAND" simulinkName="Logic" modelicaName="Modelica.Blocks.Logical.Nand" simulinkSettings="Operator:NAND,Inputs:2">
+				<Ports>
+					<Port name="u1" type="BooleanInSignalElement"/>
+					<Port name="u2" type="BooleanInSignalElement"/>
+					<Port name="y" type="BooleanOutSignalElement"/>
+				</Ports>
+			</Block>
+			<Block name="NOR" simulinkName="Logic" modelicaName="Modelica.Blocks.Logical.Nor" simulinkSettings="Operator:NOR,Inputs:2">
+				<Ports>
+					<Port name="u1" type="BooleanInSignalElement"/>
+					<Port name="u2" type="BooleanInSignalElement"/>
+					<Port name="y" type="BooleanOutSignalElement"/>
+				</Ports>
+			</Block>
+			<Block name="XOR" simulinkName="Logic" modelicaName="Modelica.Blocks.Logical.Xor" simulinkSettings="Operator:XOR,Inputs:2">
+				<Ports>
+					<Port name="u1" type="BooleanInSignalElement"/>
+					<Port name="u2" type="BooleanInSignalElement"/>
+					<Port name="y" type="BooleanOutSignalElement"/>
+				</Ports>
+			</Block>
+			<Block name="NOT" simulinkName="Logic" modelicaName="Modelica.Blocks.Logical.Not" simulinkSettings="Operator:NOT,Inputs:1">
+				<Ports>
+					<Port name="u" type="BooleanInSignalElement"/>
+					<Port name="y" type="BooleanOutSignalElement"/>
+				</Ports>
+			</Block>
+			<Block name="Less" simulinkName="RelationalOperator" modelicaName="Modelica.Blocks.Logical.Less" simulinkSettings="Operator:&lt;">
+				<Ports>
+					<Port name="u1" type="RealInSignalElement"/>
+					<Port name="u2" type="RealInSignalElement"/>
+					<Port name="y" type="BooleanOutSignalElement"/>
+				</Ports>
+			</Block>
+			<Block name="LessEqual" simulinkName="RelationalOperator" modelicaName="Modelica.Blocks.Logical.LessEqual" simulinkSettings="Operator:&lt;=">
+				<Ports>
+					<Port name="u1" type="RealInSignalElement"/>
+					<Port name="u2" type="RealInSignalElement"/>
+					<Port name="y" type="BooleanOutSignalElement"/>
+				</Ports>
+			</Block>
+			<Block name="Greater" simulinkName="RelationalOperator" modelicaName="Modelica.Blocks.Logical.Greater" simulinkSettings="Operator:&gt;">
+				<Ports>
+					<Port name="u1" type="RealInSignalElement"/>
+					<Port name="u2" type="RealInSignalElement"/>
+					<Port name="y" type="BooleanOutSignalElement"/>
+				</Ports>
+			</Block>
+			<Block name="GreaterEqual" simulinkName="RelationalOperator" modelicaName="Modelica.Blocks.Logical.GreaterEqual" simulinkSettings="Operator:&gt;=">
+				<Ports>
+					<Port name="u1" type="RealInSignalElement"/>
+					<Port name="u2" type="RealInSignalElement"/>
+					<Port name="y" type="BooleanOutSignalElement"/>
+				</Ports>
+			</Block>
+			<Block name="LessThreshold" simulinkName="Compare To Constant" modelicaName="Modelica.Blocks.Logical.LessThreshold" simulinkSettings="Relop:&lt;">
+				<Ports>
+					<Port name="u" type="RealInSignalElement"/>
+					<Port name="y" type="BooleanOutSignalElement"/>
+				</Ports>
+				<Parameters>
+					<Parameter name="threshold" simulinkName="Const" modelicaName="threshold" type="Real"/>
+				</Parameters>
+			</Block>
+			<Block name="LessEqualThreshold" simulinkName="Compare To Constant" modelicaName="Modelica.Blocks.Logical.LessEqualThreshold" simulinkSettings="relop:&lt;=">
+				<Ports>
+					<Port name="u" type="RealInSignalElement"/>
+					<Port name="y" type="BooleanOutSignalElement"/>
+				</Ports>
+				<Parameters>
+					<Parameter name="threshold" simulinkName="Const" modelicaName="threshold" type="Real"/>
+				</Parameters>
+			</Block>
+			<Block name="GreaterThreshold" simulinkName="Compare To Constant" modelicaName="Modelica.Blocks.Logical.GreaterThreshold" simulinkSettings="relop:&gt;">
+				<Ports>
+					<Port name="u" type="RealInSignalElement"/>
+					<Port name="y" type="BooleanOutSignalElement"/>
+				</Ports>
+				<Parameters>
+					<Parameter name="threshold" simulinkName="Const" modelicaName="threshold" type="Real"/>
+				</Parameters>
+			</Block>
+			<Block name="GreaterEqualThreshold" simulinkName="Compare To Constant" modelicaName="Modelica.Blocks.Logical.GreaterEqualThreshold" simulinkSettings="relop:&gt;=">
+				<Ports>
+					<Port name="u" type="RealInSignalElement"/>
+					<Port name="y" type="BooleanOutSignalElement"/>
+				</Ports>
+				<Parameters>
+					<Parameter name="threshold" simulinkName="Const" modelicaName="threshold" type="Real"/>
+				</Parameters>
+			</Block>
+		</Blocks>
+	</Group>
+	<Group name="Electrical components">
+		<Blocks>
+			<Block name="Ground" simulinkName="foundation.electrical.elements.reference" modelicaName="Modelica.Electrical.Analog.Basic.Ground">
+				<Ports>
+					<Port name="p" modelicaName="p" simulinkName="V" type="ChargeFlowElement" simulinkEdge="top" simulinkIndex="1"/>
+				</Ports>
+			</Block>
+			<Block name="Capacitor" simulinkName="foundation.electrical.elements.capacitor" modelicaName="Modelica.Electrical.Analog.Basic.Capacitor" simulinkSettings="r:0,g:0">
+				<Ports>
+					<Port name="p" modelicaName="p" simulinkName="p" type="ChargeFlowElement" simulinkEdge="left" simulinkIndex="1"/>
+					<Port name="n" modelicaName="n" simulinkName="n" type="ChargeFlowElement" simulinkEdge="right" simulinkIndex="1"/>
+				</Ports>
+				<Parameters>
+					<Parameter name="c" simulinkName="c" modelicaName="C" type="Real"/>
+				</Parameters>
+			</Block>
+			<Block name="Diode" simulinkName="foundation.electrical.elements.pwl_diode" modelicaName="Modelica.Electrical.Analog.Ideal.IdealDiode">
+				<Ports>
+					<Port name="p" modelicaName="p" simulinkName="p" type="ChargeFlowElement" simulinkEdge="left" simulinkIndex="1"/>
+					<Port name="n" modelicaName="n" simulinkName="n" type="ChargeFlowElement" simulinkEdge="right" simulinkIndex="1"/>
+				<Parameters>
+					<Parameter name="ron" simulinkName="Ron" modelicaName="Ron" type="Real"/>
+					<Parameter name="goff" simulinkName="Goff" modelicaName="Goff" type="Real"/>
+					<Parameter name="vforward" simulinkName="Vf" modelicaName="Vknee" type="Real"/>
+				</Parameters>
+				</Ports>
+			</Block>
+			<Block name="IdealTransformer" simulinkName="foundation.electrical.elements.ideal_transformer" modelicaName="Modelica.Electrical.Analog.Ideal.IdealTransformer">
+				<Ports>
+					<Port name="p1" modelicaName="p1" simulinkName="p1" type="ChargeFlowElement" simulinkEdge="left" simulinkIndex="1"/>
+					<Port name="n1" modelicaName="n1" simulinkName="n1" type="ChargeFlowElement" simulinkEdge="left" simulinkIndex="2"/>
+					<Port name="p2" modelicaName="p2" simulinkName="p2" type="ChargeFlowElement" simulinkEdge="right" simulinkIndex="1"/>
+					<Port name="n2" modelicaName="n2" simulinkName="n2" type="ChargeFlowElement" simulinkEdge="right" simulinkIndex="2"/>
+				</Ports>
+				<Parameters>
+					<Parameter name="n" simulinkName="n" modelicaName="n" type="Real"/>
+				</Parameters>
+			</Block>
+			<Block name="Inductor" simulinkName="foundation.electrical.elements.inductor" modelicaName="Modelica.Electrical.Analog.Basic.Inductor" simulinkSettings="r:0,g:0">
+				<Ports>
+					<Port name="p" modelicaName="p" simulinkName="p" type="ChargeFlowElement" simulinkEdge="left" simulinkIndex="1"/>
+					<Port name="n" modelicaName="n" simulinkName="n" type="ChargeFlowElement" simulinkEdge="right" simulinkIndex="1"/>
+				</Ports>
+				<Parameters>
+					<Parameter name="l" simulinkName="l" modelicaName="L" type="Real"/>
+				</Parameters>
+			</Block>
+			<Block name="InfiniteResistance" simulinkName="foundation.electrical.elements.infinite_resistance" modelicaName="Modelica.Electrical.Analog.Ideal.Idle">
+				<Ports>
+					<Port name="p" modelicaName="p" simulinkName="p" type="ChargeFlowElement" simulinkEdge="left" simulinkIndex="1"/>
+					<Port name="n" modelicaName="n" simulinkName="n" type="ChargeFlowElement" simulinkEdge="right" simulinkIndex="1"/>
+				</Ports>
+			</Block>
+			<Block name="OpAmp" simulinkName="foundation.electrical.elements.op_amp" modelicaName="Modelica.Electrical.Analog.Ideal.IdealOpAmp3Pin">
+				<Ports>
+					<Port name="p" modelicaName="in_p" simulinkName="p" type="ChargeFlowElement" simulinkEdge="left" simulinkIndex="1"/>
+					<Port name="n" modelicaName="in_n" simulinkName="n" type="ChargeFlowElement" simulinkEdge="left" simulinkIndex="2"/>
+					<Port name="out" modelicaName="out" simulinkName="out" type="ChargeFlowElement" simulinkEdge="right" simulinkIndex="1"/>
+				</Ports>
+			</Block>
+			<Block name="Resistor" simulinkName="foundation.electrical.elements.resistor" modelicaName="Modelica.Electrical.Analog.Basic.Resistor">
+				<Ports>
+					<Port name="p" modelicaName="p" simulinkName="p" type="ChargeFlowElement" simulinkEdge="left" simulinkIndex="1"/>
+					<Port name="n" modelicaName="n" simulinkName="n" type="ChargeFlowElement" simulinkEdge="right" simulinkIndex="1"/>
+				</Ports>
+				<Parameters>
+					<Parameter name="r" simulinkName="R" modelicaName="R" type="Real"/>
+				</Parameters>
+			</Block>
+			<Block name="ControlledSwitch" simulinkName="foundation.electrical.elements.controlled_switch" modelicaName="Modelica.Electrical.Analog.Ideal.ControlledIdealOpeningSwitch">
+				<Ports>
+					<Port name="control" modelicaName="control" simulinkName="vT" type="RealInSignalElement" simulinkEdge="bottom" simulinkIndex="1"/>
+					<Port name="p" modelicaName="p" simulinkName="p" type="ChargeFlowElement" simulinkEdge="top" simulinkIndex="1"/>
+					<Port name="n" modelicaName="n" simulinkName="n" type="ChargeFlowElement" simulinkEdge="bottom" simulinkIndex="2"/>
+				</Ports>
+				<Parameters>
+					<Parameter name="level" simulinkName="Threshold" modelicaName="level" type="Real"/>
+				</Parameters>
+			</Block>
+			<Block name="VariableResistor" simulinkName="foundation.electrical.elements.variable_resistor" modelicaName="Modelica.Electrical.Analog.Basic.VariableResistor">
+				<Ports>
+					<Port name="r" modelicaName="R" simulinkName="R" type="RealInSignalElement" simulinkEdge="left" simulinkIndex="1"/>
+					<Port name="p" modelicaName="p" simulinkName="p" type="ChargeFlowElement" simulinkEdge="left" simulinkIndex="2"/>
+					<Port name="n" modelicaName="n" simulinkName="n" type="ChargeFlowElement" simulinkEdge="right" simulinkIndex="1"/>
+				</Ports>
+			</Block>
+			<Block name="CurrentSensor" simulinkName="foundation.electrical.sensors.current" modelicaName="Modelica.Electrical.Analog.Sensors.CurrentSensor">
+				<Ports>
+					<Port name="i" modelicaName="i" simulinkName="I" type="RealOutSignalElement" simulinkEdge="right" simulinkIndex="1"/>
+					<Port name="p" modelicaName="p" simulinkName="p" type="ChargeFlowElement" simulinkEdge="left" simulinkIndex="1"/>
+					<Port name="n" modelicaName="n" simulinkName="n" type="ChargeFlowElement" simulinkEdge="right" simulinkIndex="2"/>
+				</Ports>
+			</Block>
+			<Block name="VoltageSensor" simulinkName="foundation.electrical.sensors.voltage" modelicaName="Modelica.Electrical.Analog.Sensors.VoltageSensor">
+				<Ports>
+					<Port name="v" modelicaName="v" simulinkName="V" type="RealOutSignalElement" simulinkEdge="bottom" simulinkIndex="1"/>
+					<Port name="p" modelicaName="p" simulinkName="p" type="ChargeFlowElement" simulinkEdge="top" simulinkIndex="1"/>
+					<Port name="n" modelicaName="n" simulinkName="n" type="ChargeFlowElement" simulinkEdge="bottom" simulinkIndex="2"/>
+				</Ports>
+			</Block>
+			<Block name="SignalCurrent" simulinkName="foundation.electrical.sources.controlled_current" modelicaName="Modelica.Electrical.Analog.Sources.SignalCurrent">
+				<Ports>
+					<Port name="i" modelicaName="i" simulinkName="iT" type="RealInSignalElement" simulinkEdge="bottom" simulinkIndex="1"/>
+					<Port name="p" modelicaName="p" simulinkName="head" type="ChargeFlowElement" simulinkEdge="top" simulinkIndex="1"/>
+					<Port name="n" modelicaName="n" simulinkName="tail" type="ChargeFlowElement" simulinkEdge="bottom" simulinkIndex="2"/>
+				</Ports>
+			</Block>
+			<Block name="SignalVoltage" simulinkName="foundation.electrical.sources.controlled_voltage" modelicaName="Modelica.Electrical.Analog.Sources.SignalVoltage">
+				<Ports>
+					<Port name="v" modelicaName="v" simulinkName="vT" type="RealInSignalElement" simulinkEdge="bottom" simulinkIndex="1"/>
+					<Port name="p" modelicaName="p" simulinkName="p" type="ChargeFlowElement" simulinkEdge="top" simulinkIndex="1"/>
+					<Port name="n" modelicaName="n" simulinkName="n" type="ChargeFlowElement" simulinkEdge="bottom" simulinkIndex="2"/>
+				</Ports>
+			</Block>
+			<Block name="DCCurrent" simulinkName="foundation.electrical.sources.dc_current" modelicaName="Modelica.Electrical.Analog.Sources.ConstantCurrent">
+				<Ports>
+					<Port name="p" modelicaName="p" simulinkName="p" type="ChargeFlowElement" simulinkEdge="top" simulinkIndex="1"/>
+					<Port name="n" modelicaName="n" simulinkName="n" type="ChargeFlowElement" simulinkEdge="bottom" simulinkIndex="1"/>
+				</Ports>
+				<Parameters>
+					<Parameter name="i" simulinkName="i0" modelicaName="I" type="Real"/>
+				</Parameters>
+			</Block>
+			<Block name="DCVoltage" simulinkName="foundation.electrical.sources.dc_voltage" modelicaName="Modelica.Electrical.Analog.Sources.ConstantVoltage">
+				<Ports>
+					<Port name="p" modelicaName="p" simulinkName="p" type="ChargeFlowElement" simulinkEdge="top" simulinkIndex="1"/>
+					<Port name="n" modelicaName="n" simulinkName="n" type="ChargeFlowElement" simulinkEdge="bottom" simulinkIndex="1"/>
+				</Ports>
+				<Parameters>
+					<Parameter name="v" simulinkName="v0" modelicaName="V" type="Real"/>
+				</Parameters>
+			</Block>
+			<Block name="ACCurrent" simulinkName="foundation.electrical.sources.ac_current" modelicaName="Modelica.Electrical.Analog.Sources.SineCurrent">
+				<Ports>
+					<Port name="p" modelicaName="p" simulinkName="p" type="ChargeFlowElement" simulinkEdge="top" simulinkIndex="1"/>
+					<Port name="n" modelicaName="n" simulinkName="n" type="ChargeFlowElement" simulinkEdge="bottom" simulinkIndex="1"/>
+				</Ports>
+				<Parameters>
+					<Parameter name="amp" simulinkName="amp" modelicaName="I" type="Real"/>
+					<Parameter name="phase" simulinkName="shift" modelicaName="phase" type="Real"/>
+					<Parameter name="freq" simulinkName="frequency" modelicaName="freqHz" type="Real"/>
+				</Parameters>
+			</Block>
+			<Block name="ACVoltage" simulinkName="foundation.electrical.sources.ac_voltage" modelicaName="Modelica.Electrical.Analog.Sources.SineVoltage">
+				<Ports>
+					<Port name="p" modelicaName="p" simulinkName="p" type="ChargeFlowElement" simulinkEdge="top" simulinkIndex="1"/>
+					<Port name="n" modelicaName="n" simulinkName="n" type="ChargeFlowElement" simulinkEdge="bottom" simulinkIndex="1"/>
+				</Ports>
+				<Parameters>
+					<Parameter name="amp" simulinkName="amp" modelicaName="V" type="Real"/>
+					<Parameter name="phase" simulinkName="shift" modelicaName="phase" type="Real"/>
+					<Parameter name="freq" simulinkName="frequency" modelicaName="freqHz" type="Real"/>
+				</Parameters>
+			</Block>
+		</Blocks>
+	</Group>
+</Groups>
+  

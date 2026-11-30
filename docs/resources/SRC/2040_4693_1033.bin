@@ -1,0 +1,954 @@
+<?xml version="1.0"  encoding="windows-1252"?>
+<SharedTables>
+<Header>
+----------------------------------------
+-- SQL Server Shared Repository script.
+--
+-- Current repository: [%main%].
+-- External repository: [%shared%].
+--
+----------------------------------------
+-- Summary.
+%summary%
+----------------------------------------
+</Header>
+<UseDatabase>
+USE [%main%]
+GO
+</UseDatabase>
+<Tables>
+<Table name="t_authors">
+----------------------------------------
+PRINT N'Create Table: t_authors...'
+----------------------------------------
+IF NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[%shared%].[dbo].[t_author]') AND type in (N'U'))		
+BEGIN
+	CREATE TABLE [%shared%].[dbo].[t_authors]
+	(
+		[AuthorName] [nvarchar](255) NOT NULL,
+		[Roles] 	 [nvarchar](255) NULL,
+		[Notes] 	 [nvarchar](255) NULL,
+		CONSTRAINT [PK_authors] PRIMARY KEY NONCLUSTERED ([AuthorName] ASC)
+	);
+	INSERT INTO [%shared%].[dbo].[t_authors] SELECT * FROM [dbo].[t_authors];
+END	
+GO
+</Table>
+<Link name="t_authors">
+----------------------------------------
+PRINT N'Rename Table and Create Synonym: t_authors...'
+----------------------------------------
+IF (NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_authors]') AND type = N'SN')
+	AND EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_authors]') AND type = N'U'))
+BEGIN
+    EXEC sp_rename '[dbo].[t_authors]', 't_authors_bak';
+    CREATE SYNONYM [dbo].[t_authors] FOR [%shared%].[dbo].[t_authors];
+END
+GO
+</Link>
+<Table name="t_clients">
+----------------------------------------
+PRINT N'Create Table: t_clients...'
+----------------------------------------
+IF NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[%shared%].[dbo].[t_clients]') AND type in (N'U'))
+BEGIN
+	CREATE TABLE [%shared%].[dbo].[t_clients]
+	(
+		[Name] 		   [nvarchar](255) NOT NULL,
+		[Organisation] [nvarchar](255) NULL,
+		[Phone1] 	   [nvarchar](50) NULL,
+		[Phone2] 	   [nvarchar](50) NULL,
+		[Mobile] 	   [nvarchar](50) NULL,
+		[Fax] 		   [nvarchar](50) NULL,
+		[Email] 	   [nvarchar](50) NULL,
+		[Roles] 	   [nvarchar](255) NULL,
+		[Notes] 	   [nvarchar](255) NULL,
+		CONSTRAINT [PK_clients] PRIMARY KEY NONCLUSTERED ([Name] ASC)
+	);
+	INSERT INTO [%shared%].[dbo].[t_clients] SELECT * FROM [dbo].[t_clients];
+END	
+GO
+</Table>
+<Link name="t_clients">
+----------------------------------------
+PRINT N'Rename Table and Create Synonym: t_clients...'
+----------------------------------------
+IF (NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_clients]') AND type = N'SN')
+	AND EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_clients]') AND type = N'U'))
+BEGIN
+    EXEC sp_rename '[dbo].[t_clients]', 't_clients_bak';
+    CREATE SYNONYM [dbo].[t_clients] FOR [%shared%].[dbo].[t_clients];
+END
+GO
+</Link>
+<Table name="t_complexitytypes">
+----------------------------------------
+PRINT N'Create Table: t_complexitytypes...'
+----------------------------------------
+IF NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[%shared%].[dbo].[t_complexitytypes]') AND type in (N'U'))
+BEGIN
+	CREATE TABLE [%shared%].[dbo].[t_complexitytypes]
+	(
+		[Complexity] 	[nvarchar](50) NOT NULL,
+		[NumericWeight] [int] NULL CONSTRAINT [DF_complexitytypes_NumericWeight]  DEFAULT 0,
+		CONSTRAINT [PK_complexitytypes] PRIMARY KEY NONCLUSTERED ([Complexity] ASC)
+	);
+	IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'[dbo].[t_complexitytypes]') AND name = N'IX_complexitytypes_NumericWeight')
+		CREATE NONCLUSTERED INDEX [IX_complexitytypes_NumericWeight] ON [%shared%].[dbo].[t_complexitytypes] ([NumericWeight] ASC);
+		
+	INSERT INTO [%shared%].[dbo].[t_complexitytypes] SELECT * FROM [dbo].[t_complexitytypes];
+END	
+GO
+</Table>
+<Link name="t_complexitytypes">
+----------------------------------------
+PRINT N'Rename Table and Create Synonym: t_complexitytypes...'
+----------------------------------------
+IF (NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_complexitytypes]') AND type = N'SN')
+	AND EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_complexitytypes]') AND type = N'U'))
+BEGIN
+    EXEC sp_rename '[dbo].[t_complexitytypes]', 't_complexitytypes_bak';
+    CREATE SYNONYM [dbo].[t_complexitytypes] FOR [%shared%].[dbo].[t_complexitytypes];
+END
+GO
+</Link>
+<Table name="t_constrainttypes">
+----------------------------------------
+PRINT N'Create Table: t_constrainttypes...'
+----------------------------------------
+IF NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[%shared%].[dbo].[t_constrainttypes]') AND type = N'U')
+BEGIN
+	CREATE TABLE [%shared%].[dbo].[t_constrainttypes]
+	(
+		[Constraint]  [nvarchar](16) NOT NULL,
+		[Description] [nvarchar](50) NULL,
+		[Notes] 	  [ntext] NULL,
+		CONSTRAINT [PK_constrainttypes] PRIMARY KEY NONCLUSTERED ([Constraint] ASC)
+	);	
+	INSERT INTO [%shared%].[dbo].[t_constrainttypes] SELECT * FROM [dbo].[t_constrainttypes];
+END	
+GO
+</Table>
+<Link name="t_constrainttypes">
+----------------------------------------
+PRINT N'Rename Table and Create Synonym: t_constrainttypes...'
+----------------------------------------
+IF (NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_constrainttypes]') AND type = N'SN')
+	AND EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_constrainttypes]') AND type = N'U'))
+BEGIN
+    EXEC sp_rename '[dbo].[t_constrainttypes]', 't_constrainttypes_bak';
+    CREATE SYNONYM [dbo].[t_constrainttypes] FOR [%shared%].[dbo].[t_constrainttypes]
+END
+GO
+</Link>
+<Table name="t_datatypes">
+----------------------------------------
+PRINT N'Create Table: t_datatypes...'
+----------------------------------------
+IF NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[%shared%].[dbo].[t_datatypes]') AND type = N'U')
+BEGIN
+	CREATE TABLE [%shared%].[dbo].[t_datatypes]
+	(
+		[Type] 		   [nvarchar](50) NULL,
+		[ProductName]  [nvarchar](50) NULL,
+		[DataType] 	   [nvarchar](50) NULL,
+		[Size] 		   [int] NULL,
+		[MaxLen] 	   [int] NULL,
+		[MaxPrec] 	   [int] NULL,
+		[MaxScale] 	   [int] NULL CONSTRAINT [DF_datatyps_MaxScale]  DEFAULT 0,
+		[DefaultLen]   [int] NULL,
+		[DefaultPrec]  [int] NULL,
+		[DefaultScale] [int] NULL,
+		[User] 		   [int] NULL,
+		[PDATA1] 	   [nvarchar](255) NULL,
+		[PDATA2] 	   [nvarchar](255) NULL,
+		[PDATA3] 	   [nvarchar](255) NULL,
+		[PDATA4] 	   [nvarchar](255) NULL,
+		[HasLength]    [nvarchar](50) NULL,
+		[GenericType]  [nvarchar](255) NULL,
+		[DatatypeID]   [int] IDENTITY(1,1) NOT NULL,
+		CONSTRAINT [PK_datatypes] PRIMARY KEY NONCLUSTERED ([DatatypeID] ASC)
+	);
+	IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'[dbo].[t_datatypes]') AND name = N'IX_datatype_ProductName')
+		CREATE NONCLUSTERED INDEX [IX_datatype_ProductName] ON [%shared%].[dbo].[t_datatypes] ([ProductName] ASC);
+
+	IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'[dbo].[t_datatypes]') AND name = N'IX_datatype_DataType')
+		CREATE NONCLUSTERED INDEX [IX_datatype_DataType] ON [%shared%].[dbo].[t_datatypes] ([DataType] ASC);
+
+	SET IDENTITY_INSERT [%shared%].[dbo].[t_datatypes] ON;
+
+	INSERT INTO [%shared%].[dbo].[t_datatypes]
+	(	[Type],
+		[ProductName],
+		[DataType],
+		[Size],
+		[MaxLen],
+		[MaxPrec],
+		[MaxScale],
+		[DefaultLen],
+		[DefaultPrec],
+		[DefaultScale],
+		[User],
+		[PDATA1],
+		[PDATA2],
+		[PDATA3],
+		[PDATA4],
+		[HasLength],
+		[GenericType],
+		[DatatypeID])
+	SELECT * FROM [dbo].[t_datatypes];
+
+	SET IDENTITY_INSERT [%shared%].[dbo].[t_datatypes] OFF;
+END	
+GO
+</Table>
+<Link name="t_datatypes">
+----------------------------------------
+PRINT N'Rename Table and Create Synonym: t_datatypes...'
+----------------------------------------
+IF (NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_datatypes]') AND type = N'SN')
+	AND EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_datatypes]') AND type = N'U'))
+BEGIN
+	EXEC sp_rename '[dbo].[t_datatypes]', 't_datatypes_bak';
+	CREATE SYNONYM [dbo].[t_datatypes] FOR [%shared%].[dbo].[t_datatypes];
+END
+GO
+</Link>
+<Table name="t_ecf">
+----------------------------------------
+PRINT N'Create Table: t_ecf...'
+----------------------------------------
+IF NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[%shared%].[dbo].[t_ecf]') AND type = N'U')
+BEGIN
+	CREATE TABLE [%shared%].[dbo].[t_ecf]
+	(
+		[ECFID] 	  [nvarchar](12) NOT NULL,
+		[Description] [nvarchar](50) NULL,
+		[Weight] 	  [float] NULL CONSTRAINT [DF_ecf_Weight]  DEFAULT 1,
+		[Value] 	  [float] NULL CONSTRAINT [DF_ecf_Value]  DEFAULT 0,
+		[Notes] 	  [nvarchar](255) NULL,
+		CONSTRAINT [PK_ecf] PRIMARY KEY NONCLUSTERED ([ECFID] ASC)
+	);
+	
+	IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'[dbo].[t_ecf]') AND name = N'IX_ecf_Weight')
+		CREATE NONCLUSTERED INDEX [IX_ecf_Weight] ON [%shared%].[dbo].[t_ecf] ([Weight] ASC);
+	
+	INSERT INTO [%shared%].[dbo].[t_ecf] SELECT * FROM [dbo].[t_ecf];
+END	
+GO
+</Table>
+<Link name="t_ecf">
+----------------------------------------
+PRINT N'Rename Table and Create Synonym: t_ecf...'
+----------------------------------------
+IF (NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_ecf]') AND type = N'SN')
+	AND EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_ecf]') AND type = N'U'))
+BEGIN
+	EXEC sp_rename '[dbo].[t_ecf]', 't_ecf_bak';
+	CREATE SYNONYM [dbo].[t_ecf] FOR [%shared%].[dbo].[t_ecf];
+END
+GO
+</Link>
+<Table name="t_efforttypes">
+----------------------------------------
+PRINT N'Create Table: t_efforttypes...'
+----------------------------------------
+IF NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[%shared%].[dbo].[t_efforttypes]') AND type = N'U')
+BEGIN
+	CREATE TABLE [%shared%].[dbo].[t_efforttypes]
+	(
+		[EffortType] 	[nvarchar](12) NOT NULL,
+		[Description] 	[nvarchar](255) NULL,
+		[NumericWeight] [float] NULL CONSTRAINT [DF_efforttypes_NumerWeight]  DEFAULT 0,
+		[Notes] 		[nvarchar](255) NULL,
+		CONSTRAINT [PK_efforttypes] PRIMARY KEY NONCLUSTERED ([EffortType] ASC)
+	);
+	
+	IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'[dbo].[t_efforttypes]') AND name = N'NumericWeight')
+		CREATE NONCLUSTERED INDEX [NumericWeight] ON [%shared%].[dbo].[t_efforttypes] ([NumericWeight] ASC);
+	
+	INSERT INTO [%shared%].[dbo].[t_efforttypes] SELECT * FROM [dbo].[t_efforttypes];
+END	
+GO
+</Table>
+<Link name="t_efforttypes">
+----------------------------------------
+PRINT N'Rename Table and Create Synonym: t_efforttypes...'
+----------------------------------------
+IF (NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_efforttypes]') AND type = N'SN')
+	AND EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_efforttypes]') AND type = N'U'))
+BEGIN
+	EXEC sp_rename '[dbo].[t_efforttypes]', 't_efforttypes_bak';
+	CREATE SYNONYM [dbo].[t_efforttypes] FOR [%shared%].[dbo].[t_efforttypes]
+END
+GO
+</Link>
+<Table name="t_glossary">
+----------------------------------------
+PRINT N'Create Table: t_glossary...'
+----------------------------------------
+IF NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[%shared%].[dbo].[t_glossary]') AND type = N'U')
+BEGIN
+	CREATE TABLE [%shared%].[dbo].[t_glossary]
+	(
+		[Term] 		 [nvarchar](255) NULL,
+		[Type] 		 [nvarchar](255) NULL,
+		[Meaning] 	 [ntext] NULL,
+		[GlossaryID] [int] IDENTITY(1,1) NOT NULL,
+		CONSTRAINT [PK_glossary] PRIMARY KEY NONCLUSTERED ([GlossaryID] ASC)
+	);
+	
+	SET IDENTITY_INSERT [%shared%].[dbo].[t_glossary] ON;
+
+	INSERT INTO [%shared%].[dbo].[t_glossary]
+	(	[Term],
+		[Type],
+		[Meaning],
+		[GlossaryID])
+	SELECT * FROM [dbo].[t_glossary];
+
+	SET IDENTITY_INSERT [%shared%].[dbo].[t_glossary] OFF;
+END	
+GO
+</Table>
+<Link name="t_glossary">
+----------------------------------------
+PRINT N'Rename Table and Create Synonym: t_glossary...'
+----------------------------------------
+IF (NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_glossary]') AND type = N'SN')
+	AND EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_glossary]') AND type = N'U'))
+BEGIN
+	EXEC sp_rename '[dbo].[t_glossary]', 't_glossary_bak';
+	CREATE SYNONYM [dbo].[t_glossary] FOR [%shared%].[dbo].[t_glossary];
+END
+GO
+</Link>
+<Table name="t_mainttypes">
+----------------------------------------
+PRINT N'Create Table: t_mainttypes...'
+----------------------------------------
+IF NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[%shared%].[dbo].[t_mainttypes]') AND type = N'U')
+BEGIN
+	CREATE TABLE [%shared%].[dbo].[t_mainttypes]
+	(
+		[MaintType] 	[nvarchar](12) NOT NULL,
+		[Description] 	[nvarchar](50) NULL,
+		[NumericWeight] [float] NULL CONSTRAINT [DF_mainttypes_NumericWeight]  DEFAULT 1,
+		[Notes] 		[nvarchar](255) NULL,
+		CONSTRAINT [PK_mainttypes] PRIMARY KEY NONCLUSTERED ([MaintType] ASC)
+	);
+	
+	IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'[dbo].[t_mainttypes]') AND name = N'IX_mainttypes_NumericWeight')
+		CREATE NONCLUSTERED INDEX [IX_mainttypes_NumericWeight] ON [%shared%].[dbo].[t_mainttypes] ([NumericWeight] ASC);
+	
+	INSERT INTO [%shared%].[dbo].[t_mainttypes] SELECT * FROM [dbo].[t_mainttypes];
+END	
+GO
+</Table>
+<Link name="t_mainttypes">
+----------------------------------------
+PRINT N'Rename Table and Create Synonym: t_mainttypes...'
+----------------------------------------
+IF (NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_mainttypes]') AND type = N'SN')
+	AND EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_mainttypes]') AND type = N'U'))
+BEGIN
+	EXEC sp_rename '[dbo].[t_mainttypes]', 't_mainttypes_bak';
+	CREATE SYNONYM [dbo].[t_mainttypes] FOR [%shared%].[dbo].[t_mainttypes];
+END	
+GO
+</Link>
+<Table name="t_metrictypes">
+----------------------------------------
+PRINT N'Create Table: t_metrictypes...'
+----------------------------------------
+IF NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[%shared%].[dbo].[t_metrictypes]') AND type = N'U')
+BEGIN
+	CREATE TABLE [%shared%].[dbo].[t_metrictypes]
+	(
+		[Metric] 		[nvarchar](12) NOT NULL,
+		[Description] 	[nvarchar](50) NULL,
+		[NumericWeight] [float] NULL CONSTRAINT [DF_metrictypes_NumerWeight]  DEFAULT 1,
+		[Notes] 		[nvarchar](255) NULL,
+		CONSTRAINT [PK_metrictypes] PRIMARY KEY NONCLUSTERED ([Metric] ASC)
+	);
+	
+	IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'[dbo].[t_metrictypes]') AND name = N'IX_metrictypes_NumericWeight')
+		CREATE NONCLUSTERED INDEX [IX_metrictypes_NumericWeight] ON [%shared%].[dbo].[t_metrictypes] ([NumericWeight] ASC);
+	
+	INSERT INTO [%shared%].[dbo].[t_metrictypes] SELECT * FROM [dbo].[t_metrictypes];
+END	
+GO
+</Table>
+<Link name="t_metrictypes">
+----------------------------------------
+PRINT N'Rename Table and Create Synonym: t_metrictypes...'
+----------------------------------------
+IF (NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_metrictypes]') AND type = N'SN')
+	AND EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_metrictypes]') AND type = N'U'))
+BEGIN
+	EXEC sp_rename '[dbo].[t_metrictypes]', 't_metrictypes_bak';
+	CREATE SYNONYM [dbo].[t_metrictypes] FOR [%shared%].[dbo].[t_metrictypes];
+END
+GO
+</Link>
+<Table name="t_problemtypes">
+----------------------------------------
+PRINT N'Create Table: t_problemtypes...'
+----------------------------------------
+IF NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[%shared%].[dbo].[t_problemtypes]') AND type = N'U')
+BEGIN
+	CREATE TABLE [%shared%].[dbo].[t_problemtypes]
+	(
+		[ProblemType] 	[nvarchar](12) NOT NULL,
+		[Description] 	[nvarchar](255) NULL,
+		[NumericWeight] [float] NULL CONSTRAINT [DF_problemtypes_NumericWeight]  DEFAULT 1,
+		[Notes] 		[nvarchar](255) NULL,
+		CONSTRAINT [PK_problemtypes] PRIMARY KEY NONCLUSTERED ([ProblemType] ASC)
+	);
+	
+	IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'[dbo].[t_problemtypes]') AND name = N'IX_problemtypes_NumericWeight')
+		CREATE NONCLUSTERED INDEX [IX_problemtypes_NumericWeight] ON [%shared%].[dbo].[t_problemtypes] ([NumericWeight] ASC);
+	
+	INSERT INTO [%shared%].[dbo].[t_problemtypes] SELECT * FROM [dbo].[t_problemtypes];
+END
+GO
+</Table>
+<Link name="t_problemtypes">
+----------------------------------------
+PRINT N'Rename Table and Create Synonym: t_problemtypes...'
+----------------------------------------
+IF (NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_problemtypes]') AND type = N'SN')
+	AND EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_problemtypes]') AND type = N'U'))
+BEGIN
+	EXEC sp_rename '[dbo].[t_problemtypes]', 't_problemtypes_bak';
+	CREATE SYNONYM [dbo].[t_problemtypes] FOR [%shared%].[dbo].[t_problemtypes];
+END	
+GO
+</Link>
+<Table name="t_propertytypes">
+----------------------------------------
+PRINT N'Create Table: t_propertytypes...'
+----------------------------------------
+IF NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[%shared%].[dbo].[t_propertytypes]') AND type = N'U')
+BEGIN
+	CREATE TABLE [%shared%].[dbo].[t_propertytypes]
+	(
+		[Property] 	  [nvarchar](50) NOT NULL,
+		[Description] [nvarchar](50) NULL,
+		[Notes] 	  [ntext] NULL,
+		CONSTRAINT [PK_propertytypes] PRIMARY KEY NONCLUSTERED ([Property] ASC)
+	);
+	
+	INSERT INTO [%shared%].[dbo].[t_propertytypes] SELECT * FROM [dbo].[t_propertytypes];
+END	
+GO
+</Table>
+<Link name="t_propertytypes">
+----------------------------------------
+PRINT N'Rename Table and Create Synonym: t_propertytypes...' 
+----------------------------------------
+IF (NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_propertytypes]') AND type = N'SN')
+	AND EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_propertytypes]') AND type = N'U'))
+BEGIN
+	EXEC sp_rename '[dbo].[t_propertytypes]', 't_propertytypes_bak';
+	CREATE SYNONYM [dbo].[t_propertytypes] FOR [%shared%].[dbo].[t_propertytypes];	
+END
+GO
+</Link>
+<Table name="t_requiretypes">
+----------------------------------------
+PRINT N'Create Table: t_requiretypes...'
+----------------------------------------
+IF NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[%shared%].[dbo].[t_requiretypes]') AND type = N'U')
+BEGIN
+	CREATE TABLE [%shared%].[dbo].[t_requiretypes]
+	(
+		[Requirement] 	[nvarchar](12) NOT NULL,
+		[Description] 	[nvarchar](50) NULL,
+		[NumericWeight] [float] NULL CONSTRAINT [DF_requiretypes_NumericWeight]  DEFAULT 1,
+		[Notes] 		[nvarchar](255) NULL,
+		CONSTRAINT [PK_requiretypes] PRIMARY KEY NONCLUSTERED ([Requirement] ASC)
+	);
+	
+	IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'[dbo].[t_requiretypes]') AND name = N'IX_requiretypes_NumericWeight')
+		CREATE NONCLUSTERED INDEX [IX_requiretypes_NumericWeight] ON [%shared%].[dbo].[t_requiretypes] ([NumericWeight] ASC);
+	
+	INSERT INTO [%shared%].[dbo].[t_requiretypes] SELECT * FROM [dbo].[t_requiretypes];
+END	
+GO
+</Table>
+<Link name="t_requiretypes">
+----------------------------------------
+PRINT N'Rename Table and Create Synonym: t_requiretypes...'
+----------------------------------------
+IF (NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_requiretypes]') AND type = N'SN')
+	AND EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_requiretypes]') AND type = N'U'))
+BEGIN
+	EXEC sp_rename '[dbo].[t_requiretypes]', 't_requiretypes_bak';
+	CREATE SYNONYM [dbo].[t_requiretypes] FOR [%shared%].[dbo].[t_requiretypes];
+END	
+GO
+</Link>
+<Table name="t_resources">
+----------------------------------------
+PRINT N'Create Table: t_resources...'
+----------------------------------------
+IF NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[%shared%].[dbo].[t_resources]') AND type = N'U')
+BEGIN
+	CREATE TABLE [%shared%].[dbo].[t_resources](
+		[Name] 			[nvarchar](255) NOT NULL,
+		[Organisation]  [nvarchar](255) NULL,
+		[Phone1] 		[nvarchar](50) NULL,
+		[Phone2] 		[nvarchar](50) NULL,
+		[Mobile] 		[nvarchar](50) NULL,
+		[Fax] 			[nvarchar](50) NULL,
+		[Email] 		[nvarchar](255) NULL,
+		[Roles] 		[nvarchar](255) NULL,
+		[Notes] 		[nvarchar](255) NULL,
+		CONSTRAINT [PK_resources] PRIMARY KEY NONCLUSTERED ([Name] ASC)
+	);
+	
+	INSERT INTO [%shared%].[dbo].[t_resources] SELECT * FROM [dbo].[t_resources];
+END	
+GO
+</Table>
+<Link name="t_resources">
+----------------------------------------
+PRINT N'Rename Table and Create Synonym: t_resources...'
+----------------------------------------
+IF (NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_resources]') AND type = N'SN')
+	AND EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_resources]') AND type = N'U'))
+BEGIN
+	EXEC sp_rename '[dbo].[t_resources]', 't_resources_bak';
+	CREATE SYNONYM [dbo].[t_resources] FOR [%shared%].[dbo].[t_resources];
+END
+GO
+</Link>
+<Table name="t_risktypes">
+----------------------------------------
+PRINT N'Create Table: t_risktypes...'
+----------------------------------------
+IF NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[%shared%].[dbo].[t_risktypes]') AND type = N'U')
+BEGIN
+	CREATE TABLE [%shared%].[dbo].[t_risktypes]
+	(
+		[Risk] 			[nvarchar](12) NOT NULL,
+		[Description] 	[nvarchar](50) NULL,
+		[NumericWeight] [float] NULL CONSTRAINT [DF_risktypes_NumericWeight]  DEFAULT 0,
+		[Notes] 		[nvarchar](255) NULL,
+		CONSTRAINT [PK_risktypes] PRIMARY KEY NONCLUSTERED ([Risk] ASC)
+	);
+	
+	IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'[dbo].[t_risktypes]') AND name = N'IX_risktypes_NumericWeight')
+		CREATE NONCLUSTERED INDEX [IX_risktypes_NumericWeight] ON [%shared%].[dbo].[t_risktypes] ([NumericWeight] ASC);
+	
+	INSERT INTO [%shared%].[dbo].[t_risktypes] SELECT * FROM [dbo].[t_risktypes];
+END	
+GO
+</Table>
+<Link name="t_risktypes">
+----------------------------------------
+PRINT N'Rename Table and Create Synonym: t_risktypes...'
+----------------------------------------
+IF (NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_risktypes]') AND type = N'SN')
+	AND EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_risktypes]') AND type = N'U'))
+BEGIN
+	EXEC sp_rename '[dbo].[t_risktypes]', 't_risktypes_bak';
+	CREATE SYNONYM [dbo].[t_risktypes] FOR [%shared%].[dbo].[t_risktypes];
+END	
+GO
+</Link>
+<Table name="t_scenariotypes">
+----------------------------------------
+PRINT N'Create Table: t_scenariotypes...'
+----------------------------------------
+IF NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[%shared%].[dbo].[t_scenariotypes]') AND type = N'U')
+BEGIN
+	CREATE TABLE [%shared%].[dbo].[t_scenariotypes]
+	(
+		[ScenarioType]  [nvarchar](12) NOT NULL,
+		[Description]   [nvarchar](50) NULL,
+		[NumericWeight] [float] NULL CONSTRAINT [DF_scenariotypes_NumericWeight]  DEFAULT 1,
+		[Notes]         [nvarchar](255) NULL,
+		CONSTRAINT [PK_scenariotypes] PRIMARY KEY NONCLUSTERED ([ScenarioType] ASC)
+	);
+	
+	IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'[dbo].[t_scenariotypes]') AND name = N'IX_scenariotypes_NumericWeight')
+		CREATE NONCLUSTERED INDEX [IX_scenariotypes_NumericWeight] ON [%shared%].[dbo].[t_scenariotypes] ([NumericWeight] ASC);
+	
+	INSERT INTO [%shared%].[dbo].[t_scenariotypes] SELECT * FROM [dbo].[t_scenariotypes];
+END
+GO
+</Table>
+<Link name="t_scenariotypes">
+----------------------------------------
+PRINT N'Rename Table and Create Synonym: t_scenariotypes...'
+----------------------------------------
+IF (NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_scenariotypes]') AND type = N'SN')
+	AND EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_scenariotypes]') AND type = N'U'))
+BEGIN
+	EXEC sp_rename '[dbo].[t_scenariotypes]', 't_scenariotypes_bak';
+	CREATE SYNONYM [dbo].[t_scenariotypes] FOR [%shared%].[dbo].[t_scenariotypes];
+END	
+GO
+</Link>
+<Table name="t_script">
+----------------------------------------
+PRINT N'Create Table: t_script...'
+----------------------------------------
+IF NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[%shared%].[dbo].[t_script]') AND type = N'U')
+BEGIN
+	CREATE TABLE [%shared%].[dbo].[t_script]
+	(
+		[ScriptID]       [int] IDENTITY(1,1) NOT NULL,
+		[ScriptCategory] [nvarchar](100) NULL,
+		[ScriptName]     [nvarchar](150) NULL,
+		[ScriptAuthor]   [nvarchar](255) NULL,
+		[Notes]          [ntext] NULL,
+		[Script]         [ntext] NULL
+	);
+	
+	SET IDENTITY_INSERT [%shared%].[dbo].[t_script] ON;
+	
+	INSERT INTO [%shared%].[dbo].[t_script]
+	(	[ScriptID],
+		[ScriptCategory],
+		[ScriptName],
+		[ScriptAuthor],
+		[Notes],
+		[Script])
+	SELECT * FROM [dbo].[t_script];
+	
+	SET IDENTITY_INSERT [%shared%].[dbo].[t_script] OFF;
+END	
+GO
+</Table>
+<Link name="t_script">
+----------------------------------------
+PRINT N'Rename Table and Create Synonym: t_script...'
+----------------------------------------
+IF (NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_script]') AND type = N'SN')
+	AND EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_script]') AND type = N'U'))
+BEGIN
+	EXEC sp_rename '[dbo].[t_script]', 't_script_bak';
+	CREATE SYNONYM [dbo].[t_script] FOR [%shared%].[dbo].[t_script];
+END
+GO
+</Link>
+<Table name="t_secgroup">
+----------------------------------------
+PRINT N'Create Table: t_secgroup...'
+----------------------------------------
+IF NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[%shared%].[dbo].[t_secgroup]') AND type = N'U')
+BEGIN
+	CREATE TABLE [%shared%].[dbo].[t_secgroup]
+	(
+		[GroupID]     [nvarchar](40) NOT NULL,
+		[GroupName]   [nvarchar](32) NOT NULL,
+		[Description] [nvarchar](100) NULL,
+		CONSTRAINT [PK_secgroup] PRIMARY KEY NONCLUSTERED ([GroupID] ASC)
+	);
+	
+	INSERT INTO [%shared%].[dbo].[t_secgroup] SELECT * FROM [dbo].[t_secgroup];
+END	
+GO
+</Table>
+<Link name="t_secgroup">
+----------------------------------------
+PRINT N'Rename Table and Create Synonym: t_secgroup...'
+----------------------------------------
+IF (NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_secgroup]') AND type = N'SN')
+	AND EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_secgroup]') AND type = N'U'))
+BEGIN
+	EXEC sp_rename '[dbo].[t_secgroup]', 't_secgroup_bak';
+	CREATE SYNONYM [dbo].[t_secgroup] FOR [%shared%].[dbo].[t_secgroup];
+END	
+GO
+</Link>
+<Table name="t_secgrouppermission">
+----------------------------------------
+PRINT N'Create Table: t_secgrouppermission...'
+----------------------------------------
+IF NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[%shared%].[dbo].[t_secgrouppermission]') AND type = N'U')
+BEGIN
+	CREATE TABLE [%shared%].[dbo].[t_secgrouppermission]
+	(
+		[GroupID]      [nvarchar](40) NOT NULL,
+		[PermissionID] [int] NOT NULL,
+		CONSTRAINT [PK_secgrouppermission] PRIMARY KEY NONCLUSTERED ([GroupID] ASC,[PermissionID] ASC)
+	);
+	
+	INSERT INTO [%shared%].[dbo].[t_secgrouppermission] SELECT * FROM [dbo].[t_secgrouppermission];
+END
+GO
+</Table>
+<Link name="t_secgrouppermission">
+----------------------------------------
+PRINT N'Rename Table and Create Synonym: t_secgrouppermission...'
+----------------------------------------
+IF (NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_secgrouppermission]') AND type = N'SN')
+	AND EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_secgrouppermission]') AND type = N'U'))
+BEGIN
+	EXEC sp_rename '[dbo].[t_secgrouppermission]', 't_secgrouppermission_bak';
+	CREATE SYNONYM [dbo].[t_secgrouppermission] FOR [%shared%].[dbo].[t_secgrouppermission];
+END	
+GO
+</Link>
+<Table name="t_secpolicies">
+----------------------------------------
+PRINT N'Create Table: t_secpolicies...'
+----------------------------------------
+IF NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[%shared%].[dbo].[t_secpolicies]') AND type = N'U')
+BEGIN
+	CREATE TABLE [%shared%].[dbo].[t_secpolicies]
+	(
+		[Property] [nvarchar](100) NOT NULL,
+		[Value]    [nvarchar](255) NOT NULL,
+		CONSTRAINT [PK_secpolicies] PRIMARY KEY NONCLUSTERED ([Property] ASC)
+	);
+	
+	INSERT INTO [%shared%].[dbo].[t_secpolicies] SELECT * FROM [dbo].[t_secpolicies];
+END	
+GO
+</Table>
+<Link name="t_secpolicies">
+----------------------------------------
+PRINT N'Rename Table and Create Synonym: t_secpolicies...'
+----------------------------------------
+IF (NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_secpolicies]') AND type = N'SN')
+	AND EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_secpolicies]') AND type = N'U'))
+BEGIN
+	EXEC sp_rename '[dbo].[t_secpolicies]', 't_secpolicies_bak';
+	CREATE SYNONYM [dbo].[t_secpolicies] FOR [%shared%].[dbo].[t_secpolicies];
+END	
+GO
+</Link>
+<Table name="t_secuser">
+----------------------------------------
+PRINT N'Create Table: t_secuser...'
+----------------------------------------
+IF NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[%shared%].[dbo].[t_secuser]') AND type = N'U')
+BEGIN
+	CREATE TABLE [%shared%].[dbo].[t_secuser]
+	(
+		[UserID]     [nvarchar](40) NOT NULL,
+		[UserLogin]  [nvarchar](32) NOT NULL,
+		[FirstName]  [nvarchar](50) NOT NULL,
+		[Surname]    [nvarchar](50) NOT NULL,
+		[Department] [nvarchar](50) NULL,
+		[Password]   [nvarchar](12) NULL,
+		CONSTRAINT [PK_secuser] PRIMARY KEY NONCLUSTERED ([UserID] ASC)
+	);
+	
+	INSERT INTO [%shared%].[dbo].[t_secuser] SELECT * FROM [dbo].[t_secuser];
+END	
+GO
+</Table>
+<Link name="t_secuser">
+----------------------------------------
+PRINT N'Rename Table and Create Synonym: t_secuser...'
+----------------------------------------
+IF (NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_secuser]') AND type = N'SN')
+	AND EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_secuser]') AND type = N'U'))
+BEGIN
+	EXEC sp_rename '[dbo].[t_secuser]', 't_secuser_bak';
+	CREATE SYNONYM [dbo].[t_secuser] FOR [%shared%].[dbo].[t_secuser];
+END
+GO
+</Link>
+<Table name="t_secusergroup">
+----------------------------------------
+PRINT N'Create Table: t_secusergroup...'
+----------------------------------------
+IF NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[%shared%].[dbo].[t_secusergroup]') AND type = N'U')
+BEGIN
+	CREATE TABLE [%shared%].[dbo].[t_secusergroup]
+	(
+		[UserID]  [nvarchar](40) NOT NULL,
+		[GroupID] [nvarchar](40) NOT NULL,
+		CONSTRAINT [PK_secusergroup] PRIMARY KEY NONCLUSTERED ([UserID] ASC,[GroupID] ASC)
+	);
+	
+	INSERT INTO [%shared%].[dbo].[t_secusergroup] SELECT * FROM [dbo].[t_secusergroup];
+END	
+GO
+</Table>
+<Link name="t_secusergroup">
+----------------------------------------
+PRINT N'Rename Table and Create Synonym: t_secusergroup...'
+----------------------------------------
+IF (NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_secusergroup]') AND type = N'SN')
+	AND EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_secusergroup]') AND type = N'U'))
+BEGIN
+	EXEC sp_rename '[dbo].[t_secusergroup]', 't_secusergroup_bak';
+	CREATE SYNONYM [dbo].[t_secusergroup] FOR [%shared%].[dbo].[t_secusergroup];
+END	
+GO
+</Link>
+<Table name="t_secuserpermission">
+----------------------------------------
+PRINT N'Create Table: t_secuserpermission...'
+----------------------------------------
+IF NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[%shared%].[dbo].[t_secuserpermission]') AND type = N'U')
+BEGIN
+	CREATE TABLE [%shared%].[dbo].[t_secuserpermission]
+	(
+		[UserID]       [nvarchar](40) NOT NULL,
+		[PermissionID] [int] NOT NULL,
+		CONSTRAINT [PK_secuserpermission] PRIMARY KEY NONCLUSTERED ([UserID] ASC,[PermissionID] ASC)
+	);
+	
+	INSERT INTO [%shared%].[dbo].[t_secuserpermission] SELECT * FROM [dbo].[t_secuserpermission];
+END	
+GO
+</Table>
+<Link name="t_secuserpermission">
+----------------------------------------
+PRINT N'Rename Table and Create Synonym: t_secuserpermission...'
+----------------------------------------
+IF (NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_secuserpermission]') AND type = N'SN')
+	AND EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_secuserpermission]') AND type = N'U'))
+BEGIN
+	EXEC sp_rename '[dbo].[t_secuserpermission]', 't_secuserpermission_bak';
+	CREATE SYNONYM [dbo].[t_secuserpermission] FOR [%shared%].[dbo].[t_secuserpermission];
+END	
+GO
+</Link>
+<Table name="t_statustypes">
+----------------------------------------
+PRINT N'Create Table: t_statustypes...'
+----------------------------------------
+IF NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[%shared%].[dbo].[t_statustypes]') AND type = N'U')
+BEGIN
+	CREATE TABLE [%shared%].[dbo].[t_statustypes]
+	(
+		[Status]      [nvarchar](50) NULL,
+		[Description] [nvarchar](50) NULL
+	);
+	
+	INSERT INTO [%shared%].[dbo].[t_statustypes] SELECT * FROM [dbo].[t_statustypes];
+END	
+GO
+</Table>
+<Link name="t_statustypes">
+----------------------------------------
+PRINT N'Rename Table and Create Synonym: t_statustypes...'
+----------------------------------------
+IF (NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_statustypes]') AND type = N'SN')
+	AND EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_statustypes]') AND type = N'U'))
+BEGIN
+	EXEC sp_rename '[dbo].[t_statustypes]', 't_statustypes_bak';
+	CREATE SYNONYM [dbo].[t_statustypes] FOR [%shared%].[dbo].[t_statustypes];
+END	
+GO
+</Link>
+<Table name="t_stereotypes">
+----------------------------------------
+PRINT N'Create Table: t_stereotypes...'
+----------------------------------------
+IF NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[%shared%].[dbo].[t_stereotypes]') AND type = N'U')
+BEGIN
+	CREATE TABLE [%shared%].[dbo].[t_stereotypes]
+	(
+		[Stereotype]  [varchar](255) NOT NULL,
+		[AppliesTo]   [varchar](255) NOT NULL,
+		[Description] [nvarchar](255) NULL,
+		[MFEnabled]   [int] NOT NULL CONSTRAINT [DF_stereotypes_MFEnabled]  DEFAULT 0,
+		[MFPath]      [nvarchar](255) NULL,
+		[Metafile]    [image] NULL,
+		[Style]       [ntext] NULL,
+		[ea_guid]     [nvarchar](50) NULL,
+		[VisualType]  [varchar](100) NULL,
+		CONSTRAINT [PK_stereotypes] PRIMARY KEY NONCLUSTERED ([AppliesTo] ASC,[Stereotype] ASC)
+	);
+	
+	IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'[dbo].[t_stereotypes]') AND name = N'IX_stereotypes_Stereotype')
+		CREATE NONCLUSTERED INDEX [IX_stereotypes_Stereotype] ON [%shared%].[dbo].[t_stereotypes] ([Stereotype] ASC);
+	
+	INSERT INTO [%shared%].[dbo].[t_stereotypes] SELECT * FROM [dbo].[t_stereotypes];
+END	
+GO
+</Table>
+<Link name="t_stereotypes">
+----------------------------------------
+PRINT N'Rename Table and Create Synonym: t_stereotypes...'
+----------------------------------------
+IF (NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_stereotypes]') AND type = N'SN')
+	AND EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_stereotypes]') AND type = N'U'))
+BEGIN
+	EXEC sp_rename '[dbo].[t_stereotypes]', 't_stereotypes_bak';
+	CREATE SYNONYM [dbo].[t_stereotypes] FOR [%shared%].[dbo].[t_stereotypes];
+END	
+GO
+</Link>
+<Table name="t_tcf">
+----------------------------------------
+PRINT N'Create Table: t_tcf...'
+----------------------------------------
+IF NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[%shared%].[dbo].[t_tcf]') AND type = N'U')
+BEGIN
+	CREATE TABLE [%shared%].[dbo].[t_tcf]
+	(
+		[TCFID]       [nvarchar](12) NOT NULL,
+		[Description] [nvarchar](50) NULL,
+		[Weight]      [float] NULL CONSTRAINT [DF__t_tcf__Weight__7C1A6C5A]  DEFAULT ((1)),
+		[Value]       [float] NULL CONSTRAINT [DF__t_tcf__Value__7D0E9093]  DEFAULT ((0)),
+		[Notes]       [nvarchar](255) NULL,
+		CONSTRAINT [PK_tcf] PRIMARY KEY NONCLUSTERED ([TCFID] ASC)
+	);
+	
+	IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'[dbo].[t_tcf]') AND name = N'IX_tcf_Weight')
+		CREATE NONCLUSTERED INDEX [IX_tcf_Weight] ON [%shared%].[dbo].[t_tcf] ([Weight] ASC);
+	
+	INSERT INTO [%shared%].[dbo].[t_tcf] SELECT * FROM [dbo].[t_tcf];
+END	
+GO
+</Table>
+<Link name="t_tcf">
+----------------------------------------
+PRINT N'Rename Table and Create Synonym: t_tcf...'
+----------------------------------------
+IF (NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_tcf]') AND type = N'SN')
+	AND EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_tcf]') AND type = N'U'))
+BEGIN
+	EXEC sp_rename '[dbo].[t_tcf]', 't_tcf_bak';
+	CREATE SYNONYM [dbo].[t_tcf] FOR [%shared%].[dbo].[t_tcf];
+END
+GO
+</Link>
+<Table name="t_testtypes">
+----------------------------------------
+PRINT N'Create Table: t_testtypes...'
+----------------------------------------
+IF NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[%shared%].[dbo].[t_testtypes]') AND type = N'U')
+BEGIN
+	CREATE TABLE [%shared%].[dbo].[t_testtypes]
+	(
+		[TestType]      [nvarchar](12) NOT NULL,
+		[Description]   [nvarchar](50) NULL,
+		[NumericWeight] [float] NULL CONSTRAINT [DF_testtypes_NumericWeight]  DEFAULT 1,
+		[Notes]         [nvarchar](255) NULL,
+		CONSTRAINT [PK_testtypes] PRIMARY KEY NONCLUSTERED ([TestType] ASC)
+	);
+	
+	IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'[dbo].[t_testtypes]') AND name = N'IX_testtypes_NumericWeight')
+		CREATE NONCLUSTERED INDEX [IX_testtypes_NumericWeight] ON [%shared%].[dbo].[t_testtypes] ([NumericWeight] ASC);
+	
+	INSERT INTO [%shared%].[dbo].[t_testtypes] SELECT * FROM [dbo].[t_testtypes];
+END	
+GO
+</Table>
+<Link name="t_testtypes">
+----------------------------------------
+PRINT N'Rename Table and Create Synonym: t_testtypes...'
+----------------------------------------
+IF (NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_testtypes]') AND type = N'SN')
+	AND EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[t_testtypes]') AND type = N'U'))
+BEGIN
+	EXEC sp_rename '[dbo].[t_testtypes]', 't_testtypes_bak';
+	CREATE SYNONYM [dbo].[t_testtypes] FOR [%shared%].[dbo].[t_testtypes];
+END
+GO
+</Link>
+</Tables>
+</SharedTables>  

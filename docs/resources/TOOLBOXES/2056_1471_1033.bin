@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<UMLProfile profiletype="uml2">
+	<Documentation id="064977FF-3" name="Extended::Analysis" version="7.0" notes="Alias=Analysis;Notes=Simple domain elements for business and system analysis;"/>
+	<!-- The profile content -->
+	<Content>
+		<!-- List of stereotypes used in this profile-->
+		<Stereotypes>
+			<Stereotype name="AnalysisElements" notes="Analysis elements" alias="Analysis">
+				<AppliesTo>
+					<Apply type="ToolboxPage"/>
+				</AppliesTo>
+				<Redefinitions/>
+				<TaggedValues>
+					<Tag name="UML::Actor" type="" description="" unit="" values="" default="Actor"/>
+					<Tag name="UML::Object" type="" description="" unit="" values="" default="Object"/>
+					<Tag name="UML::Process" type="" description="" unit="" values="" default="Process"/>
+					<Tag name="UML::Collaboration" type="" description="" unit="" values="" default="Collaboration"/>
+					<Tag name="UML::CollaborationOccurrence" type="" description="" unit="" values="" default="Collaboration Use"/>
+					<Tag name="UML::SendEvent" type="" description="" unit="" values="" default="Send"/>
+					<Tag name="UML::ReceiveEvent" type="" description="" unit="" values="" default="Receive"/>
+					<Tag name="UML::Entity" type="" description="" unit="" values="" default="Information"/>
+					<Tag name="UML::InformationItem" type="" description="" unit="" values="" default="Information Item"/>
+					<Tag name="UML::Decision" type="" description="" unit="" values="" default="Decision"/>
+					<Tag name="UML::MergeNode" type="" description="" unit="" values="" default="Merge"/>
+					<Tag name="EAUML::boundary(UML::Object)" type="" description="" unit="" values="" default="Boundary"/>
+					<Tag name="EAUML::control(UML::Object)" type="" description="" unit="" values="" default="Control"/>
+					<Tag name="EAUML::entity(UML::Object)" type="" description="" unit="" values="" default="Entity"/>
+				</TaggedValues>
+				<Constraints/>
+			</Stereotype>
+			<Stereotype name="AnalysisRelationships" notes="Analysis relationships" alias="Analysis Relationships">
+				<AppliesTo>
+					<Apply type="ToolboxPage"/>
+				</AppliesTo>
+				<Redefinitions/>
+				<TaggedValues>
+					<!-- <Tag name="ImagesOnly" type="" description="" unit="" values="" default="true"/> -->
+					<Tag name="isCollapsed" type="" description="" unit="" values="" default="true"/>
+					<Tag name="UML::InformationFlow" type="" description="" unit="" values="" default="Information Flow"/>
+					<Tag name="UML::ObjectFlow" type="" description="" unit="" values="" default="Object Flow"/>
+					<Tag name="UML::Association" type="" description="" unit="" values="" default="Associate"/>
+					<Tag name="UML::Realization" type="" description="" unit="" values="" default="Realize"/>
+					<Tag name="UML::Representation" type="" description="" unit="" values="" default="Representation"/>
+				</TaggedValues>
+				<Constraints/>
+			</Stereotype>
+			<Stereotype name="EAUML::boundary(UML::Object)" notes="">
+				<Icon type="bitmap" xmlns:dt="urn:schemas-microsoft-com:datatypes" dt:dt="bin.base64">
+					Qk02BQAAAAAAADYEAAAoAAAAEAAAABAAAAABAAgAAAAAAAABAAASCwAAEgsAAAABAAAAAAAA
+					AAAAAAAAgAAAgAAAAICAAIAAAACAAIAAgIAAAMDAwADA3MAA8MqmAAAgQAAAIGAAACCAAAAg
+					oAAAIMAAACDgAABAAAAAQCAAAEBAAABAYAAAQIAAAECgAABAwAAAQOAAAGAAAABgIAAAYEAA
+					AGBgAABggAAAYKAAAGDAAABg4AAAgAAAAIAgAACAQAAAgGAAAICAAACAoAAAgMAAAIDgAACg
+					AAAAoCAAAKBAAACgYAAAoIAAAKCgAACgwAAAoOAAAMAAAADAIAAAwEAAAMBgAADAgAAAwKAA
+					AMDAAADA4AAA4AAAAOAgAADgQAAA4GAAAOCAAADgoAAA4MAAAODgAEAAAABAACAAQABAAEAA
+					YABAAIAAQACgAEAAwABAAOAAQCAAAEAgIABAIEAAQCBgAEAggABAIKAAQCDAAEAg4ABAQAAA
+					QEAgAEBAQABAQGAAQECAAEBAoABAQMAAQEDgAEBgAABAYCAAQGBAAEBgYABAYIAAQGCgAEBg
+					wABAYOAAQIAAAECAIABAgEAAQIBgAECAgABAgKAAQIDAAECA4ABAoAAAQKAgAECgQABAoGAA
+					QKCAAECgoABAoMAAQKDgAEDAAABAwCAAQMBAAEDAYABAwIAAQMCgAEDAwABAwOAAQOAAAEDg
+					IABA4EAAQOBgAEDggABA4KAAQODAAEDg4ACAAAAAgAAgAIAAQACAAGAAgACAAIAAoACAAMAA
+					gADgAIAgAACAICAAgCBAAIAgYACAIIAAgCCgAIAgwACAIOAAgEAAAIBAIACAQEAAgEBgAIBA
+					gACAQKAAgEDAAIBA4ACAYAAAgGAgAIBgQACAYGAAgGCAAIBgoACAYMAAgGDgAICAAACAgCAA
+					gIBAAICAYACAgIAAgICgAICAwACAgOAAgKAAAICgIACAoEAAgKBgAICggACAoKAAgKDAAICg
+					4ACAwAAAgMAgAIDAQACAwGAAgMCAAIDAoACAwMAAgMDgAIDgAACA4CAAgOBAAIDgYACA4IAA
+					gOCgAIDgwACA4OAAwAAAAMAAIADAAEAAwABgAMAAgADAAKAAwADAAMAA4ADAIAAAwCAgAMAg
+					QADAIGAAwCCAAMAgoADAIMAAwCDgAMBAAADAQCAAwEBAAMBAYADAQIAAwECgAMBAwADAQOAA
+					wGAAAMBgIADAYEAAwGBgAMBggADAYKAAwGDAAMBg4ADAgAAAwIAgAMCAQADAgGAAwICAAMCA
+					oADAgMAAwIDgAMCgAADAoCAAwKBAAMCgYADAoIAAwKCgAMCgwADAoOAAwMAAAMDAIADAwEAA
+					wMBgAMDAgADAwKAA8Pv/AKSgoACAgIAAAAD/AAD/AAAA//8A/wAAAP8A/wD//wAA////AAcH
+					BwcHBwcHBwcHBwcHBwfkSUkHBwcHBwcHBwcHBwcH5ORJBwcHBwdJSUlJSQcHB+TkSQcHBwdJ
+					5OTk5ORJBwfk5EkHBwdJ5Ozs7OTk5EkH5ORJBwdJ5Ozs7Ozs5OTkSeQJSQcHSewJCQkJ7Ozk
+					5EnkCUlJSUkJCQkJCQns7ORJ5AlJBwdJCQn//wkJ7OzkSeQJSQcHSQkJ//8JCezs5Enk/0kH
+					BwdJCQkJCQns5EkH5P9JBwcHB0kJCQns5EkHB+T/SQcHBwcHSUlJSUkHBwfk5EkHBwcHBwcH
+					BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=
+				</Icon>
+				<AppliesTo>
+					<Apply type="ToolboxItemImage"/>
+				</AppliesTo>
+			</Stereotype>
+			<Stereotype name="EAUML::control(UML::Object)" notes="">
+				<Icon type="bitmap" xmlns:dt="urn:schemas-microsoft-com:datatypes" dt:dt="bin.base64">
+					Qk02BQAAAAAAADYEAAAoAAAAEAAAABAAAAABAAgAAAAAAAABAAASCwAAEgsAAAABAAAAAAAA
+					AAAAAAAAgAAAgAAAAICAAIAAAACAAIAAgIAAAMDAwADA3MAA8MqmAAAgQAAAIGAAACCAAAAg
+					oAAAIMAAACDgAABAAAAAQCAAAEBAAABAYAAAQIAAAECgAABAwAAAQOAAAGAAAABgIAAAYEAA
+					AGBgAABggAAAYKAAAGDAAABg4AAAgAAAAIAgAACAQAAAgGAAAICAAACAoAAAgMAAAIDgAACg
+					AAAAoCAAAKBAAACgYAAAoIAAAKCgAACgwAAAoOAAAMAAAADAIAAAwEAAAMBgAADAgAAAwKAA
+					AMDAAADA4AAA4AAAAOAgAADgQAAA4GAAAOCAAADgoAAA4MAAAODgAEAAAABAACAAQABAAEAA
+					YABAAIAAQACgAEAAwABAAOAAQCAAAEAgIABAIEAAQCBgAEAggABAIKAAQCDAAEAg4ABAQAAA
+					QEAgAEBAQABAQGAAQECAAEBAoABAQMAAQEDgAEBgAABAYCAAQGBAAEBgYABAYIAAQGCgAEBg
+					wABAYOAAQIAAAECAIABAgEAAQIBgAECAgABAgKAAQIDAAECA4ABAoAAAQKAgAECgQABAoGAA
+					QKCAAECgoABAoMAAQKDgAEDAAABAwCAAQMBAAEDAYABAwIAAQMCgAEDAwABAwOAAQOAAAEDg
+					IABA4EAAQOBgAEDggABA4KAAQODAAEDg4ACAAAAAgAAgAIAAQACAAGAAgACAAIAAoACAAMAA
+					gADgAIAgAACAICAAgCBAAIAgYACAIIAAgCCgAIAgwACAIOAAgEAAAIBAIACAQEAAgEBgAIBA
+					gACAQKAAgEDAAIBA4ACAYAAAgGAgAIBgQACAYGAAgGCAAIBgoACAYMAAgGDgAICAAACAgCAA
+					gIBAAICAYACAgIAAgICgAICAwACAgOAAgKAAAICgIACAoEAAgKBgAICggACAoKAAgKDAAICg
+					4ACAwAAAgMAgAIDAQACAwGAAgMCAAIDAoACAwMAAgMDgAIDgAACA4CAAgOBAAIDgYACA4IAA
+					gOCgAIDgwACA4OAAwAAAAMAAIADAAEAAwABgAMAAgADAAKAAwADAAMAA4ADAIAAAwCAgAMAg
+					QADAIGAAwCCAAMAgoADAIMAAwCDgAMBAAADAQCAAwEBAAMBAYADAQIAAwECgAMBAwADAQOAA
+					wGAAAMBgIADAYEAAwGBgAMBggADAYKAAwGDAAMBg4ADAgAAAwIAgAMCAQADAgGAAwICAAMCA
+					oADAgMAAwIDgAMCgAADAoCAAwKBAAMCgYADAoIAAwKCgAMCgwADAoOAAwMAAAMDAIADAwEAA
+					wMBgAMDAgADAwKAA8Pv/AKSgoACAgIAAAAD/AAD/AAAA//8A/wAAAP8A/wD//wAA////AAcH
+					BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwdJSUlJSQcHBwcHBwcHBwdJ5OTk
+					5ORJBwcHBwcHBwdJ5Ozs7OTk5EkHBwcHBwdJ5Ozs7Ozs5OTkSQcHBwcHSewJCQkJ7Ozk5EkH
+					BwcHB0kJCQkJCQns7ORJBwcHBwdJCQn//wkJ7OzkSQcHBwcHSQkJ//8JCUns5EkHBwcHBwdJ
+					CQkJCUns5EkHBwcHBwcHB0kJCUns5EkHBwcHBwcHBwcHm0mbm0kHBwcHBwcHBwcHBwcHSQcH
+					BwcHBwcHBwcHBwcHBwdJBwcHBwcHBwcHBwcHBwcHB0kHBwcHBwc=
+				</Icon>
+				<AppliesTo>
+					<Apply type="ToolboxItemImage"/>
+				</AppliesTo>
+			</Stereotype>
+			<Stereotype name="EAUML::entity(UML::Object)" notes="">
+				<Icon type="bitmap" xmlns:dt="urn:schemas-microsoft-com:datatypes" dt:dt="bin.base64">
+					Qk02BQAAAAAAADYEAAAoAAAAEAAAABAAAAABAAgAAAAAAAABAAASCwAAEgsAAAABAAAAAAAA
+					AAAAAAAAgAAAgAAAAICAAIAAAACAAIAAgIAAAMDAwADA3MAA8MqmAAAgQAAAIGAAACCAAAAg
+					oAAAIMAAACDgAABAAAAAQCAAAEBAAABAYAAAQIAAAECgAABAwAAAQOAAAGAAAABgIAAAYEAA
+					AGBgAABggAAAYKAAAGDAAABg4AAAgAAAAIAgAACAQAAAgGAAAICAAACAoAAAgMAAAIDgAACg
+					AAAAoCAAAKBAAACgYAAAoIAAAKCgAACgwAAAoOAAAMAAAADAIAAAwEAAAMBgAADAgAAAwKAA
+					AMDAAADA4AAA4AAAAOAgAADgQAAA4GAAAOCAAADgoAAA4MAAAODgAEAAAABAACAAQABAAEAA
+					YABAAIAAQACgAEAAwABAAOAAQCAAAEAgIABAIEAAQCBgAEAggABAIKAAQCDAAEAg4ABAQAAA
+					QEAgAEBAQABAQGAAQECAAEBAoABAQMAAQEDgAEBgAABAYCAAQGBAAEBgYABAYIAAQGCgAEBg
+					wABAYOAAQIAAAECAIABAgEAAQIBgAECAgABAgKAAQIDAAECA4ABAoAAAQKAgAECgQABAoGAA
+					QKCAAECgoABAoMAAQKDgAEDAAABAwCAAQMBAAEDAYABAwIAAQMCgAEDAwABAwOAAQOAAAEDg
+					IABA4EAAQOBgAEDggABA4KAAQODAAEDg4ACAAAAAgAAgAIAAQACAAGAAgACAAIAAoACAAMAA
+					gADgAIAgAACAICAAgCBAAIAgYACAIIAAgCCgAIAgwACAIOAAgEAAAIBAIACAQEAAgEBgAIBA
+					gACAQKAAgEDAAIBA4ACAYAAAgGAgAIBgQACAYGAAgGCAAIBgoACAYMAAgGDgAICAAACAgCAA
+					gIBAAICAYACAgIAAgICgAICAwACAgOAAgKAAAICgIACAoEAAgKBgAICggACAoKAAgKDAAICg
+					4ACAwAAAgMAgAIDAQACAwGAAgMCAAIDAoACAwMAAgMDgAIDgAACA4CAAgOBAAIDgYACA4IAA
+					gOCgAIDgwACA4OAAwAAAAMAAIADAAEAAwABgAMAAgADAAKAAwADAAMAA4ADAIAAAwCAgAMAg
+					QADAIGAAwCCAAMAgoADAIMAAwCDgAMBAAADAQCAAwEBAAMBAYADAQIAAwECgAMBAwADAQOAA
+					wGAAAMBgIADAYEAAwGBgAMBggADAYKAAwGDAAMBg4ADAgAAAwIAgAMCAQADAgGAAwICAAMCA
+					oADAgMAAwIDgAMCgAADAoCAAwKBAAMCgYADAoIAAwKCgAMCgwADAoOAAwMAAAMDAIADAwEAA
+					wMBgAMDAgADAwKAA8Pv/AKSgoACAgIAAAAD/AAD/AAAA//8A/wAAAP8A/wD//wAA////AElJ
+					SUlJSUlJSUlJSUlJSQfk/////wkJCQkJ5OTk5EkH5OTk5OTk5OTk5OTk5OTkBwcHBwcHSUlJ
+					SUkHBwcHBwcHBwcHSeTk5OTkSQcHBwcHBwcHSeTs7Ozk5ORJBwcHBwcHSeTs7Ozs7OTk5EkH
+					BwcHB0nsCQkJCezs5ORJBwcHBwdJCQkJCQkJ7OzkSQcHBwcHSQkJ//8JCezs5EkHBwcHB0kJ
+					Cf//CQns7ORJBwcHBwcHSQkJCQkJ7ORJBwcHBwcHBwdJCQkJ7ORJBwcHBwcHBwcHB0lJSUlJ
+					BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=
+				</Icon>
+				<AppliesTo>
+					<Apply type="ToolboxItemImage"/>
+				</AppliesTo>
+			</Stereotype>
+		</Stereotypes>
+		<TaggedValueTypes/>
+	</Content>
+</UMLProfile>
+  

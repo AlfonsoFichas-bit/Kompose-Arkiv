@@ -1,0 +1,356 @@
+#delimiter "\n"
+#delimiter "\r"
+#delimiter "\t"
+#delimiter " "
+#delimiter "="
+#delimiter "{"
+#delimiter "}"
+#delimiter "\\"
+#delimiter "\""
+#delimiter "."
+#delimiter "#"
+
+#whitespace "\n"
+#whitespace "\r"
+#whitespace "\t"
+#whitespace " "
+
+<root>							::= <fileScope>*;
+// SJM 789. Add support for comments to intermediary file.
+<preskip>                       ::= "#" <*> "\n";
+<noskip>						::= "\"" <*stringEscape> "\"";
+<stringEscape>					::= "\\\\" | "\\\"";
+
+<fileScope>						::= <package> | <table> | <element> | <connector> | <foreignKey>;
+
+<package:PACKAGE>				::= "Package" "{" <packageScope>* <packageName> <packageScope>* "}";
+<packageScope>					::= <fileScope> | <tag> | <scope> | <alias> | <author>
+								| <stereotype> | <version> | <namespaceroot> | <notes>
+								| <xref>;
+// SJM. This allows for a package path to be generated in or out of quotes.
+// In to handle any path thrown at it.  Out to handle the packagePath macro
+// without any extra processing needed.
+<packageName>					::= "name" "=" <qualifiedName>;
+<qualifiedName>					::= <namePartString> ("." <namePartString>)*
+								| <:NAMEPART> ("." <:NAMEPART>)*;
+<namePartString>				::= "\"" <*stringEscape:NAMEPART> "\"";
+
+<element:ELEMENT>				::= <elementName:TYPE> "{" (<elementPart> | <elementBody>)* "}";
+<elementName>					::= "Class"
+								| "Interface"
+								| "Actor"
+								| "Object"
+								| "Activity"
+								| "Collaboration"
+								| "Part"
+								| "Port"
+								| "Object"
+								| "UseCase"
+								| "Component"
+								| "Node"
+								| "Sequence"
+								| "Boundary"
+								| "GUIElement"
+								| "State"
+								| "StateNode"
+								| "Synchronization"
+								| "Requirement"
+								| "Decision"
+								| "Event"
+								| "Association"
+								| "Change"
+								| "Issue"
+								| "Iteration"
+								| "EntryPoint"
+								| "ExitPoint"
+								| "ExpansionNode"
+								| "Parameter"
+								| "ActionPin"
+								| "UMLDiagram"
+								| "DiagramFrame"
+								| "InteractionOccurrence"
+								| "InteractionFragment"
+								| "MessageEndpoint"
+								| "InteractionState"
+								| "Action"
+								| "ActivityPartition"
+								| "DeploymentSpecification"
+								| "ActivityRegion"
+								| "InterruptibleActivityRegion"
+								| "ExpansionRegion"
+								| "ExceptionHandler"
+								| "TimeLine"
+								| "CollaborationOccurrence"
+								| "RequiredInterface"
+								| "ProvidedInterface"
+								| "ExposedInterface"
+								| "ActivityParameter"
+								| "Constraint"
+								| "ObjectNode"
+								| "Feature"
+								// SJM 841:C09014074. Added missing element types.
+								| "StateMachine"
+ 								| "Trigger"
+								| "ExecutionEnvironment"
+								// SJM 851:F09110626. I assume PrimitiveType and DataType should be creatable from a transformation.
+ 								| "PrimitiveType"
+								| "DataType"
+								// NFC:900 F10070776 - added Risk
+								| "Risk"
+								// NFC:900 F10101642 - added Task
+								| "Task"
+								// SJM C12109909.
+								| "Enumeration"
+								// SZ C12111114. To support Template Parameter Substitution.
+								| "TemplateParameterSubstitution"
+								;
+
+<elementBody:BODY>				::= (<attribute> | <operation> | <constraint> | <scenario>
+								| <requirement> | <element>)+;
+
+<elementPart>					::= <name> | <stereotype> | <author> | <scope> | <alias>
+								| <phase> | <version> | <notes> | <abstract> | <status>
+								| <complexity> | <language> | <keyword> | <isroot> | <isleaf>
+								| <isSpecification> | <isActive> | <multiplicity> | <tag> | <xref>
+								| <parent> | <connector> | <classifier> | <header> | <import>
+								| <filename> | <persistence> | <cardinality> | <visibility>
+								| <concurrency> | <elementTemplate>;
+
+<elementTemplate:TEMPLATE>      ::= <Parameter>+ | <arguments>;
+
+<connector:CONNECTOR>			::= <connectorName:TYPE> "{" <connectorBody> "}";
+<connectorName>					::= "Association"
+								| "Aggregation"
+								| "Dependency"
+								| "Realisation"
+								| "Realization" // RXU C17026647: Support the connect type Realization
+								| "NoteLink"
+								| "Generalization"
+								| "Uses"
+								// SJM 830:C08043041. Add UseCase connector.
+								| "UseCase"
+								| "ERLink"
+								| "Sequence"
+								| "Collaboration"
+								| "Instantiation"
+								| "StateFlow"
+								| "ObjectFlow"
+								| "InterruptFlow"
+								| "Nesting"
+								| "Connector"
+								| "Package"
+								| "Manifest"
+								| "Deployment"
+								| "Assembly"
+								| "Interface"
+								| "Delegate"
+								| "ControlFlow"
+								// SJM 832:C08073374. Add InformationFlow connector.
+                                | "InformationFlow"
+								// SZ C12111114. Add TemplateBinding/Abstration/Substitution/Usage connector type.
+								| "TemplateBinding"
+								| "Abstraction"
+								| "Substitution"
+								| "Usage"
+								;
+								
+// SZ C12111116. Originally <TemplateParameterSubstitution> should be after connector Source/Target end and that is not flexible.
+//				 Moved it into <connectorPart> in order to remove this ordering restriction so that it can be anywhere within <connectorBody> 
+<connectorBody>					::= <connectorPart>*
+								(	<connectorSourceEnd> <connectorPart>* <connectorTargetEnd> 
+									| <connectorTargetEnd> <connectorPart>* <connectorSourceEnd> )
+								<connectorPart>*;
+
+// SZ C12111116. Added <AssociationClass> to handle AssociationClass on transformation and moved <TemplateParameterSubstitution> here from <connectorBody>.
+// SZ C12111114. Add support to Template Parameter Substitution.
+<connectorPart>					::= <connectorProperty>
+								| <TemplateParameterSubstitution> // SZ C12111114. Added support to Template Parameter Substitution.
+								| <AssociationClass>;
+
+//SJM 810:C07030768. Added alias.
+// SZ C12111116. Renamed it from <connectorPart> to <connectorProperty>.
+<connectorProperty>				::= <name> | <notes> | <direction> | <stereotype>
+								| <xref> | <tag> | <objectflow> | <alias>;
+
+<connectorSourceEnd:SOURCE>		::= "Source" <connectorEnd>;
+<connectorTargetEnd:TARGET>		::= "Target" <connectorEnd>;
+<connectorEnd>					::= "{" <connectorEndPart>* "}";
+// SJM 810:C07010545. Added handling of connector end properties to transform.
+//SJM 810:C07030768. Added alias.
+<connectorEndPart>				::= <xref> | <guid> | <role> | <notes> | <scope>
+								| <aggregation> | <access> | <containment>
+								| <multiplicity> | <ordered> | <tag> | <stereotype>
+								| <membertype> | <qualifier> | <allowduplicates>
+								| <changeable> | <constraint_> | <navigability>
+								| <derived> | <union> | <owned> | <alias>;
+
+// SZ C12111114. To support Template Parameter Substitution.								
+<TemplateParameterSubstitution:PARAMETER_SUBSTITUTION> ::= "TemplateParameterSubstitution" "{" <TemplateParameterSubstitutionBody> "}";
+<TemplateParameterSubstitutionBody>			::= <TemplateParameterSubstitutionFormal> <TemplateParameterSubstitutionActual> 
+												| <TemplateParameterSubstitutionActual> <TemplateParameterSubstitutionFormal>;
+<TemplateParameterSubstitutionFormal:FORMAL> ::= "Formal" "{" <TemplateParameterSubstitutionPart>* "}"; 
+<TemplateParameterSubstitutionActual:ACTUAL> ::= "Actual" "{" <TemplateParameterSubstitutionPart>* "}"; 
+<TemplateParameterSubstitutionPart>			 ::= <xref> | <classifier> | <name>;
+
+// SZ C12111116. Added rule to handle AssociationClass when doing transformation.
+<AssociationClass:ASSOCIATIONCLASS>		::= "AssociationClass" "{" (<xref> | <classifier>) "}" ;
+
+<attribute:ATTRIBUTE>			::= "Attribute" "{" <attributeScope>* "}";
+// SJM 810:C07010582. Added handling of classifiers to transform.
+<attributeScope>				::= <stereotype> | <type> | <name> | <scope> | <tag>
+								| <xref> | <alias> | <default> | <notes> | <collection>
+								| <constant> | <container> | <containment> | <derived>
+								| <static> | <volatile> | <lowerbound> | <upperbound>
+                                | <ordered> | <classifier>;
+
+<constraint:CONSTRAINT>			::= "Constraint" "{" <constraintScope>* "}";
+<constraintScope>				::= <name> | <type> | <notes> | <status> | <weight>;
+
+<operation:METHOD>				::= "Operation" "{" <operationScope>* "}";
+<operationScope>				::= <opDecl> | <code> | <notes> | <xref>;
+// SJM 810:C07010582. Added handling of classifiers to transform.
+<opDecl:DECLARATION>			::= (<name> | <stereotype> | <parameter> | <type> | <scope>
+								| <tag> | <abstract> | <static> | <constant> | <isQuery>
+								| <pure> | <alias> | <behaviour> | <returnarray>
+                                | <classifier>)+;
+
+<parameter:PARAMETER>			::= "Parameter" "{" <parameterScope>* "}";
+// SJM 810:C07010582. Added handling of classifiers to transform.
+//SJM 810:C07030768. Added alias.
+// PR & SZ C12111107 - Added constraint
+<parameterScope>				::= <name> | <type> | <kind> | <fixed> | <tag>
+								| <notes> | <default> | <stereotype>  | <classifier> | <alias> | <constraint_>;
+
+<parent:PARENT>					::= "Parent" "{" <parentScope>* "}";
+<parentScope>					::= <name> | <type> | <scope>;
+
+<requirement:CONSTRAINT>		::= "Requirement" "{" <requirementScope>* "}";
+<requirementScope>				::= <difficulty> | <name> | <notes> | <priority> | <stability>
+								| <status> | <type>;
+
+<scenario:SCENARIO>				::= "Scenario" "{" <scenarioScope>* "}";
+<scenarioScope>					::= <evalue> | <name> | <notes> | <type>;
+
+// SJM 789. Allow setting memo tags.
+<tag:TAG>						::= "Tag" "{" (<name> | <value> | <"memo":MEMO> | <notes>)* "}";
+
+<xref:XREF>						::= "XRef" <xrefBody>;
+<xrefBody>						::= "{" (<namespace> | <name> | <source>)* "}";
+<classifierBody:CLASSIFIER>		::= <xrefbody>;
+
+///////////////////////////////////////////////////////////////////////////////
+// Simple rules
+<abstract>			::= "abstract"			"=" "\"" <*stringEscape:abstract> "\"";
+<access>			::= "access"			"=" "\"" <*stringEscape:access> "\"";
+<aggregation>		::= "aggregation"		"=" "\"" <*stringEscape:aggregation> "\"";
+<alias>				::= "alias"				"=" "\"" <*stringEscape:alias> "\"";
+<allowduplicates>	::=	"allowduplicates"	"=" "\"" <*stringEscape:allowduplicates> "\"";
+<arguments>			::= "arguments"			"=" "\"" <*stringEscape:arguments> "\"";
+<author>			::= "author"			"=" "\"" <*stringEscape:author> "\"";
+<behaviour>			::= "behavior"			"=" "\"" <*stringEscape:behavior> "\""; // SJM 798:C06090116. Use US spelling
+<cardinality>		::= "cardinality"		"=" "\"" <*stringEscape:cardinality> "\"";
+<changeable>		::= "changeable"		"=" "\"" <*stringEscape:changeable> "\"";
+<classifier>		::= "classifier"	(	"=" "\"" <*stringEscape:classifier> "\"" | <classifierBody>	);
+<code>				::= "code"				"=" "\"" <*stringEscape:code> "\"";
+<constant>			::= "constant"			"=" "\"" <*stringEscape:constant> "\"";
+<constraint_>		::= "constraint"		"=" "\"" <*stringEscape:constraint> "\"";
+<container>			::= "container"			"=" "\"" <*stringEscape:container> "\"";
+<collection>		::= "collection"		"=" "\"" <*stringEscape:collection> "\"";
+<concurrency>		::= "concurrency"		"=" "\"" <*stringEscape:concurrency> "\"";
+<containment>		::= "containment"		"=" "\"" <*stringEscape:containment> "\"";
+<complexity>		::= "complexity"		"=" "\"" <*stringEscape:complexity> "\"";
+<default>			::= "default"			"=" "\"" <*stringEscape:default> "\"";
+<difficulty>		::= "difficulty"		"=" "\"" <*stringEscape:difficulty> "\"";
+<direction>			::= "direction"			"=" "\"" <*stringEscape:direction> "\"";
+<derived>			::= "derived"			"=" "\"" <*stringEscape:derived> "\"";
+<evalue>			::= "evalue"			"=" "\"" <*stringEscape:evalue> "\"";
+<filename>			::= "filename"			"=" "\"" <*stringEscape:filename> "\"";
+<fixed>				::= "fixed"				"=" "\"" <*stringEscape:fixed> "\"";
+<guid>				::= "guid"				"=" "\"" <*stringEscape:guid> "\"";
+<header>			::= "header"			"=" "\"" <*stringEscape:header> "\"";
+<import>			::= "import"			"=" "\"" <*stringEscape:import> "\"";
+<isactive>			::= "isactive"			"=" "\"" <*stringEscape:isactive> "\"";
+<isleaf>			::= "isleaf"			"=" "\"" <*stringEscape:isleaf> "\"";
+<isroot>			::= "isroot"			"=" "\"" <*stringEscape:isroot> "\"";
+<isquery>			::= "isquery"			"=" "\"" <*stringEscape:isquery> "\"";
+<isspecification>	::= "isspecification"	"=" "\"" <*stringEscape:isspecification> "\"";
+<language>			::= "language"			"=" "\"" <*stringEscape:language> "\"";
+<length>			::= "length"			"=" "\"" <*stringEscape:length> "\"";
+<kind>				::= "kind"				"=" "\"" <*stringEscape:kind> "\"";
+<keyword>			::= "keyword"			"=" "\"" <*stringEscape:keyword> "\"";
+<lowerbound>		::= "lowerbound"		"=" "\"" <*stringEscape:lowbound> "\"";
+<membertype>		::= "membertype"		"=" "\"" <*stringEscape:membertype> "\"";
+<multiplicity>		::= "multiplicity"		"=" "\"" <*stringEscape:multiplicity> "\"";
+<name>				::= "name"				"=" "\"" <*stringEscape:name> "\"";
+<namespace>			::= "namespace"			"=" "\"" <*stringEscape:namespace> "\"";
+<namespaceroot>		::= "namespaceroot"		"=" "\"" <*stringEscape:namespaceroot> "\"";
+<navigability>		::= "navigability"		"=" "\"" <*stringEscape:navigability> "\"";
+<nullable>		    ::= "nullable"		    "=" "\"" <*stringEscape:nullable> "\"";
+<notes>				::= "notes"				"=" "\"" <*stringEscape:note> "\"";
+<objectflow>        ::= "objectflow"		"=" "\"" <*stringEscape:objectflow> "\"";
+<ordered>			::= "ordered"			"=" "\"" <*stringEscape:ordered> "\"";
+<owned>				::= "owned"				"=" "\"" <*stringEscape:owned> "\"";
+<persistence>		::= "persistence"		"=" "\"" <*stringEscape:persistence> "\"";
+<precision>			::= "precision"			"=" "\"" <*stringEscape:precision> "\"";
+<priority>			::= "priority"			"=" "\"" <*stringEscape:priority> "\"";
+<pure>				::= "pure"				"=" "\"" <*stringEscape:pure> "\"";
+<phase>				::= "phase"				"=" "\"" <*stringEscape:phase> "\"";
+<qualifier>			::= "qualifier"			"=" "\"" <*stringEscape:qualifier> "\"";
+<returnarray>		::= "returnarray"		"=" "\"" <*stringEscape:returnarray> "\"";
+<role>				::= "role"				"=" "\"" <*stringEscape:role> "\"";
+<scale>				::= "scale"				"=" "\"" <*stringEscape:scale> "\"";
+<scope>				::= "scope"				"=" "\"" <*stringEscape:scope> "\"";
+<source>			::= "source"			"=" "\"" <*stringEscape:source> "\"";
+<stability>			::= "stability"			"=" "\"" <*stringEscape:stability> "\"";
+<status>			::= "status"			"=" "\"" <*stringEscape:status> "\"";
+<static>			::= "static"			"=" "\"" <*stringEscape:static> "\"";
+<stereotype>		::= "stereotype"		"="	"\"" <*stringEscape:stereotype> "\""
+											(",""\"" <*stringEscape:stereotype> "\"")*;
+<type>				::= "type"				"=" "\"" <*stringEscape:type> "\"";
+<union>				::= "union"				"=" "\"" <*stringEscape:union> "\"";
+<upperbound>		::= "upperbound"		"=" "\"" <*stringEscape:highbound> "\"";
+<value>				::= "value"				"=" "\"" <*stringEscape:value> "\"";
+<version>			::= "version"			"=" "\"" <*stringEscape:version> "\"";
+<visibility>		::= "visibility"		"=" "\"" <*stringEscape:visibility> "\"";
+<volatile>			::= "volatile"			"=" "\"" <*stringEscape:volatile> "\"";
+<weight>			::= "weight"			"=" "\"" <*stringEscape:weight> "\"";
+
+///////////////////////////////////////////////////////////////////////////////
+// Support for tables directly in the grammar.
+<table:ELEMENT>					::= <"Table":TYPE="Class"> <tableRest>;
+<tableRest>						::= "{" <tableStereotype> (<elementPart> | <tableBodyScope> | <xref> | <foreignKey> | <connector>)* <tableStereotype> "}";
+<tableStereotype:DECLARATION>	::= <"":STEREOTYPE="table">;
+<tableDeclScope:DECLARATION>	::= (<name> | <language>)+;
+// SJM 810:C06120322. Allow any operation so that we can create index operations etc.
+<tableBodyScope:BODY>			::= (<Column> | <primaryKey> | <operation>)+;
+
+<primaryKey:PRIMARYKEY>			::= "PrimaryKey" "{" <primaryKeyScope>* "}";
+<primaryKeyScope>				::= <column> | <name>;
+<column:ATTRIBUTE>				::= "Column" "{" <"":STEREOTYPE="column"> <columnScope>* "}";
+<columnScope>					::= <stereotype> | <type> | <name> | <default> | <alias>
+								| <notes> | <isPrimaryKey> | <notNull> | <unique>
+								| <autonumber> | <tag> | <container> | <lowerBound>
+								| <upperBound> | <volatile> | <precision> | <scale>
+								| <scope> | <length>;
+
+<isPrimaryKey>					::= <"primaryKey":PRIMARYKEY>;
+<notNull>						::= <"notNull":NOTNULL>;
+<unique>						::= <"unique":STATIC>;
+<startNum>						::= "startnum" "=" <"":VALUE="StartNum="> "\"" <*stringEscape:value> "\"" <"":VALUE=";">;
+<increment>						::= "increment" "=" <"":VALUE="Increment="> "\"" <*stringEscape:value> "\"" <"":VALUE=";">
+								| <"":VALUE="Increment=1;">;
+
+<autonumber:TAG>				::= <"autonumber":NAME="property"> <"":VALUE="AutoNum=1;"> "{" <autonumberBody> "}";
+<autonumberBody>				::= <startNum> <increment> | <increment> <"":VALUE="StartNum=0">;
+// SJM 810:C06120325. Tagged values are already allowed by the grammar, this adds a special predefined tag.
+<cascade:TAG>					::= <"cascade":NAME="property"> "=" <cascadeBody>;
+<cascadeBody>					::= <cascadeDelete> ("," <cascadeUpdate> | <"":VALUE="Update Cascade=0;">)
+								| <cascadeUpdate> ("," <cascadeDelete> | <"":VALUE="Delete Cascade=0;">);
+<cascadeDelete>					::= "\"" <"delete":VALUE="Delete Cascade=1;"> "\"";
+<cascadeUpdate>					::= "\"" <"update":VALUE="Update Cascade=1;"> "\"";
+
+// SJM 789. Set the "FK" stereotype on the connector.
+<foreignKey:CONNECTOR>			::= <"ForeignKey":TYPE="FOREIGNKEY"> "{" (<connectorPart>+ | <FKSource> | <FKTarget> | <cascade>)+ <"":STEREOTYPE="FK">"}";
+<FKSource:SOURCE>				::= "Source" <FKEnd>;
+<FKTarget:TARGET>				::= "Target" <FKEnd>;
+<FKEnd>							::= "{" (<connectorEndPart>+ | <column> | <name> | <nullable>)+ "}";  

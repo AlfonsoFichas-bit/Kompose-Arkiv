@@ -1,0 +1,129 @@
+=== t_objecttypes ===
+Object_Type | Description | DesignObject | ImageID
+Action | Action | True | 8
+ActionPin | ActionPin | True | 8
+Activity | Activity | False | 21
+ActivityParameter | ActivityParameter | True | 8
+ActivityPartition | ActivityPartition | True | 8
+ActivityRegion | ActivityRegion | True | 8
+Actor | Actor | False | 6
+Artifact | UML Artifact | True | 8
+Association | Association | False | 0
+Boundary | Boundary | False | 0
+CentralBufferNode | CentralBufferNode | True | 8
+Change | Change | True | 19
+Class | Class | True | 5
+Collaboration | Collaboration | False | 7
+CollaborationOccurrence | CollaborationOccurrence | True | 8
+Comment | Comment | True | 8
+Component | Component | True | 10
+ConditionalNode | ConditionalNode | True | 8
+Constraint | Constraint | True | 8
+DataStore | DataStore | True | 8
+DataType | DataType | True | 8
+Decision | Decision | False | 0
+DeploymentSpecification | DeploymentSpecification | True | 8
+Device | Device | True | 8
+DiagramFrame | DiagramFrame | True | 8
+Entity | Entity | False | 5
+EntryPoint | UML Entry Point | True | 8
+Enumeration | Enumeration | True | 8
+Event | Event | False | 0
+ExceptionHandler | ExceptionHandler | True | 8
+ExecutionEnvironment | ExecutionEnvironment | True | 8
+ExitPoint | UML Exit Point | True | 8
+ExpansionNode | UML Expansion Node | True | 8
+ExpansionRegion | ExpansionRegion | True | 8
+Feature | Feature | True | 8
+GUIElement | User interface object | True | 16
+InformationItem | InformationItem | True | 8
+Interaction | Interaction | True | 8
+InteractionFragment | InteractionFragment | True | 8
+InteractionOccurrence | InteractionOccurrence | True | 8
+InteractionState | InteractionState | True | 8
+Interface | Interface | False | 8
+InterruptibleActivityRegion | InterruptibleActivityRegion | True | 8
+Issue | Issue | True | 19
+Label | Label | False | 0
+LoopNode | LoopNode | True | 8
+MergeNode | MergeNode | True | 8
+MessageEndpoint | MessageEndpoint | True | 8
+Node | Node | True | 9
+Note | Note | False | 0
+Object | Object | False | 5
+ObjectNode | ObjectNode | True | 8
+Package | Package | True | 4
+Parameter | UML Activity Parameter | True | 8
+Part | Part | True | 8
+Port | UML Port | True | 8
+PrimitiveType | PrimitiveType | True | 8
+ProtocolStateMachine | ProtocolStateMachine | True | 8
+ProvidedInterface | ProvidedInterface | True | 8
+Region | Region | True | 8
+Report | System report | True | 17
+RequiredInterface | RequiredInterface | True | 8
+Requirement | Requirement | True | 19
+Risk | Risk | True | 8
+Screen | Interface Screen | True | 11
+Sequence | Sequence | False | 0
+Signal | Signal | True | 8
+State | State Chart Object | True | 20
+StateMachine | StateMachine | True | 8
+StateNode | Start End State | False | 59
+Synchronization | Synchronization | False | 0
+Task | Task | True | 8
+Text | Text | False | 0
+TimeLine | TimeLine | True | 8
+Trigger | Trigger | True | 8
+UMLDiagram | UML Diagram | True | 8
+UseCase | UseCase | False | 7
+User | User | False | 0
+=== t_diagramtypes ===
+Diagram_Type | Name | Package_ID
+Activity | Activity | 1
+Analysis | Analysis | 1
+Collaboration | Collaboration | 1
+Component | Component | 1
+CompositeStructure | CompositeStructure | 1
+Custom | Custom | 1
+Deployment | Deployment | 1
+InteractionOverview | InteractionOverview | 1
+Logical | Logical View | 1
+Object | Object | 1
+Package | Package | 1
+Sequence | Sequence | 1
+Statechart | Statechart | 1
+Timing | Timing | 1
+Use Case | Use Case View | 1
+=== t_connectortypes ===
+Connector_Type | Description
+Abstraction | Abstraction
+Aggregation | Aggregation
+Assembly | Assembly
+Association | Association
+Collaboration | Collaboration
+CommunicationPath | CommunicationPath
+Connector | Composite Connector
+ControlFlow | ControlFlow
+Delegate | Delegate
+Dependency | Dependency
+Deployment | Deployment
+ERLink | ERLink
+Extension | Extension
+Generalization | Generalization
+InformationFlow | InformationFlow
+Instantiation | Instantiation
+InterruptFlow | InterruptFlow
+Manifest | Manifest
+Nesting | Nesting
+NoteLink | NoteLink
+ObjectFlow | ObjectFlow
+Package | Package
+ProtocolConformance | ProtocolConformance
+ProtocolTransition | ProtocolTransition
+Realisation | Realisation
+Sequence | Sequence
+StateFlow | StateFlow
+Substitution | Substitution
+Usage | Usage
+UseCase | UseCase

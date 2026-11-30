@@ -1,0 +1,594 @@
+<?xml version="1.0"  encoding="windows-1252"?>
+<SharedTables>
+<Header>
+-- -------------------------------------
+-- MySQL Server Shared Repository script.
+--
+-- Current repository: `%main%`.
+-- External repository: `%shared%`.
+-- 
+-- -------------------------------------
+-- Summary.
+%summary%
+-- -------------------------------------
+</Header>
+<UseDatabase>
+USE `%main%`;
+</UseDatabase>
+<Tables>
+<Table name="t_authors">
+-- -------------------------------------
+-- Create Table: t_authors
+-- -------------------------------------
+CREATE TABLE IF NOT EXISTS `%shared%`.`t_authors` (
+  `AuthorName` varchar(255) NOT NULL,
+  `Roles` varchar(255) DEFAULT NULL,
+  `Notes` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`AuthorName`)
+) ENGINE=InnoDB;
+INSERT INTO `%shared%`.`t_authors` SELECT * FROM `%main%`.`t_authors`;
+</Table>
+<Link name="t_authors">
+-- -------------------------------------
+-- Rename Table and Create View: t_authors
+-- -------------------------------------
+RENAME TABLE `%main%`.`t_authors` TO `%main%`.`t_authors_bak`;
+CREATE OR REPLACE VIEW `%main%`.`t_authors` AS SELECT * FROM `%shared%`.`t_authors`;
+</Link>
+<Table name="t_clients">
+-- -------------------------------------
+-- Create Table: t_clients
+-- -------------------------------------
+CREATE TABLE IF NOT EXISTS `%shared%`.`t_clients` (
+  `Name` varchar(255) NOT NULL,
+  `Organisation` varchar(255) DEFAULT NULL,
+  `Phone1` varchar(50) DEFAULT NULL,
+  `Phone2` varchar(50) DEFAULT NULL,
+  `Mobile` varchar(50) DEFAULT NULL,
+  `Fax` varchar(50) DEFAULT NULL,
+  `Email` varchar(50) DEFAULT NULL,
+  `Roles` varchar(255) DEFAULT NULL,
+  `Notes` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`Name`)
+) ENGINE=InnoDB;
+INSERT INTO `%shared%`.`t_clients` SELECT * FROM `%main%`.`t_clients`;
+</Table>
+<Link name="t_clients">
+-- -------------------------------------
+-- Rename Table and Create View: t_clients
+-- -------------------------------------
+RENAME TABLE `%main%`.`t_clients` TO `%main%`.`t_clients_bak`;
+CREATE OR REPLACE VIEW `%main%`.`t_clients` AS SELECT * FROM `%shared%`.`t_clients`;
+</Link>
+<Table name="t_complexitytypes">
+-- -------------------------------------
+-- Create Table: t_complexitytypes
+-- -------------------------------------
+CREATE TABLE IF NOT EXISTS `%shared%`.`t_complexitytypes` (
+  `Complexity` varchar(50) NOT NULL,
+  `NumericWeight` int(11) NOT NULL DEFAULT '0',
+  PRIMARY KEY (`Complexity`),
+  INDEX `ix_complexitytypes_NumericWeight` (`NumericWeight`)
+) ENGINE=InnoDB;
+INSERT INTO `%shared%`.`t_complexitytypes` SELECT * FROM `%main%`.`t_complexitytypes`;
+</Table>
+<Link name="t_complexitytypes">
+-- -------------------------------------
+-- Rename Table and Create View: t_complexitytypes
+-- -------------------------------------
+RENAME TABLE `%main%`.`t_complexitytypes` TO `%main%`.`t_complexitytypes_bak`;
+CREATE OR REPLACE VIEW `%main%`.`t_complexitytypes` AS SELECT * FROM `%shared%`.`t_complexitytypes`;
+</Link>
+<Table name="t_constrainttypes">
+-- -------------------------------------
+-- Create Table: t_constrainttypes
+-- -------------------------------------
+CREATE TABLE IF NOT EXISTS `%shared%`.`t_constrainttypes` (
+  `Constraint` varchar(16) NOT NULL,
+  `Description` varchar(50) DEFAULT NULL,
+  `Notes` text,
+  PRIMARY KEY (`Constraint`)
+) ENGINE=InnoDB;
+INSERT INTO `%shared%`.`t_constrainttypes` SELECT * FROM `%main%`.`t_constrainttypes`;
+</Table>
+<Link name="t_constrainttypes">
+-- -------------------------------------
+-- Rename Table and Create View: t_constrainttypes
+-- -------------------------------------
+RENAME TABLE `%main%`.`t_constrainttypes` TO `%main%`.`t_constrainttypes_bak`;
+CREATE OR REPLACE VIEW `%main%`.`t_constrainttypes` AS SELECT * FROM `%shared%`.`t_constrainttypes`;
+</Link>
+<Table name="t_datatypes">
+-- -------------------------------------
+-- Create Table: t_datatypes
+-- -------------------------------------
+CREATE TABLE IF NOT EXISTS `%shared%`.`t_datatypes` (
+  `Type` varchar(50) NOT NULL,
+  `ProductName` varchar(50) NOT NULL,
+  `DataType` varchar(50) NOT NULL,
+  `Size` int(11) DEFAULT NULL,
+  `MaxLen` int(11) DEFAULT NULL,
+  `MaxPrec` int(11) DEFAULT NULL,
+  `MaxScale` int(11) DEFAULT '0',
+  `DefaultLen` int(11) DEFAULT NULL,
+  `DefaultPrec` int(11) DEFAULT NULL,
+  `DefaultScale` int(11) DEFAULT NULL,
+  `User` int(11) DEFAULT NULL,
+  `PDATA1` varchar(255) DEFAULT NULL,
+  `PDATA2` varchar(255) DEFAULT NULL,
+  `PDATA3` varchar(255) DEFAULT NULL,
+  `PDATA4` varchar(255) DEFAULT NULL,
+  `HasLength` varchar(50) DEFAULT NULL,
+  `GenericType` varchar(255) DEFAULT NULL,
+  `DatatypeID` int(11) NOT NULL AUTO_INCREMENT,
+  PRIMARY KEY (`DatatypeID`),
+  INDEX `ix_datatypes_ProductName` (`ProductName`),
+  INDEX `ix_datatypes_Datatype` (`Datatype`)
+) ENGINE=InnoDB;
+INSERT INTO `%shared%`.`t_datatypes` SELECT * FROM `%main%`.`t_datatypes`;
+</Table>
+<Link name="t_datatypes">
+-- -------------------------------------
+-- Rename Table and Create View: t_datatypes
+-- -------------------------------------
+RENAME TABLE `%main%`.`t_datatypes` TO `%main%`.`t_datatypes_bak`;
+CREATE OR REPLACE VIEW `%main%`.`t_datatypes` AS SELECT * FROM `%shared%`.`t_datatypes`;
+</Link>
+<Table name="t_ecf">
+-- -------------------------------------
+-- Create Table: t_ecf
+-- -------------------------------------
+CREATE TABLE IF NOT EXISTS `%shared%`.`t_ecf` (
+  `ECFID` varchar(12) NOT NULL,
+  `Description` varchar(50) DEFAULT NULL,
+  `Weight` double NOT NULL DEFAULT '1',
+  `Value` double DEFAULT NULL,
+  `Notes` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`ECFID`),
+  INDEX `ix_ecf_Weight` (`Weight`)
+) ENGINE=InnoDB;
+INSERT INTO `%shared%`.`t_ecf` SELECT * FROM `%main%`.`t_ecf`;
+</Table>
+<Link name="t_ecf">
+-- -------------------------------------
+-- Rename Table and Create View: t_ecf
+-- -------------------------------------
+RENAME TABLE `%main%`.`t_ecf` TO `%main%`.`t_ecf_bak`;
+CREATE OR REPLACE VIEW `%main%`.`t_ecf` AS SELECT * FROM `%shared%`.`t_ecf`;
+</Link>
+<Table name="t_efforttypes">
+-- -------------------------------------
+-- Create Table: t_efforttypes
+-- -------------------------------------
+CREATE TABLE IF NOT EXISTS `%shared%`.`t_efforttypes` (
+  `EffortType` varchar(12) NOT NULL,
+  `Description` varchar(255) DEFAULT NULL,
+  `NumericWeight` double NOT NULL DEFAULT '0',
+  `Notes` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`EffortType`),
+  INDEX `ix_efforttypes_NumericWeight` (`NumericWeight`)
+) ENGINE=InnoDB;
+INSERT INTO `%shared%`.`t_efforttypes` SELECT * FROM `%main%`.`t_efforttypes`;
+</Table>
+<Link name="t_efforttypes">
+-- -------------------------------------
+-- Rename Table and Create View: t_efforttypes
+-- -------------------------------------
+RENAME TABLE `%main%`.`t_efforttypes` TO `%main%`.`t_efforttypes_bak`;
+CREATE OR REPLACE VIEW `%main%`.`t_efforttypes` AS SELECT * FROM `%shared%`.`t_efforttypes`;
+</Link>
+<Table name="t_glossary">
+-- -------------------------------------
+-- Create Table: t_glossary
+-- -------------------------------------
+CREATE TABLE IF NOT EXISTS `%shared%`.`t_glossary` (
+  `Term` varchar(255) NOT NULL,
+  `Type` varchar(255) DEFAULT NULL,
+  `Meaning` text,
+  `GlossaryID` int(11) NOT NULL AUTO_INCREMENT,
+  PRIMARY KEY (`Term`),
+  INDEX `ix_glossary_GlossaryID` (`GlossaryID`)
+) ENGINE=InnoDB;
+INSERT INTO `%shared%`.`t_glossary` SELECT * FROM `%main%`.`t_glossary`;
+</Table>
+<Link name="t_glossary">
+-- -------------------------------------
+-- Rename Table and Create View: t_glossary
+-- -------------------------------------
+RENAME TABLE `%main%`.`t_glossary` TO `%main%`.`t_glossary_bak`;
+CREATE OR REPLACE VIEW `%main%`.`t_glossary` AS SELECT * FROM `%shared%`.`t_glossary`;
+</Link>
+<Table name="t_mainttypes">
+-- -------------------------------------
+-- Create Table: t_mainttypes
+-- -------------------------------------
+CREATE TABLE IF NOT EXISTS `%shared%`.`t_mainttypes` (
+  `MaintType` varchar(12) NOT NULL,
+  `Description` varchar(50) DEFAULT NULL,
+  `NumericWeight` double NOT NULL DEFAULT '1',
+  `Notes` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`MaintType`),
+  INDEX `ix_mainttypes_NumericWeight` (`NumericWeight`)
+) ENGINE=InnoDB;
+INSERT INTO `%shared%`.`t_mainttypes` SELECT * FROM `%main%`.`t_mainttypes`;
+</Table>
+<Link name="t_mainttypes">
+-- -------------------------------------
+-- Rename Table and Create View: t_mainttypes
+-- -------------------------------------
+RENAME TABLE `%main%`.`t_mainttypes` TO `%main%`.`t_mainttypes_bak`;
+CREATE OR REPLACE VIEW `%main%`.`t_mainttypes` AS SELECT * FROM `%shared%`.`t_mainttypes`;
+</Link>
+<Table name="t_metrictypes">
+-- -------------------------------------
+-- Create Table: t_metrictypes
+-- -------------------------------------
+CREATE TABLE IF NOT EXISTS `%shared%`.`t_metrictypes` (
+  `Metric` varchar(12) NOT NULL,
+  `Description` varchar(50) DEFAULT NULL,
+  `NumericWeight` double NOT NULL DEFAULT '1',
+  `Notes` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`Metric`),
+  INDEX `ix_metrictypes_NumericWeight` (`NumericWeight`)
+) ENGINE=InnoDB;
+INSERT INTO `%shared%`.`t_metrictypes` SELECT * FROM `%main%`.`t_metrictypes`;
+</Table>
+<Link name="t_metrictypes">
+-- -------------------------------------
+-- Rename Table and Create View: t_metrictypes
+-- -------------------------------------
+RENAME TABLE `%main%`.`t_metrictypes` TO `%main%`.`t_metrictypes_bak`;
+CREATE OR REPLACE VIEW `%main%`.`t_metrictypes` AS SELECT * FROM `%shared%`.`t_metrictypes`;
+</Link>
+<Table name="t_problemtypes">
+-- -------------------------------------
+-- Create Table: t_problemtypes
+-- -------------------------------------
+CREATE TABLE IF NOT EXISTS `%shared%`.`t_problemtypes` (
+  `ProblemType` varchar(12) NOT NULL,
+  `Description` varchar(255) DEFAULT NULL,
+  `NumericWeight` double NOT NULL DEFAULT '1',
+  `Notes` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`ProblemType`),
+  INDEX `ix_problemtypes_NumericWeight` (`NumericWeight`)
+) ENGINE=InnoDB;
+INSERT INTO `%shared%`.`t_problemtypes` SELECT * FROM `%main%`.`t_problemtypes`;
+</Table>
+<Link name="t_problemtypes">
+-- -------------------------------------
+-- Rename Table and Create View: t_problemtypes
+-- -------------------------------------
+RENAME TABLE `%main%`.`t_problemtypes` TO `%main%`.`t_problemtypes_bak`;
+CREATE OR REPLACE VIEW `%main%`.`t_problemtypes` AS SELECT * FROM `%shared%`.`t_problemtypes`;
+</Link>
+<Table name="t_propertytypes">
+-- -------------------------------------
+-- Create Table: t_propertytypes
+-- -------------------------------------
+CREATE TABLE IF NOT EXISTS `%shared%`.`t_propertytypes` (
+  `Property` varchar(50) NOT NULL,
+  `Description` varchar(50) DEFAULT NULL,
+  `Notes` text,
+  PRIMARY KEY (`Property`)
+) ENGINE=InnoDB;
+INSERT INTO `%shared%`.`t_propertytypes` SELECT * FROM `%main%`.`t_propertytypes`;
+</Table>
+<Link name="t_propertytypes">
+-- -------------------------------------
+-- Rename Table and Create View: t_propertytypes
+-- -------------------------------------
+RENAME TABLE `%main%`.`t_propertytypes` TO `%main%`.`t_propertytypes_bak`;
+CREATE OR REPLACE VIEW `%main%`.`t_propertytypes` AS SELECT * FROM `%shared%`.`t_propertytypes`;
+</Link>
+<Table name="t_requiretypes">
+-- -------------------------------------
+-- Create Table: t_requiretypes
+-- -------------------------------------
+CREATE TABLE IF NOT EXISTS `%shared%`.`t_requiretypes` (
+  `Requirement` varchar(12) NOT NULL,
+  `Description` varchar(50) DEFAULT NULL,
+  `NumericWeight` double NOT NULL DEFAULT '1',
+  `Notes` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`Requirement`),
+  INDEX `ix_requiretypes_NumericWeight` (`NumericWeight`)
+) ENGINE=InnoDB;
+INSERT INTO `%shared%`.`t_requiretypes` SELECT * FROM `%main%`.`t_requiretypes`;
+</Table>
+<Link name="t_requiretypes">
+-- -------------------------------------
+-- Rename Table and Create View: t_requiretypes
+-- -------------------------------------
+RENAME TABLE `%main%`.`t_requiretypes` TO `%main%`.`t_requiretypes_bak`;
+CREATE OR REPLACE VIEW `%main%`.`t_requiretypes` AS SELECT * FROM `%shared%`.`t_requiretypes`;
+</Link>
+<Table name="t_resources">
+-- -------------------------------------
+-- Create Table: t_resources
+-- -------------------------------------
+CREATE TABLE IF NOT EXISTS `%shared%`.`t_resources` (
+  `Name` varchar(255) NOT NULL,
+  `Organisation` varchar(255) DEFAULT NULL,
+  `Phone1` varchar(50) DEFAULT NULL,
+  `Phone2` varchar(50) DEFAULT NULL,
+  `Mobile` varchar(50) DEFAULT NULL,
+  `Fax` varchar(50) DEFAULT NULL,
+  `Email` varchar(255) DEFAULT NULL,
+  `Roles` varchar(255) DEFAULT NULL,
+  `Notes` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`Name`)
+) ENGINE=InnoDB;
+INSERT INTO `%shared%`.`t_resources` SELECT * FROM `%main%`.`t_resources`;
+</Table>
+<Link name="t_resources">
+-- -------------------------------------
+-- Rename Table and Create View: t_resources
+-- -------------------------------------
+RENAME TABLE `%main%`.`t_resources` TO `%main%`.`t_resources_bak`;
+CREATE OR REPLACE VIEW `%main%`.`t_resources` AS SELECT * FROM `%shared%`.`t_resources`;
+</Link>
+<Table name="t_risktypes">
+-- -------------------------------------
+-- Create Table: t_risktypes
+-- -------------------------------------
+CREATE TABLE IF NOT EXISTS `%shared%`.`t_risktypes` (
+  `Risk` varchar(12) NOT NULL,
+  `Description` varchar(50) DEFAULT NULL,
+  `NumericWeight` double NOT NULL DEFAULT '0',
+  `Notes` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`Risk`),
+  INDEX `ix_risktypes_NumericWeight` (`NumericWeight`)
+) ENGINE=InnoDB;
+INSERT INTO `%shared%`.`t_risktypes` SELECT * FROM `%main%`.`t_risktypes`;
+</Table>
+<Link name="t_risktypes">
+-- -------------------------------------
+-- Rename Table and Create View: t_risktypes
+-- -------------------------------------
+RENAME TABLE `%main%`.`t_risktypes` TO `%main%`.`t_risktypes_bak`;
+CREATE OR REPLACE VIEW `%main%`.`t_risktypes` AS SELECT * FROM `%shared%`.`t_risktypes`;
+</Link>
+<Table name="t_scenariotypes">
+-- -------------------------------------
+-- Create Table: t_scenariotypes
+-- -------------------------------------
+CREATE TABLE IF NOT EXISTS `%shared%`.`t_scenariotypes` (
+  `ScenarioType` varchar(12) NOT NULL,
+  `Description` varchar(50) DEFAULT NULL,
+  `NumericWeight` double NOT NULL DEFAULT '1',
+  `Notes` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`ScenarioType`),
+  INDEX `ix_scenariotypes_NumericWeight` (`NumericWeight`)
+) ENGINE=InnoDB;
+INSERT INTO `%shared%`.`t_scenariotypes` SELECT * FROM `%main%`.`t_scenariotypes`;
+</Table>
+<Link name="t_scenariotypes">
+-- -------------------------------------
+-- Rename Table and Create View: t_scenariotypes
+-- -------------------------------------
+RENAME TABLE `%main%`.`t_scenariotypes` TO `%main%`.`t_scenariotypes_bak`;
+CREATE OR REPLACE VIEW `%main%`.`t_scenariotypes` AS SELECT * FROM `%shared%`.`t_scenariotypes`;
+</Link>
+<Table name="t_script">
+-- -------------------------------------
+-- Create Table: t_script
+-- -------------------------------------
+CREATE TABLE IF NOT EXISTS `%shared%`.`t_script` (
+  `ScriptID` int(11) NOT NULL AUTO_INCREMENT,
+  `ScriptCategory` varchar(100) DEFAULT NULL,
+  `ScriptName` varchar(150) DEFAULT NULL,
+  `ScriptAuthor` varchar(255) DEFAULT NULL,
+  `Notes` text,
+  `Script` text,
+  PRIMARY KEY (`ScriptID`)
+) ENGINE=InnoDB;
+INSERT INTO `%shared%`.`t_script` SELECT * FROM `%main%`.`t_script`;
+</Table>
+<Link name="t_script">
+-- -------------------------------------
+-- Rename Table and Create View: t_script
+-- -------------------------------------
+RENAME TABLE `%main%`.`t_script` TO `%main%`.`t_script_bak`;
+CREATE OR REPLACE VIEW `%main%`.`t_script` AS SELECT * FROM `%shared%`.`t_script`;
+</Link>
+<Table name="t_secgroup">
+-- -------------------------------------
+-- Create Table: t_secgroup
+-- -------------------------------------
+CREATE TABLE IF NOT EXISTS `%shared%`.`t_secgroup` (
+  `GroupID` varchar(40) NOT NULL,
+  `GroupName` varchar(32) NOT NULL,
+  `Description` varchar(100) DEFAULT NULL,
+  PRIMARY KEY (`GroupID`)
+) ENGINE=InnoDB;
+INSERT INTO `%shared%`.`t_secgroup` SELECT * FROM `%main%`.`t_secgroup`;
+</Table>
+<Link name="t_secgroup">
+-- -------------------------------------
+-- Rename Table and Create View: t_secgroup
+-- -------------------------------------
+RENAME TABLE `%main%`.`t_secgroup` TO `%main%`.`t_secgroup_bak`;
+CREATE OR REPLACE VIEW `%main%`.`t_secgroup` AS SELECT * FROM `%shared%`.`t_secgroup`;
+</Link>
+<Table name="t_secgrouppermission">
+-- -------------------------------------
+-- Create Table: t_secgrouppermission
+-- -------------------------------------
+CREATE TABLE IF NOT EXISTS `%shared%`.`t_secgrouppermission` (
+  `GroupID` varchar(40) NOT NULL,
+  `PermissionID` int(11) NOT NULL DEFAULT '0',
+  PRIMARY KEY (`GroupID`,`PermissionID`)
+) ENGINE=InnoDB;
+INSERT INTO `%shared%`.`t_secgrouppermission` SELECT * FROM `%main%`.`t_secgrouppermission`;
+</Table>
+<Link name="t_secgrouppermission">
+-- -------------------------------------
+-- Rename Table and Create View: t_secgrouppermission
+-- -------------------------------------
+RENAME TABLE `%main%`.`t_secgrouppermission` TO `%main%`.`t_secgrouppermission_bak`;
+CREATE OR REPLACE VIEW `%main%`.`t_secgrouppermission` AS SELECT * FROM `%shared%`.`t_secgrouppermission`;
+</Link>
+<Table name="t_secpolicies">
+-- -------------------------------------
+-- Create Table: t_secpolicies
+-- -------------------------------------
+CREATE TABLE IF NOT EXISTS `%shared%`.`t_secpolicies` (
+  `Property` varchar(100) NOT NULL,
+  `Value` varchar(255) NOT NULL,
+  PRIMARY KEY (`Property`)
+) ENGINE=InnoDB;
+INSERT INTO `%shared%`.`t_secpolicies` SELECT * FROM `%main%`.`t_secpolicies`;
+</Table>
+<Link name="t_secpolicies">
+-- -------------------------------------
+-- Rename Table and Create View: t_secpolicies
+-- -------------------------------------
+RENAME TABLE `%main%`.`t_secpolicies` TO `%main%`.`t_secpolicies_bak`;
+CREATE OR REPLACE VIEW `%main%`.`t_secpolicies` AS SELECT * FROM `%shared%`.`t_secpolicies`;
+</Link>
+<Table name="t_secuser">
+-- -------------------------------------
+-- Create Table: t_secuser
+-- -------------------------------------
+CREATE TABLE IF NOT EXISTS `%shared%`.`t_secuser` (
+  `UserID` varchar(40) NOT NULL,
+  `UserLogin` varchar(32) NOT NULL,
+  `FirstName` varchar(50) NOT NULL,
+  `Surname` varchar(50) NOT NULL,
+  `Department` varchar(50) DEFAULT NULL,
+  `Password` varchar(12) DEFAULT NULL,
+  PRIMARY KEY (`UserID`)
+) ENGINE=InnoDB;
+INSERT INTO `%shared%`.`t_secuser` SELECT * FROM `%main%`.`t_secuser`;
+</Table>
+<Link name="t_secuser">
+-- -------------------------------------
+-- Rename Table and Create View: t_secuser
+-- -------------------------------------
+RENAME TABLE `%main%`.`t_secuser` TO `%main%`.`t_secuser_bak`;
+CREATE OR REPLACE VIEW `%main%`.`t_secuser` AS SELECT * FROM `%shared%`.`t_secuser`;
+</Link>
+<Table name="t_secusergroup">
+-- -------------------------------------
+-- Create Table: t_secusergroup
+-- -------------------------------------
+CREATE TABLE IF NOT EXISTS `%shared%`.`t_secusergroup` (
+  `UserID` varchar(40) NOT NULL,
+  `GroupID` varchar(40) NOT NULL,
+  PRIMARY KEY (`UserID`,`GroupID`)
+) ENGINE=InnoDB;
+INSERT INTO `%shared%`.`t_secusergroup` SELECT * FROM `%main%`.`t_secusergroup`;
+</Table>
+<Link name="t_secusergroup">
+-- -------------------------------------
+-- Rename Table and Create View: t_secusergroup
+-- -------------------------------------
+RENAME TABLE `%main%`.`t_secusergroup` TO `%main%`.`t_secusergroup_bak`;
+CREATE OR REPLACE VIEW `%main%`.`t_secusergroup` AS SELECT * FROM `%shared%`.`t_secusergroup`;
+</Link>
+<Table name="t_secuserpermission">
+-- -------------------------------------
+-- Create Table: t_secuserpermission
+-- -------------------------------------
+CREATE TABLE IF NOT EXISTS `%shared%`.`t_secuserpermission` (
+  `UserID` varchar(40) NOT NULL,
+  `PermissionID` int(11) NOT NULL DEFAULT '0',
+  PRIMARY KEY (`UserID`,`PermissionID`)
+) ENGINE=InnoDB;
+INSERT INTO `%shared%`.`t_secuserpermission` SELECT * FROM `%main%`.`t_secuserpermission`;
+</Table>
+<Link name="t_secuserpermission">
+-- -------------------------------------
+-- Rename Table and Create View: t_secuserpermission
+-- -------------------------------------
+RENAME TABLE `%main%`.`t_secuserpermission` TO `%main%`.`t_secuserpermission_bak`;
+CREATE OR REPLACE VIEW `%main%`.`t_secuserpermission` AS SELECT * FROM `%shared%`.`t_secuserpermission`;
+</Link>
+<Table name="t_statustypes">
+-- -------------------------------------
+-- Create Table: t_statustypes
+-- -------------------------------------
+CREATE TABLE IF NOT EXISTS `%shared%`.`t_statustypes` (
+  `Status` varchar(50) NOT NULL,
+  `Description` varchar(50) DEFAULT NULL,
+  PRIMARY KEY (`Status`)
+) ENGINE=InnoDB;
+INSERT INTO `%shared%`.`t_statustypes` SELECT * FROM `%main%`.`t_statustypes`;
+</Table>
+<Link name="t_statustypes">
+-- -------------------------------------
+-- Rename Table and Create View: t_statustypes
+-- -------------------------------------
+RENAME TABLE `%main%`.`t_statustypes` TO `%main%`.`t_statustypes_bak`;
+CREATE OR REPLACE VIEW `%main%`.`t_statustypes` AS SELECT * FROM `%shared%`.`t_statustypes`;
+</Link>
+<Table name="t_stereotypes">
+-- -------------------------------------
+-- Create Table: t_stereotypes
+-- -------------------------------------
+CREATE TABLE IF NOT EXISTS `%shared%`.`t_stereotypes` (
+  `Stereotype` varchar(255) NOT NULL,
+  `AppliesTo` varchar(255) NOT NULL,
+  `Description` varchar(255) DEFAULT NULL,
+  `MFEnabled` int(11) DEFAULT NULL,
+  `MFPath` varchar(255) DEFAULT NULL,
+  `Metafile` longblob,
+  `Style` text,
+  `ea_guid` varchar(50) NOT NULL,
+  `VisualType` varchar(100) DEFAULT NULL,
+  PRIMARY KEY (`AppliesTo`,`Stereotype`),
+  INDEX `ix_stereotypes_Stereotype` (`Stereotype`)
+) ENGINE=InnoDB;
+INSERT INTO `%shared%`.`t_stereotypes` SELECT * FROM `%main%`.`t_stereotypes`;
+</Table>
+<Link name="t_stereotypes">
+-- -------------------------------------
+-- Rename Table and Create View: t_stereotypes
+-- -------------------------------------
+RENAME TABLE `%main%`.`t_stereotypes` TO `%main%`.`t_stereotypes_bak`;
+CREATE OR REPLACE VIEW `%main%`.`t_stereotypes` AS SELECT * FROM `%shared%`.`t_stereotypes`;
+</Link>
+<Table name="t_tcf">
+-- -------------------------------------
+-- Create Table: t_tcf
+-- -------------------------------------
+CREATE TABLE IF NOT EXISTS `%shared%`.`t_tcf` (
+  `TCFID` varchar(12) NOT NULL,
+  `Description` varchar(50) DEFAULT NULL,
+  `Weight` double NOT NULL DEFAULT '1',
+  `Value` double DEFAULT NULL,
+  `Notes` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`TCFID`),
+  INDEX `ix_tcf_Weight` (`Weight`)
+) ENGINE=InnoDB;
+INSERT INTO `%shared%`.`t_tcf` SELECT * FROM `%main%`.`t_tcf`;
+</Table>
+<Link name="t_tcf">
+-- -------------------------------------
+-- Rename Table and Create View: t_tcf
+-- -------------------------------------
+RENAME TABLE `%main%`.`t_tcf` TO `%main%`.`t_tcf_bak`;
+CREATE OR REPLACE VIEW `%main%`.`t_tcf` AS SELECT * FROM `%shared%`.`t_tcf`;
+</Link>
+<Table name="t_testtypes">
+-- -------------------------------------
+-- Create Table: t_testtypes
+-- -------------------------------------
+CREATE TABLE IF NOT EXISTS `%shared%`.`t_testtypes` (
+  `TestType` varchar(12) NOT NULL,
+  `Description` varchar(50) DEFAULT NULL,
+  `NumericWeight` double NOT NULL DEFAULT '1',
+  `Notes` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`TestType`),
+  INDEX `ix_testtypes_NumericWeight` (`NumericWeight`)
+) ENGINE=InnoDB;
+INSERT INTO `%shared%`.`t_testtypes` SELECT * FROM `%main%`.`t_testtypes`;
+</Table>
+<Link name="t_testtypes">
+-- -------------------------------------
+-- Rename Table and Create View: t_testtypes
+-- -------------------------------------
+RENAME TABLE `%main%`.`t_testtypes` TO `%main%`.`t_testtypes_bak`;
+CREATE OR REPLACE VIEW `%main%`.`t_testtypes` AS SELECT * FROM `%shared%`.`t_testtypes`;
+</Link>
+</Tables>
+</SharedTables>  

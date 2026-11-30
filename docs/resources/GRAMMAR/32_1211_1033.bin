@@ -1,0 +1,254 @@
+#delimiter "\n"
+#delimiter "\r"
+#delimiter "\t"
+#delimiter " "
+#delimiter "~"
+#delimiter "`"
+#delimiter "!"
+#delimiter "@"
+#delimiter "#"
+#delimiter "$"
+#delimiter "%"
+#delimiter "^"
+#delimiter "&"
+#delimiter "*"
+#delimiter "("
+#delimiter ")"
+//#delimiter "_"
+#delimiter "-"
+#delimiter "+"
+#delimiter "="
+#delimiter "{"
+#delimiter "["
+#delimiter "}"
+#delimiter "]"
+#delimiter ";"
+#delimiter ":"
+#delimiter "\\"
+#delimiter "\'"
+#delimiter "\""
+#delimiter ","
+#delimiter "<"
+#delimiter ">"
+#delimiter "/"
+#delimiter "?"
+#delimiter "|"
+#delimiter "."
+
+// VB treats EOL's as significant eg. End and End Sub are different keywords
+// So "\n" is not included in the list of whitespace
+#whitespace " "
+#whitespace "\r"
+#whitespace "\t"
+
+// SJM 900:C10056632. Handle anonymous modules.
+<root>	::= <Form> | <Class> | <UserControl> | <Module> | <AnonymousModule>;
+<noskip>	::= <string>;
+// SJM 801:C06110131. Handle REM comments.
+<preskip> ::= <Comment:COMMENT> | <remComment:IGNORE> | <lineEscape> | <preprocessor>;
+// SJM 800:C06100462. Need to keep the comment going across lines if a lineescape is found.
+<Comment> ::= ("'" <*lineEscape> <"\n":KEEP>)+;
+<remComment>    ::= "rem" <*lineEscape> <"\n":KEEP>;
+<preprocessor>  ::= "#" ("if" | "const" | "end" "if" | "endif") <*lineEscape:pragma> "\n"
+				| <elsepragma>;
+<lineEscape>    ::= "_\n" | "_\r\n";
+
+<elsemacro>             ::= "#" ("else" ["if"] | "elseif");
+<endifmacro>            ::= "#" ("end" "if" | "endif") <*lineEscape> "\n";
+// SJM 810:C07051015. Also need to skip over comments in this context.
+<ifpragma>				::= "#" "if" <*ifpragma> <endifmacro>
+						| <comment> | <remComment>;
+<elsePragma>			::= <elsemacro> <*ifpragma> <endifmacro>;
+
+<Module:CLASS> ::= <ModuleDecl> <ClassBody>;
+<ModuleDecl:DECLARATION> ::= <"":STEREOTYPE="module"> <ClassHeader>;
+// SJM 900:C10056632. Apparently a name is optional, but I don't want to import it if it doesn't have a name.
+<AnonymousModule> ::= (("\n")* <VBAttribute>)* (("\n")* <Option>)* <classMember>*;
+
+<Form:CLASS> ::= <FormID> <FormDecl> <ClassBody>;
+<FormID> ::= "VERSION" "5.00" "\n" <ControlRef>* "Begin" ("VB.Form" | "VB.MDIForm") <:NAME> "\n" <VBProperty>* "End" "\n";
+<ControlRef> ::= "Object" "=" <*> "\n";
+<UserControl:CLASS> ::= <UserControlID> <UserControlDecl> <ClassBody>;
+<UserControlID> ::= "VERSION" "5.00" "\n" <ControlRef>* "Begin" "VB.UserControl" <:NAME> "\n" <VBProperty>* 
+					"End" "\n";
+<Class:CLASS> ::= <ClassID> <ClassDecl> <ClassBody>;
+<ClassID> ::= "VERSION" "1.0" "CLASS" "\n" "BEGIN" "\n" <VBProperty>* "END" "\n";
+
+<ClassDecl:DECLARATION> ::= <ClassHeader>;
+<FormDecl:DECLARATION> ::= <"":STEREOTYPE="Form"> <ClassHeader>;
+<UserControlDecl:DECLARATION> ::= <"":STEREOTYPE="UserControl"> <ClassHeader>;
+<ClassHeader> ::= <VBClassNameAttribute> (("\n")* <VBAttribute>)* (("\n")* <Option>)*;
+
+<VBProperty> ::= <PropertyTable> | <VBProperty2>;
+<PropertyTable:PROPERTY_TABLE> ::= "Begin" <VBObjectType> <VBProperty>* "End" "\n"
+								| "BeginProperty" <*> "\n" <VBProperty>* "EndProperty" "\n";
+<VBObjectType> ::= <> "." <> <:NAME> "\n";
+//<VBProperty2> ::= <NotEnd> "=" <Literal> ["\n"];  pab: Too many types of things can go in <Literal> including refs to frx files.
+<VBProperty2> ::= <VBpropertyName> "=" <*> "\n";
+<VBpropertyName>	::= <vbPropNamePart> ("." <vbPropNamePart>)*;
+<vbPropNamePart>	::= <notend> ["(" <**> ")"];
+
+<VBClassNameAttribute> ::= "Attribute" "VB_Name" "=" "\"" <:NAME> "\"" "\n";
+<VBAttribute> ::= "Attribute" <*> "\n";
+//<VBAttribute> ::= <VBAttributeStd> | <VBAttributeKey>;
+//<VBAttributeStd:VB_ATTRIBUTE> ::= "Attribute" [<:VAR> "."] <:NAME> "=" <:VALUE> "\n";
+//<VBAttributeKey:VB_ATTRIBUTE_KEY> ::= "Attribute" <:NAME> "=" "\"" <:KEY> "\"" "," "\"" <:VALUE> "\"" "\n";
+<Option> ::= "Option" <*> "\n";
+<ClassBody:BODY> ::= <"":OPEN_POSITION> <classMember>* <"":INSERT_POSITION>;
+<HeaderItem> ::= <classparent> | <TypeDef> | <Enum> | <ConstAttributeList> (":" <ConstAttributeList>)* | <VarAttributeList> "\n" | <VBAttribute> |
+				 ("\n")+;
+//<ExternalFunction> ::= ["Public" | "Private"] "Declare" <*> "\n";
+
+<classMember>		::= <method> | <headeritem>;
+
+<classparent:PARENT>    ::= <"Implements":TYPE> <qualifiedName:NAME>
+						| <"Inherits":TYPE="Parent"> <qualifiedName:NAME>;
+
+<TypeDef:CLASS> ::= <TypeDecl> "\n" <TypeBody>;
+<TypeDecl:DECLARATION> ::= <TypeAndEnumScope> <"Type":STEREOTYPE="struct"> <:NAME>;
+<TypeBody:BODY> ::= (<TypeElement> "\n" | "\n")* "End" "Type";
+<TypeElement:ATTRIBUTE> ::= <NotEnd:NAME> [<Array:ARRAY>] (<AsType> | <AsNewType>);
+
+//<Enum:CLASS> ::= <"":SCOPE="Public"> <EnumDecl> <EnumBody> "End" "Enum" "\n";
+<Enum:CLASS> ::= <EnumDecl> "\n" <EnumBody>;
+<EnumDecl:DECLARATION> ::= <TypeAndEnumScope> <"Enum":STEREOTYPE="enumeration"> <:NAME>;
+<EnumBody:BODY> ::= (<EnumElement> | "\n")* "End" "Enum";
+// SJM 831:C08063189. Mark as enum literal for mapper.
+<EnumElement:FIELD> ::= <"":ENUMERATIONLITERAL="True"> <enumIdentifier:NAME> ["=" <expression:DEFAULT>] "\n";
+<enumIdentifier>    ::= <notend> | "[" <*> "]";
+
+<TypeAndEnumScope>	::= <PrivateOrPublic:SCOPE> | [<"global":STEREOTYPE="global">] <"":SCOPE="Public">;
+<PrivateOrPublic>	::= "Public" | "Private";
+
+// Attributes
+// VB attribute lists are made up of one or more Attributes, each with their own type
+<ConstAttributeList:FIELD> ::= <TypeAndEnumScope> <"Const":CONST> <ConstAttribute> ("," <ConstAttribute>)*;
+<VarAttributeList:FIELD>	::= <Scope> <VarAttribute> ("," <VarAttribute>)*
+							| <Scope> <shortvaratt> ("," <shortvaratt>)* (<AsNewType> | <VarType> | <"":TYPE="Integer">);
+<Scope> ::= <"Dim":SCOPE="Private"> | <:SCOPE>;
+<VarAttribute:DECLARATOR>	::= [<"WithEvents":STEREOTYPE="with events">] <:NAME> [<Array:ARRAY>] (<AsNewType> | <VarType>);
+<shortvaratt:DECLARATOR>	::= [<"WithEvents":STEREOTYPE="with events">] <:NAME> [<Array:ARRAY>];
+<ConstAttribute:DECLARATOR> ::= <:NAME> [<VarType>] "=" <expression:DEFAULT>;
+<TypeChar:TYPE> ::= <"%":NAME="Integer"> | <"&":NAME="Long"> | <"@":NAME="Currency"> | <"!":NAME="Float"> |
+						 <"#":NAME="Double"> | <"$":NAME="String">;
+<AsType:TYPE> ::= "As" <QualifiedName:NAME> ["*" <>];
+<QualifiedName> ::= [<notend> "."] <notend>;
+<AsNewType> ::= "As" <NewTag> <TypeForNewType>;
+<TypeForNewType:TYPE> ::= <QualifiedName:NAME>;
+<NewTag:TAG> ::= <"New":NAME="New">;
+<VarType> ::= <TypeChar> | <AsType> | <:NAME="Variant">;
+<Type:TYPE> ::= <:NAME>;
+
+// [Private | Public | Friend] [Static] Sub name [(arglist)]  
+// [<Scope>] 
+<Method:METHOD> ::= <Sub> | <Function> | <Property> | <eventDecl>;
+<Sub> ::= <SubHeader> <SubBody>
+		| <subheaderd>;
+<SubHeader:DECLARATION> ::= <methodModifier>* "Sub" <:NAME> <methodTag>* <parameters>;
+<SubHeaderd:DECLARATION> ::= <methodModifier>* <DeclareTag> <methodModifier>* "Sub" <:NAME> <methodTag>* <parameters>;
+<SubBody>		::= <*CodeEscape:CODE> ("End" "Sub");
+<MethodScope> ::= "Private" | "Public" | "Friend";
+<parameters>	::= "(" [<ParameterList>] ")";
+<ParameterList> ::= [<Parameter>] ("," <Parameter>)*;
+<Parameter:PARAMETER>	::= ["Optional"] [<ByType>]  [<paramArray>] <:NAME> [<array>] [<VarType>] ["=" <expression:DEFAULT>];
+//<Parameter:PARAMETER> ::= <OptionalParameter> | <OptionalParameterBy> | <FixedParameter>;
+<OptionalParameter> ::= <"Optional":KIND="inout"> <:NAME> [<VarType>] ["=" <expression:DEFAULT>];
+<OptionalParameterBy> ::= "Optional" [<ByType>] <:NAME> [<VarType>] ["=" <expression:DEFAULT>];
+<FixedParameter> ::= ["Optional"] <ByTypeFixed> [<paramArray>] <:NAME> [<VarType>];
+<ByType> ::= <"ByVal":KIND="in"> | <"ByRef":KIND="inout">;
+<ByTypeFixed> ::= <"ByVal":KIND="in"> | <"ByRef":KIND="inout"> | <"":KIND="inout">;
+<paramArray:TAG>	::= <"ParamArray":NAME="ParamArray">;
+<methodModifier>	::= <"Static":STATIC>
+					| <MethodScope:SCOPE>;
+<declareTag>		::= <"Declare":STEREOTYPE="import">;
+<methodTag:TAG>::= <"Lib":NAME="Lib"> <string:VALUE>
+					| <"Alias":NAME="Alias"> <string:VALUE>;
+
+// Functions
+<Function> ::= <FunctionHeader> <FunctionBody>
+		| <FunctionHeaderd>;
+<FunctionHeader:DECLARATION> ::= <methodModifier>* "Function" <:NAME> [<TypeChar>] <methodTag>* <parameters> [<AsType>];
+<FunctionHeaderd:DECLARATION> ::= <methodModifier>* <DeclareTag> <methodModifier>* "Function" <:NAME> [<TypeChar>] <methodTag>* <parameters> [<AsType>];
+<FunctionBody> ::= <*CodeEscape:CODE> ("End" "Function");
+
+// Properties
+<Property> ::= <PropertyHeader> <PropertyBody>;
+<PropertyHeader:DECLARATION> ::= <methodModifier>* "Property" <PropertyDirection> <:NAME> <methodTag>* <parameters> [<AsType>];
+<PropertyBody> ::= <*CodeEscape:CODE> ("End" "Property");
+
+<PropertyDirection> ::= <PropertyDirGet> | <PropertyDirLet> | <PropertyDirSet>;
+<PropertyDirGet> ::= <"Get":STEREOTYPE="property get">;
+<PropertyDirLet> ::= <"Let":STEREOTYPE="property let">;
+<PropertyDirSet> ::= <"Set":STEREOTYPE="property set">;
+
+<event:METHOD>			::= <eventDecl>;
+<eventDecl:DECLARATION>	::= <methodModifier>* <"event":STEREOTYPE="event"> <:NAME> <methodTag>* <parameters>;
+
+
+<Array> ::= "(" <**> ")";
+<CodeEscape>		::= /*<skip> | */<String>;
+
+// ****** Expressions ******
+//<bodyCode>	::= <String> | <skip>;
+// SJM 801:C06110131. Check for a unary op followed by an expression, otherwise
+// we'll never accept that.
+<Expression> ::= "(" <Expression> ")" [<OperatorAndFurtherExpression>] | |
+				<unaryOp> <expression> |
+				<Literal> [<OperatorAndFurtherExpression>];
+<OperatorAndFurtherExpression> ::= <Operator> <Expression>;
+<Operator> ::= "+" | "-" | "**" | "*" | "/" | "\\" | "&" | "^" | "AND" | "OR"
+			| "XOR" | "IS" | "MOD" | "=>" | "=<" | "=" | "><" | ">=" | ">"
+			| "<>" | "<=" | "<";
+<unaryOp>   ::= "-" | "NOT";
+// SJM 778. Floating Point needs to be checked before Int.  Otherwise floating
+// point will never be checked for.
+<Literal>		::= <String> | <FloatingPointLiteral> | <IntegerLiteral>
+				| <DateLiteral> | <QualifiedName>;
+<String>		::= "\"" <*StringEscape> "\"";
+<StringEscape>		::= "\"\"";
+
+// SJM 800:C06100468. Copied IntegerLiteral, FloatingPointLiteral
+// and DateLiteral from the VB.Net grammar.
+<IntegerLiteral>    ::= {{ <digit>+ [{"S","I","L"}] }} [{"%","&"}]
+					| <hexOrOctLiteral>;
+<hexOrOctLiteral>   ::= "&" {{ ("H" <hexdigit>+ | "O" <octdigit>+) [{"S","I","L"}] }} [{"%","&"}];
+<digit>             ::= {"0" .. "9"};
+<hexdigit>			::= {"0" .. "9", "A" .. "F"};
+<octdigit>			::= {"0" .. "7"};
+
+
+<FloatingPointLiteral>	::= (<digit> "." [<floatAfterPoint>]
+						| "." <floatAfterPoint2>
+						| <floatWithoutPoint>) [{"!","#","@"}]
+						| <digit> {"!","#","@"};
+// This rule can't parse nothing being after the decimal point, but it does allow
+// for any or all of it to be there.
+<floatAfterPoint>   ::= {{ <digit>* ["E" <digit>+] [<floatTypeChar>]}}
+					| {{ <digit>* "E" }} <sign> {{ <digit>+ [<floatTypeChar>]}};
+// This rule is the same as the previous one, except that the initial number is
+// not optional because no number was specified before the decimal point.
+<floatAfterPoint2>  ::= {{ <digit>+ ["E" <digit>+] [<floatTypeChar>]}}
+					| {{ <digit>+ "E" }} <sign> {{ <digit>+ [<floatTypeChar>]}};
+// This rule is the same as the previous one, except that not only is the initial
+// number not optional, but an exponent or float char is also required.
+<floatWithoutPoint>  ::= {{ <digit>+ "E" <digit>+ [<floatTypeChar>]}}
+					| {{ <digit>+ "E" }} <sign> {{ <digit>+ [<floatTypeChar>]}}
+					| {{ <digit>+ <floatTypeChar>}};
+<sign>              ::= {"+", "-"};
+<floatTypeChar>		::= {"F","R","D"};
+
+<DateLiteral>		::= "#" <dateOrTime> "#";
+<dateOrTime>		::= <dateValue> [<timeValue>]
+					| <timeValue>;
+<dateValue>			::= <digit> "/" <digit> "/" <digit>
+					| <digit> "-" <digit> "-" <digit>;
+// This contradicts the formal grammar, but not the examples given or textual
+// description.
+<timeValue>			::= [<digit> ":" [<digit> ":"]] <timeValueEnd>;
+<timeValueEnd>		::= <digit> ["AM" | "PM"]
+					| {{ <digit>+ ["A" "M" | "P" "M"] }};
+
+// Piece of work created by Simon so that we can fail a rule on "End".
+<NotEnd>	::= "end" <fail>
+			| <>;
+  

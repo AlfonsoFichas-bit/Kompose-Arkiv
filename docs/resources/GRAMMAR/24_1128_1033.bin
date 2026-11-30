@@ -1,0 +1,530 @@
+#delimiter "\n"
+#delimiter "\r"
+#delimiter "\t"
+#delimiter " "
+#delimiter "~"
+#delimiter "`"
+#delimiter "!"
+#delimiter "@"
+#delimiter "#"
+#delimiter "$"
+#delimiter "%"
+#delimiter "^"
+#delimiter "&"
+#delimiter "*"
+#delimiter "("
+#delimiter ")"
+#delimiter "-"
+#delimiter "+"
+#delimiter "="
+#delimiter "{"
+#delimiter "["
+#delimiter "}"
+#delimiter "]"
+#delimiter ";"
+#delimiter ":"
+#delimiter "\\"
+#delimiter "\'"
+#delimiter "\""
+#delimiter ","
+#delimiter "<"
+#delimiter ">"
+#delimiter "/"
+#delimiter "?"
+#delimiter "|"
+#delimiter "."
+
+#whitespace " "
+#whitespace "\r"
+//#whitespace "\n"
+#whitespace "\t"
+
+//SJM_900: F10071134 -- Support linecontinuations in VBNet 10
+<tokenComma>  ::= "," ["\n"];
+<tokenLParen> ::= "(" ["\n"];
+<tokenRParen> ::= ["\n"] ")";
+<tokenLBrace> ::= "{" ["\n"];
+<tokenRBrace> ::= ["\n"] "}";
+<terminator>  ::= "\n";
+
+// add regions and other compilation directives.
+<noskip>			::= <string>;
+<preskip>			::= <comment:COMMENT> | <remComment> | <lineContinue> | <pragma>;
+<lineContinue>		::= "_" "\n";
+<comment>			::= (<lineComment>)+;
+// VB.Net does not consider line continuation for comments.
+<remComment>        ::= "REM" <*> <"\n":KEEP>;
+<lineComment>		::= "'" <*> <"\n":KEEP>;
+<pragma>			::= <elsePragma>
+					| "#" ("const"|"externalSource"|"end"|"if"|"elseif"|"else"|"region") <*lineContinue> "\n";
+
+// SJM 810:C07051015. Also need to skip over comments in this context.
+<ifpragma>			::= "#" "if" <*ifpragma> <endIfPragma>
+					| <lineComment> | <remComment>;
+// SJM 825:C08012679. Skip over preprocessor conditions known to be false.
+<elsePragma>		::= "#" ("Else" | "elseif") <*ifpragma> <endIfPragma>
+                    | "#" <ifFalse> <*ifpragma> ("#" ("else" | "elseif" | "end" "if") <*lineContinue> "\n");
+<ifFalse>           ::= "ifdef" <undefinedMacro>
+                    | "if" <falseValue>;
+<undefinedMacro>    ::= <fail>;
+<falseValue>        ::= "0";
+<endIfPragma>       ::= "#" "end" "if" <*lineContinue> "\n";
+
+<root>				::= <fileScope>*;
+
+<codeEscape>		::= <string>;
+
+//MNM_900: F10071134 -- Import ? in identifiers.
+<identifier>		::= "End" <fail> | <> ["?"] | "[" <> "]"["?"];
+<TypeCharacter>		::= <"%":TYPE="Integer">
+					| <"&":TYPE="Long">
+					| <"@":TYPE="Decimal">
+					| <"!":TYPE="Single">
+					| <"#":TYPE="Double">
+					| <"$":TYPE="String">;
+// SJM 804:C07010567. Use the full identifier rule for qualified names.
+<qualifiedName>		::= <identifier> [<genericReference>] ("." ["\n"] <identifier> [<genericReference>])*;
+<qualifiedNameList>	::= <qualifiedName> (<tokenComma> <qualifiedName>)*;
+<qualifiedName2>	::= (<:NAMEPART> "." ["\n"])* <:NAMEPART>;
+<scope>				::= <"Public":SCOPE> | <"Private":SCOPE>
+					| <"Protected":SCOPE> | <"Friend":SCOPE>;
+<Modifier>			::= <scope> | <"Const":CONST> | <"Shared":STATIC>
+					| <"MustOverride":ABSTRACT> | <modifierTag>
+          | <"Partial":STEREOTYPE="partial">;
+<ModifierTag:TAG>	::= <"Shadows":NAME="Shadows">
+					| <"Overridable":NAME="Overridable">
+					| <"NotOverridable":NAME="NotOverridable">
+					| <"Overrides":NAME="Overrides">
+					| <"Overloads":NAME="Overloads">
+					| <"Default":NAME="Default">
+					| <"ReadOnly":NAME="ReadOnly">
+					| <"WriteOnly":NAME="WriteOnly">
+					| <"WithEvents":NAME="WithEvents">
+// SJM 801:C06110183. Added VB.Net casting property modifiers.
+					| <"Narrowing":NAME="Narrowing">
+					| <"Widening":NAME="Widening">
+					// SZ C13061928. Added VB.Net Async for asynchronous programming
+					| <"Async":NAME="Async">;
+
+<fileScope>			::= "\n"
+					| <option>
+					| <import>
+					| <namespaceScope>
+					| <attributes>;
+
+<namespaceScope>	::= "\n"
+					| <namespace> "\n"
+					| <class> "\n"
+					| <interface> "\n"
+					| <method> "\n";
+
+<classScope>		::= "\n"
+                    | <autoProperty> "\n"       //MNM_900: F10071134
+					| <method> "\n"
+					| <class> "\n"
+					| <interface> "\n"
+					| <field> "\n";
+
+<option>			::= "Option" <*> "\n";
+<import:IMPORT>		::= "Imports" <ImportsClause> (<tokenComma> <ImportsClause>)* "\n";
+<ImportsClause>		::= <identifier> "=" <qualifiedName>
+					| <qualifiedName>
+					| "<" <**codeEscape> ">"; //MNM_900: F10071134 -- Support XML namespace import
+
+<namespace:PACKAGE>	::= "Namespace" <namespaceName> "\n" <namespaceScope>* <"":INSERT_POSITION> "End" "Namespace";
+<namespaceName:NAME>::= <qualifiedName2>;
+
+<class:CLASS>		::= <classElem> | <enumeration> | <module> | <struct>;
+<interface:INTERFACE> ::=
+						<interDec> "\n" <interfaceBody>;
+
+<classStart>		::= [<attributes>]
+						(<classTag>
+						| <"MustInherit":ABSTRACT>
+						| <"NotInheritable":ISLEAF>
+						| <scope>)*;
+
+// SJM 833:C08083537. Workaround a bug in the parser by putting the second VALUE in a deeper level.
+//<attributes:TAG>	::= <"":NAME="Attribute"> <attribute:VALUE> (<"":VALUE=";"> <attribute:VALUE>)*;
+//<attribute>			::= "<" <**codeEscape> ">";
+<attributes:TAG>	::= <"":NAME="Attribute"> <attribute> (<"":VALUE=";"> <attribute>)*["\n"];
+<attribute>         ::= <attributeValue:VALUE>;
+// If this is expanded it needs to allow newlines on inside of angle brackets.
+<attributeValue>	::= "<" <**codeEscape> ">";
+
+<classTag:TAG>		::= <"Shadows":NAME="shadows">
+					| <"Partial":NAME="partial">;
+<inheritance>		::= (("\n")* [":"] "Inherits" <parentList>)* <ImplementsClause>*;
+<ImplementsClause>	::= ("\n")* [":"] "Implements" <parentListI>;
+<parentList>		::= (<genericParent>|<parent>) (<tokenComma> (<genericParent>|<parent>))*;
+
+<genericParent:TEMPL_PARENT>    ::= <parentName:NAME> <genericInstantiation>;
+<parent:PARENT>		::= <parentName:NAME> [<genericInstantiation>];
+<parentListI>		::= (<genericParentI>|<parentI>) (<tokenComma> (<genericParentI>|<parentI>))*;
+
+<genericParentI:TEMPL_PARENT>	::= <"":TYPE="Implements"> <parentName:NAME> <genericInstantiation>;
+<parentI:PARENT>	::= <"":TYPE="Implements"> <parentName:NAME> [<genericInstantiation>];
+<parentName>        ::= (<> [<genericReference>] ".")* <>;
+
+<classElem>			::= <classDec> "\n"<classBody>;
+<classDec:DECLARATION>
+					::= <classStart> "Class" <identifier:NAME> [<genericSpec>] <inheritance>;
+<classBody:BODY>	::= <"":OPEN_POSITION> <classScope>* <"":INSERT_POSITION> "End" "Class";
+
+<enumeration>		::= <enumDec> "\n" <enumBody>;
+<enumDec:DECLARATION> ::=
+						<classStart> <"Enum":STEREOTYPE="enumeration"> <identifier:NAME> [<enumType>];
+<enumBody:BODY>		::= ("\n" | <enumField>)* "End" "Enum";
+<enumType:TAG>		::= "as" <"":NAME="enumType"> <:VALUE>;
+
+// SJM 800:C06110021. Added generic handling to interfaces, modules and structs.
+<interDec:DECLARATION> ::=
+						<classStart> <"Interface":STEREOTYPE="interface"> <identifier:NAME> [<genericSpec>] <inheritance>;
+<interfaceBody:BODY>::= <"":OPEN_POSITION> <interfaceScope>* <"":INSERT_POSITION> "End" "Interface";
+<interfaceScope>    ::= "\n"
+					| <interfaceMethod> "\n"
+					| <class> "\n"
+					| <interface> "\n";
+
+<module>			::= <moduleDec> "\n" <moduleBody>;
+<moduleDec:DECLARATION>
+					::= <classStart> <"Module":STEREOTYPE="module"> <identifier:NAME> [<genericSpec>] <inheritance>;
+<moduleBody:BODY>	::= <"":OPEN_POSITION> <classScope>* <"":INSERT_POSITION> "End" "Module";
+
+<struct>			::= <structDec> "\n" <structBody>;
+<structDec:DECLARATION>
+					::= <classStart> <"Structure":STEREOTYPE="struct"> <identifier:NAME> [<genericSpec>] <ImplementsClause>*;
+<structBody:BODY>	::= <"":OPEN_POSITION> <classScope>* <"":INSERT_POSITION> "End" "Structure";
+
+// SJM 831:C08063189. Mark as enum literal for mapper.
+<enumField:ATTRIBUTE> ::=
+						[<attributes>] <"":ENUMERATIONLITERAL="True"> <identifier:NAME> [<defaultValue>];
+// SJM 810:C07051037. Again the Microsoft grammar for VB.Net is incorrect and we need to add handling of modifiers after the Dim.
+// SJM 825:C07102341. Attributes declared with Dim are private.
+<field:FIELD>		::= [<attributes>] <Modifier>* [<"Dim":SCOPE="Private"> <Modifier>*] <VariableDeclarators>;
+
+//MNM_900: F10071134 -- Added Auto prroperty support
+<autoProperty:FIELD>::= <invalidPropertyField> <fail>
+					| [<attributes>] <Modifier>* <"Property":STEREOTYPE="property"><VariableDeclarators>;
+	
+// SZ C12111115 : Removed restriction on "(" after property identifier so that it can correctly parse something like "Property Auto_Name1() As String"
+//				  This make it handle auto-implemented and normal property much the same except auto-implemented property should not have "Get" and/or "Set" clause. 
+<invalidPropertyField>::= [<attributes>] <Modifier>* <"Property":STEREOTYPE="property"><VariableDeclarators> ("\n")* ("Get" | "Set");
+
+// SJM 797:C06080010. Added support for operator overloading.
+// SJM 833:C08083538. Added support for custom events.
+<method:METHOD>		::= <sub> | <function> | <property> | <operatorMeth> | <customEvent> | <nobodyMethod>;
+<interfaceMethod:METHOD> ::=
+						<nobodyMethod>;
+<method1>			::= [<attributes>]
+						<Modifier>*;
+// SJM 841:C09024148. Parameter list is optional.
+// SZ C14043274. Allow to parse anonymouse method.
+<method2>			::= <tokenLParen> <parameterList> <tokenRParen> |
+						<identifier:NAME> [<methodGeneric>] [<TypeCharacter>]
+						[<LibraryClause>]
+						[<tokenLParen> <parameterList> <tokenRParen>];
+<propertymethod2>	::= <identifier:NAME> [<methodGeneric>] [<TypeCharacter>]
+						[<LibraryClause>]
+						[<tokenLParen> <parameterList> <tokenRParen>];
+<operatormethod2>	::= <operatorName:NAME> [<methodGeneric>] [<TypeCharacter>]
+						[<LibraryClause>]
+						[<tokenLParen> <parameterList> <tokenRParen>];
+// SJM 801:C06110183. Added VB.Net casting property modifiers.
+<operatorName>      ::= "+" | "-" | "*" | "/" | "\\" | "&" | "^" | "<<" | ">>"
+| "=" | "<>" | ">=" | "<=" | ">" | "<" | "Not" | "IsTrue" | "IsFalse" | "CType"
+| "Like" | "Mod" | "And" | "Or" | "Xor" | <identifier>;
+<HandlesOrImpements>::= <HandlesTag> | <ImplementsTag>;
+<HandlesTag:TAG>	::= <"Handles":NAME="Handles"> <qualifiedNameList:VALUE>;
+<ImplementsTag:TAG>	::= ("\n")* <"Implements":NAME="Implements"> <parentList:VALUE>;
+
+<noBodyMethod:DECLARATION> ::=
+						<method1>
+						[<delegateTag>
+						| <"Declare":STEREOTYPE="import"> [<CharSet>]]
+						("Sub" <method2> |
+							("Function" <method2>|<"Property":STEREOTYPE="property"> <propertymethod2>|<"Operator":STEREOTYPE="operator"> <operatormethod2>) [<asClause>])
+						[<HandlesOrImpements>]
+						| <event>
+						| <propertyDec>;
+<delegateTag:TAG>	::= <"Delegate":NAME="delegate">;
+
+// SJM 780. Newline is optional because line escape is allowed here.
+<sub>				::= <subDec> ["\n"] <subBody>;
+<subDec:DECLARATION>::= <method1>
+						"Sub"
+						<method2>
+						[<HandlesOrImpements>];
+<subBody>			::= <invalidMethodBody> <fail>
+					| <terminator>*<*functionEscape:CODE> ("End" "Sub");
+
+// SZ C16015425. Added definition to balance skip of "(" and ")" to skip recursive pair of "(" and ")" within subBody.					
+<functionEscape>    ::= <subEscape> | <funcEscape> | "(" <**string> ")";
+
+//MMA C11098543. Fix the problem of 'Exit Sub' inside a Sub body
+<subEscape>			::= <sub>;
+//MMA C11098543. Fix the problem of inline Function inside a Function body
+<funcEscape>        ::= <function>;
+
+
+// SJM 780. Newline is optional because line escape is allowed here.
+<function>			::= <functionDec> ["\n"] <functionBody>;
+<functionDec:DECLARATION> ::=
+						<method1>
+						"Function"
+						<method2>
+						[<asClause>]
+						[<HandlesOrImpements>];
+<functionBody>		::= <invalidMethodBody> <fail>
+					| <terminator>*<*functionEscape:CODE> ("End" "Function");
+
+<operatorMeth>              ::= <operatorDec> ["\n"] <operatorBody>;
+<operatorDec:DECLARATION>   ::= <method1>
+								<"Operator":STEREOTYPE="operator">
+								<operatormethod2>
+								[<asClause>]
+								[<HandlesOrImpements>];
+<operatorBody>		::= <invalidMethodBody> <fail>
+					| <*codeEscape:CODE> ("End" "Operator");
+<invalidMethodBody> ::= ("\n")* ("Public" | "Private" | "Protected" | "Friend" | "Partial"
+						| "End" "Class" | "End" "Interface"
+						| "End" "Module"
+						| <attribute> );    //MNM_900: Fail on findig attributes of next entity
+
+
+<CharSet:TAG>		::= <"":NAME="Charset"> <charsetValue:VALUE>;
+<charsetValue>		::= "Ansi" | "Unicode" | "Auto";
+<LibraryClause>		::= <library> [<alias>];
+<library:TAG>		::= <"Lib":NAME="Lib"> <stringValue>;
+<alias:TAG>			::= <"Alias":NAME="Alias"> <stringValue>;
+
+<event>				::= <method1>
+						<"Event":STEREOTYPE="event">
+						<identifier:NAME>
+						(<tokenLParen> <parameterList> <tokenRParen> | [<asClause>])
+						[<ImplementsTag>];
+
+// SJM 833:C08083538. Added support for custom events.
+<customEvent>   ::= <customEventDecl> <customEventBody>;
+<customEventDecl:DECLARATION>   ::= <method1>
+						<customTag> <"Event":STEREOTYPE="event">
+						<identifier:NAME>
+						(<tokenLParen> <parameterList> <tokenRParen> | [<asClause>])
+						[<ImplementsTag>];
+<customEventBody:BODY>   ::= <invalidMethodBody> <fail>
+					| <*codeEscape:CODE> ("End" "Event");
+<customTag:TAG>     ::= <"Custom":NAME="Custom">;
+
+// SJM 780. Newline is optional because line escape is allowed here.
+<property>			::= <propertyDec> ("\n")* <propertyBody>;
+<propertyDec:DECLARATION> ::=
+						<method1>
+						<"Property":STEREOTYPE="property">
+						<propertymethod2>
+						[<asClause>]
+						[<ImplementsTag>];
+
+<propertyBody>		::= <readOnlyBody> | <writeOnlyBody> | <propertyBodyEx>;
+<readOnlyBody:TAG>	::= <getAccessor> <"":NAME="readonly"> <endProperty>;
+<getAccessor>		::= [<attributes>] [<scope>] "get" <getBody>;
+<writeOnlyBody:TAG>	::= <setAccessor> <"":NAME="writeonly"> <endProperty>;
+<setAccessor>		::= [<attributes>] [<scope>] "set" <tokenLParen> <parameterList> <tokenRParen> <setBody>;
+//MMA C12039141. Refactor VB.Net Property by referring to official grammar file (http://msdn.microsoft.com/en-us/library/aa711636%28v=vs.71%29.aspx)
+<propertyBodyEx>	::= (	(<getAccessor>("\n")*) | (<setAccessor>("\n")*) )+ <endProperty>;
+<getBody>			::= ("\n")* ("End" "Property" | "Set") <fail>
+					| <*codeEscape> ("End" "Get");
+<setBody>			::= ("\n")* ("End" "Property" | "Get") <fail>
+					| <*codeEscape> ("End" "Set");
+<endProperty>		::= ("\n")* "End" "Property";
+
+
+<parameterList>		::= [<parameter> (<tokenComma> <parameter>)*];
+<parameter:PARAMETER> ::=
+						[<attributes>]
+						<paramModifier>*
+						<identifier:NAME> [<TypeCharacter>]
+						[<array>]
+						[<asClause>]
+						[<defaultValue>];
+<paramModifier>		::= "Optional" | <"ByVal":KIND="in"> | <"ByRef":KIND="inout"> | <paramArray>;
+<paramArray:TAG>	::= <"ParamArray":NAME="parameterArray">;
+
+<defaultValue>		::= "=" [<terminator>]<expression:DEFAULT>
+                    |   "with" [<terminator>]<expression:DEFAULT>;    //MNM_900: F10071134 -- Added "with"
+<asClause>			::= "As" [<New>] [<attributes>] <type> [<newDefault:DEFAULT>];
+//<variableAsClause>	::= <variableasNew>
+//					| "As" <type> ["(" <**codeEscape> ")"];
+//<methodAsClause>	::= "As" <qualifiedName:TYPE> [<array:ARRAY>];
+// SJM 831:C08053138. Import ? into type field.
+<type>				::= <nullableType:TYPE> [<array:ARRAY>];
+<nullableType>      ::= <qualifiedName> ["?"];
+// SJM 810:C07051036. Copied from MSDN VB.Net grammar.
+<array>	/* ArrayNameModifier */     ::= <ArrayTypeModifiers> | <ArraySizeInitializationModifier>;
+<ArrayTypeModifiers>                ::= (<tokenLParen> (",")* <tokenRParen>)+;
+<ArraySizeInitializationModifier>   ::= <tokenLParen> <UpperBoundList> <tokenRParen> [<ArrayTypeModifiers>];
+<UpperBoundList>                    ::= <expression> (<tokenComma> <expression>)*;
+<new:TAG>			::= <"New":NAME="objectInitialiser">;
+<newDefault>		::= (  
+                          "(" <**codeEscape> ")" [<arrayExpression>]
+                        | "With" "{" <**codeEscape> "}"
+                        | "From" ["\n"] <arrayExpression> )*;
+
+<VariableDeclarators> ::=
+						<declarator> (<tokenComma> <declarator>)*;
+<declarator:DECLARATOR> ::=
+						<identifier:NAME> [<TypeCharacter>] [<array:ARRAY>] [<asClause>] [<defaultValue>];
+
+<genericReference:IGNORE>::= <genericSpec>;
+<methodGeneric:TAG>		::= <"":NAME="generic"> <genericSpec:VALUE>;
+<genericSpec:TEMPLATE>	::= <tokenLParen> <genericParamList> <tokenRParen>;
+<genericParamList>		::= "Of" <genericParam> (<tokenComma> <genericParam>)*;
+//MNM_900: C10066701 -- Improve generic parameters support
+<genericParam:PARAMETER>::= [ <"Out":KIND> | <"In":KIND> ] <identifier:NAME> [<asClause> | <genericAs>];
+<genericAs>		        ::= "as" <genericConstraints>;
+// SJM 833:C08073412. Added handling for parsing VB.Net "new" generic constraints.
+<genericConstraints>::= <tokenLBrace> <nullableType:CONSTRAINT> (<tokenComma> <nullableType:CONSTRAINT>)* <tokenRBrace>
+                            | <"new":CONSTRAINT>;
+<genericInstantiation>  ::= "(" "Of" <**codeEscape:INSTANTIATION> ")";
+
+<expression:IGNORE>	::= "TypeOf" <expression> "Is" <qualifiedName>
+          | <LambdaExpression>
+          | <QueryExpression>
+					| <arrayExpression>
+					| <xmlExpression>[([<terminator>]"Return"<expression>)]
+					| <expr1>;
+
+<expr1>				::= <expr2> [<infixOperator> <expr1>];
+<expr2>				::= <expr3> (<postfixOperator>)*;
+<expr3>				::= <creatorExpression>
+					| (<prefixOperator>)* <expr4>;
+<expr4>				::= [<bracketedWordExpression>] "(" <**string> ")"
+					| <literal>
+					| <identifier>;
+
+<infixOperator>		::= ("." | "+=" | "+" | "-=" | "-" | "*=" | "*" | "/=" | "/" | "\\=" | "\\"
+          | "Mod" | "^=" | "^" | "=" | "&=" | ":=" | "<<=" | ">>="
+					| "<>" | "<=" | "<<" | "<" | ">=" | ">>" | ">" | "like"
+					| "&" | "and" | "or" | "Xor" | "andalso" | "orelse" | "is" | "IsNot") ["\n"];
+<postfixOperator>	::= "(" <**string> ")";
+<prefixOperator>	::= "+" | "-" | "not" | "new" | "AddressOf";
+<bracketedWordExpression>
+					::= "DirectCast" | "CType" | "CBool" | "CByte" | "CChar"
+					| "CDate" | "CDec" | "CDbl" | "CInt" | "CLng" | "CObj"
+					| "CShort" | "CSng" | "CStr" | "GetType";
+
+<arrayExpression>   ::= "{" <**codeEscape> "}";
+<creatorExpression> ::= "new" <qualifiedName> <newDefault>;
+
+
+<xmlExpression>     ::= <xmlEmptyElement> | <xmlElementStart><*xmlEscape><xmlElementEnd>;
+
+<xmlEmptyElement>   ::= <xmlElementEnd><fail> | "<" <**xmlEscape> "/"">";
+<xmlElementStart>   ::= <xmlElementEnd><fail> | "<" <> ">";
+<xmlElementEnd>     ::= "<" "/" ">"     | "<" "/" <> ">";
+<xmlEscape>         ::= <xmlExpression>;
+
+
+// Query expressions.  Copied from the VB 9.0 language specification 11.21
+<QueryExpression>   ::= [<terminator>]<FromOrAggregateQueryOperator> <QueryOperator>*;
+<FromOrAggregateQueryOperator>  ::= <FromQueryOperator>
+                                | <AggregateQueryOperator>;
+<QueryOperator> ::= [<terminator>](<FromQueryOperator>
+                | <AggregateQueryOperator>
+                | <SelectQueryOperator>
+                | <DistinctQueryOperator>
+                | <WhereQueryOperator>
+                | <OrderByQueryOperator>
+                | <PartitionQueryOperator>
+                | <LetQueryOperator>
+                | <GroupByQueryOperator>
+                | <JoinQueryOperator>
+                | <GroupJoinQueryOperator>);
+<CollectionRangeVariableDeclarationList>    ::= <CollectionRangeVariableDeclaration> (<tokenComma> <CollectionRangeVariableDeclaration>)*;
+<CollectionRangeVariableDeclaration>    ::= <Identifier> ["As" <type>] "In" ["\n"] <Expression>;
+<ExpressionRangeVariableDeclarationList>    ::= <ExpressionRangeVariableDeclaration> (<tokenComma> <ExpressionRangeVariableDeclaration>)*;
+<ExpressionRangeVariableDeclaration>    ::=  [<Identifier> ["As" <type>] "="] <Expression>;
+<FromQueryOperator> ::= "From" <CollectionRangeVariableDeclarationList>;
+<JoinQueryOperator> ::= "Join" <CollectionRangeVariableDeclaration> [<JoinQueryOperator>] "On" <JoinConditionList>;
+<JoinConditionList> ::= <JoinCondition> (<tokenComma> <JoinCondition>)*;
+<JoinCondition> ::= <Expression> "Equals" <Expression>;
+<LetQueryOperator>  ::= "Let" <ExpressionRangeVariableDeclarationList>;
+<SelectQueryOperator>   ::=  "Select" <ExpressionRangeVariableDeclarationList>;
+<DistinctQueryOperator> ::= "Distinct";
+<WhereQueryOperator>    ::= "Where" <Expression>;
+<PartitionQueryOperator>    ::= "Take" <Expression>
+                            | "Take" "While" <Expression>
+                            | "Skip" <Expression>
+                            | "Skip" "While" <Expression>;
+<OrderByQueryOperator>   ::= "Order" "By" <OrderExpressionList>;
+<OrderExpressionList>   ::= <OrderExpression> (<tokenComma> <OrderExpression>)*;
+<OrderExpression>   ::= <Expression> [<Ordering>];
+<Ordering>  ::= "Ascending" | "Descending";
+<GroupByQueryOperator>  ::= "Group" <ExpressionRangeVariableDeclarationList>
+                            "By" <ExpressionRangeVariableDeclarationList>
+                            "Into" <ExpressionRangeVariableDeclarationList>;
+<AggregateQueryOperator>    ::= "Aggregate" <CollectionRangeVariableDeclaration> <QueryOperator>*
+                                "Into" <ExpressionRangeVariableDeclarationList>;
+<GroupJoinQueryOperator>    ::= "Group" <JoinQueryOperator>
+                                "Into" <ExpressionRangeVariableDeclarationList>;
+
+//MNM_900: F10071134
+<LambdaExpression>  ::= "Function" [<tokenLParen> <ParameterList> <tokenRParen>]  <FuncLambdaBody>
+                    |   "Sub"  [<tokenLParen> <ParameterList> <tokenRParen>]  <SubLambdaBody>;
+<FuncLambdaBody>    ::= <invalidMethodBody> <fail>
+					|   <*codeEscape> ("End" "Function");
+<SubLambdaBody>     ::= <invalidMethodBody> <fail>
+					|   <*codeEscape> ("End" "Sub");
+
+
+
+// Character literals are just a subset of string.
+<Literal>			::= <BooleanLiteral> | <FloatingPointLiteral> | <IntegerLiteral> | <String>
+					| <DateLiteral> | "Nothing";
+<BooleanLiteral>	::= "True" | "False";
+
+// SJM 797:C06080119. Fixed up integer and float parsing.
+<IntegerLiteral>    ::= {{ <digit>+ [{"S","I","L"}] }} [{"%","&"}]
+					| <hexOrOctLiteral>;
+<hexOrOctLiteral>   ::= "&" {{ ("H" <hexdigit>+ | "O" <octdigit>+) [{"S","I","L"}] }} [{"%","&"}];
+<digit>             ::= {"0" .. "9"};
+<hexdigit>			::= {"0" .. "9", "A" .. "F"};
+<octdigit>			::= {"0" .. "7"};
+
+
+// SJM 800:C06080119. Corrected case where a float would be indistinguishable
+// from an int except for the float char.
+<FloatingPointLiteral>	::= (<digit> "." [<floatAfterPoint>]
+						| "." <floatAfterPoint2>
+						| <floatWithoutPoint>) [{"!","#","@"}]
+						| <digit> {"!","#","@"};
+// This rule can't parse nothing being after the decimal point, but it does allow
+// for any or all of it to be there.
+<floatAfterPoint>   ::= {{ <digit>* ["E" <digit>+] [<floatTypeChar>]}}
+					| {{ <digit>* "E" }} <sign> {{ <digit>+ [<floatTypeChar>]}};
+// This rule is the same as the previous one, except that the initial number is
+// not optional because no number was specified before the decimal point.
+<floatAfterPoint2>  ::= {{ <digit>+ ["E" <digit>+] [<floatTypeChar>]}}
+					| {{ <digit>+ "E" }} <sign> {{ <digit>+ [<floatTypeChar>]}};
+// This rule is the same as the previous one, except that not only is the initial
+// number not optional, but an exponent or float char is also required.
+<floatWithoutPoint>  ::= {{ <digit>+ "E" <digit>+ [<floatTypeChar>]}}
+					| {{ <digit>+ "E" }} <sign> {{ <digit>+ [<floatTypeChar>]}}
+					| {{ <digit>+ <floatTypeChar>}};
+<sign>              ::= {"+", "-"};
+<floatTypeChar>		::= {"F","R","D"};
+
+<string>			::= "\"" <*stringEscape> "\"" ["C"];
+<stringvalue>		::= "\"" <*stringEscape:VALUE> "\"" ["C"];
+<stringEscape>		::= "\"\"";
+<DateLiteral>		::= "#" <dateOrTime> "#";
+<dateOrTime>		::= <dateValue> [<timeValue>]
+					| <timeValue>;
+<dateValue>			::= <digit> "/" <digit> "/" <digit>
+					| <digit> "-" <digit> "-" <digit>;
+// SJM 800:C06080119. Changed this to match the exampes and textual desciption from
+// the spec rather than the formal grammar.
+<timeValue>			::= [<digit> ":" [<digit> ":"]] <timeValueEnd>;
+<timeValueEnd>		::= <digit> ["AM" | "PM"]
+					| {{ <digit>+ ["A" "M" | "P" "M"] }};
+					
+  

@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<UMLProfile profiletype="uml2">
+  <Documentation id="311E3578-A" name="Common" version="7.0" notes="Common modeling constructs"/>
+  <!-- The profile content -->
+  <Content>
+    <!-- List of stereotypes used in this profile-->
+    <Stereotypes>
+      <Stereotype name="Common" notes="" alias="Common">
+        <AppliesTo>
+          <Apply type="ToolboxPage"/>
+        </AppliesTo>
+        <Redefinitions/>
+        <TaggedValues>
+          <Tag name="isCommon" type="" description="" unit="" values="" default="true"/>
+          <Tag name="isCollapsed" type="" description="" unit="" values="" default="true"/>
+          <!-- <Tag name="ImagesOnly" type="" description="" unit="" values="" default="true"/> -->
+          <Tag name="UML::Note" type="" description="" unit="" values="" default="Note"/>
+          <Tag name="UML::Constraint" type="" description="" unit="" values="" default="Constraint"/>
+          <Tag name="UML::Text" type="" description="" unit="" values="" default="Text Element"/>
+          <Tag name="UML::DiagramLegend" type="" description="" unit="" values="" default="Diagram Legend"/>
+          <Tag name="UML::DiagramNotes" type="" description="" unit="" values="" default="Diagram Notes"/>
+          <Tag name="UML::Hyperlink" type="" description="" unit="" values="" default="Hyperlink"/>
+          <Tag name="Common::Artifact" type="" description="" unit="" values="" default="Artifact"/>
+          <Tag name="UML::Requirement" type="" description="" unit="" values="" default="Requirement"/>
+          <Tag name="UML::Issue" type="" description="" unit="" values="" default="Issue"/>
+          <Tag name="UML::Change" type="" description="" unit="" values="" default="Change"/>
+          <Tag name="UML::InformationItem" type="" description="" unit="" values="" default="Information Item"/>
+          <Tag name="UML::Boundary(UML::UMLBoundary)" type="" description="" unit="" values="" default="Boundary"/>
+          <Tag name="UML::Image" type="" description="" unit="" values="" default="Image"/>
+        </TaggedValues>
+        <Constraints/>
+      </Stereotype>
+      <Stereotype name="CommonRelationships" notes="" alias="Common Relationships">
+        <AppliesTo>
+          <Apply type="ToolboxPage"/>
+        </AppliesTo>
+        <Redefinitions/>
+        <TaggedValues>
+          <Tag name="isCommon" type="" description="" unit="" values="" default="true"/>
+          <Tag name="isCollapsed" type="" description="" unit="" values="" default="true"/>
+          <!-- <Tag name="ImagesOnly" type="" description="" unit="" values="" default="true"/> -->
+          <Tag name="UML::Dependency" type="" description="" unit="" values="" default="Dependency"/>
+          <Tag name="UML::Realization" type="" description="" unit="" values="" default="Realize"/>
+          <Tag name="UML::TraceLink" type="" description="" unit="" values="" default="Trace"/>
+          <Tag name="UML::InformationFlow" type="" description="" unit="" values="" default="Information Flow"/>
+          <Tag name="UML::Abstraction" type="" description="" unit="" values="" default="Abstraction"/>
+          <Tag name="UML::Substitution" type="" description="" unit="" values="" default="Substitution"/>
+          <Tag name="UML::Usage" type="" description="" unit="" values="" default="Usage"/>
+          <Tag name="StandardProfileL2::Derive" type="" description="" unit="" values="" default="Derive"/>
+          <Tag name="StandardProfileL2::Refine(UML::Abstraction)" type="" description="" unit="" values="" default="Refine"/>
+          <Tag name="StandardProfileL2::Responsibility" type="" description="" unit="" values="" default="Responsibility"/>
+          <Tag name="UML::NoteLink" type="" description="" unit="" values="" default="Note Link"/>
+        </TaggedValues>
+        <Constraints/>
+      </Stereotype>
+      <Stereotype name="ReportViewDefault" alias="Default" notes="">
+        <AppliesTo>
+          <Apply type="ToolboxPage"/>
+        </AppliesTo>
+        <TaggedValues>
+          <Tag name="UML::Artifact" type="" description="" unit="" values="" default="Artifact"/>
+          <Tag name="UML::Change" type="" description="" unit="" values="" default="Change"/>
+          <Tag name="UML::Class" type="" description="" unit="" values="" default="Class"/>
+          <Tag name="UML::Constraint" type="" description="" unit="" values="" default="Constraint"/>
+          <Tag name="UML::Issue" type="" description="" unit="" values="" default="Issue"/>
+          <Tag name="UML::Note" type="" description="" unit="" values="" default="Note"/>
+          <Tag name="UML::Package" type="" description="" unit="" values="" default="Package"/>
+          <Tag name="UML::Requirement" type="" description="" unit="" values="" default="Requirement"/>
+          <Tag name="UML::Table" type="" description="" unit="" values="" default="Table"/>
+          <Tag name="isHidden" type="" description="" unit="" values="" default="true"/>
+        </TaggedValues>
+      </Stereotype>
+      <Stereotype name="Artifacts" alias="Artifacts" notes="" cx="" cy="">
+        <AppliesTo>
+          <Apply type="ToolboxPage"/>
+        </AppliesTo>
+        <TaggedValues>
+          <Tag name="UML::Artifact" type="" description="" unit="" values="" default="Artifact"/>
+          <Tag name="UML::DocumentArtifact" type="" description="" unit="" values="" default="Document"/>
+          <Tag name="EAUML::EncryptedDocument(UML::Artifact)" type="" description="" unit="" values="" default="Encrypted Document"/>
+          <Tag name="EAUML::Checklist(UML::Artifact)" type="" description="" unit="" values="" default="Checklist"/>
+          <Tag name="EAUML::AuditedChecklist(UML::Artifact)" type="" description="" unit="" values="" default="Audited Checklist"/>
+          <Tag name="EAReview::EAReview(UML::Artifact)" type="" description="" unit="" values="" default="Review"/>
+          <Tag name="EAUML::EADiscussion(UML::Artifact)" type="" description="" unit="" values="" default="Discussion"/>
+          <Tag name="EAUML::EAUserStory(UML::DocumentArtifact)" type="" description="" unit="" values="" default="User Story"/>
+          <Tag name="EAUML::EAWorkingSet(UML::Artifact)" type="" description="" unit="" values="" default="Working Set"/>
+          <Tag name="EAUML::Chart(UML::Class)" type="" description="" unit="" values="" default="Standard Chart"/>
+          <Tag name="EAUML::TimeSeriesChart(UML::Class)" type="" description="" unit="" values="" default="Time Series Chart"/>
+          <Tag name="EAUML::SSDynamicChart(UML::Class)" type="" description="" unit="" values="" default="Dynamic Chart"/>
+          <Tag name="EAUML::ModelView(UML::Class)" type="" description="" unit="" values="" default="Model View"/>
+          <Tag name="EAUML::EAReportSpecification(UML::Artifact)" type="" description="" unit="" values="" default="Report Specification"/>
+          <Tag name="EAUML::EAMatrixSpecification(UML::Artifact)" type="" description="" unit="" values="" default="Matrix Specification"/>
+          <Tag name="EAUML::EAFeatureMapping(UML::Artifact)" type="" description="" unit="" values="" default="Feature Mapping"/>
+          <Tag name="EAUML::executable statemachine(UML::Artifact)" type="" description="" unit="" values="" default="Executable StateMachine"/>
+          <Tag name="EAUML::BPSim(UML::Artifact)" type="" description="" unit="" values="" default="Business Process Simulation"/>
+          <Tag name="EAUML::BPSimResultChart(UML::Class)" type="" description="" unit="" values="" default="BPSim Result Chart"/>
+          <Tag name="EAUML::BPSimCustomResultChart(UML::Class)" type="" description="" unit="" values="" default="BPSim Custom Result Chart"/>
+          <Tag name="EAUML::SysMLSimConfiguration(UML::Artifact)" type="" description="" unit="" values="" default="SysMLSim Configuration"/>
+          <Tag name="EAUML::Image(UML::Artifact)" type="" description="" unit="" values="" default="Image Asset"/>
+          <Tag name="EAUML::ReadingList(UML::Artifact)" type="" description="" unit="" values="" default="Reading List"/>
+          <Tag name="EAUML::custom table(UML::Artifact)" type="" description="" unit="" values="" default="Custom Table"/>
+          <Tag name="isCollapsed" type="" description="" unit="" values="" default="true"/>
+          <Tag name="isCommon" type="" description="" unit="" values="" default="true"/>
+        </TaggedValues>
+      </Stereotype>
+      <Stereotype name="Common::Artifact" notes="" cx="" cy="">
+        <Icon type="bitmap" xmlns:dt="urn:schemas-microsoft-com:datatypes" dt:dt="bin.base64">
+          Qk02AwAAAAAAADYAAAAoAAAAEAAAABAAAAABABgAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAA
+          wMDAzJmZzGYzzGYzzGYzzGYzzGYzzGYzzGYzzGYzzGYzzGYzzGYzzGYzwMDAwMDAwMDAzJmZ
+          ////////////////////////////////////8Mqm8MqmzGYzwMDAwMDAwMDAzJmZ////////
+          ////////zJnMAAD/////////AAD/////8MqmzGYzwMDAwMDAwMDAzJmZ////////////////
+          ////zJnMAAD/AAD/AAD/////////zGYzwMDAwMDAwMDAzJmZ////zJmZzJmZzJmZ////////
+          zJnMAAD/AAD/////////zGYzwMDAwMDAwMDAzJmZ////////////////////////////zJnM
+          AAD/////////zGYzwMDAwMDAwMDAzJmZ////zJmZzJmZzJmZzJmZzJmZ////////////////
+          ////zGYzwMDAwMDAwMDAzJmZ////////////////////////////////////////////zGYz
+          wMDAwMDAwMDAzJmZ////zJmZzJmZzJmZzJmZzJmZzJmZzJmZ////////////zGYzwMDAwMDA
+          wMDAzJmZ////////////////////////////////////////////zGYzwMDAwMDAwMDAzJmZ
+          ////zJmZzJmZzJmZzJmZzJmZzJmZzJmZ////////////zGYzwMDAwMDAwMDAzJmZ////////
+          ////////////////////////////////////zGYzwMDAwMDAwMDAzJmZ////zJmZzJmZzJmZ
+          zJmZzJmZzJmZ////zGYzzGYzzGYzzGYzwMDAwMDAwMDAzJmZ////////////////////////
+          ////////zJmZ////zJmZwMDAwMDAwMDAwMDAzJmZ////////////////////////////////
+          zJmZzJmZwMDAwMDAwMDAwMDAwMDAzJmZzJmZzJmZzJmZzJmZzJmZzJmZzJmZzJmZzJmZwMDA
+          wMDAwMDAwMDAwMDAzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3N
+          zc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3N
+          zc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3N
+          zc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3N
+          zQ==
+        </Icon>
+        <AppliesTo>
+          <Apply type="ToolboxItemImage"/>
+          <Apply type="ToolboxPage"/>
+        </AppliesTo>
+        <TaggedValues>
+          <Tag name="UML::Artifact" type="" description="" unit="" values="" default="Artifact"/>
+          <Tag name="UML::DocumentArtifact" type="" description="" unit="" values="" default="Document"/>
+          <Tag name="EAUML::EncryptedDocument(UML::Artifact)" type="" description="" unit="" values="" default="Encrypted Document"/>
+          <Tag name="EAUML::Checklist(UML::Artifact)" type="" description="" unit="" values="" default="Checklist"/>
+          <Tag name="EAUML::AuditedChecklist(UML::Artifact)" type="" description="" unit="" values="" default="Audited Checklist"/>
+          <Tag name="EAUML::EAUserStory(UML::DocumentArtifact)" type="" description="" unit="" values="" default="User Story"/>
+          <Tag name="EAUML::EAWorkingSet(UML::Artifact)" type="" description="" unit="" values="" default="Working Set"/>
+          <Tag name="EAUML::Chart(UML::Class)" type="" description="" unit="" values="" default="Standard Chart"/>
+          <Tag name="EAUML::TimeSeriesChart(UML::Class)" type="" description="" unit="" values="" default="Time Series Chart"/>
+          <Tag name="EAUML::ModelView(UML::Class)" type="" description="" unit="" values="" default="Model View"/>
+          <Tag name="EAUML::EAReportSpecification(UML::Artifact)" type="" description="" unit="" values="" default="Report Specification"/>
+          <Tag name="EAUML::EAMatrixSpecification(UML::Artifact)" type="" description="" unit="" values="" default="Matrix Specification"/>
+          <Tag name="EAUML::EAFeatureMapping(UML::Artifact)" type="" description="" unit="" values="" default="Feature Mapping"/>
+          <Tag name="EAUML::executable statemachine(UML::Artifact)" type="" description="" unit="" values="" default="Executable StateMachine"/>
+          <Tag name="EAUML::BPSim(UML::Artifact)" type="" description="" unit="" values="" default="Business Process Simulation"/>
+          <Tag name="EAUML::BPSimResultChart(UML::Class)" type="" description="" unit="" values="" default="BPSim Result Chart"/>
+          <Tag name="EAUML::BPSimCustomResultChart(UML::Class)" type="" description="" unit="" values="" default="BPSim Custom Result Chart"/>
+          <Tag name="EAUML::ReadingList(UML::Artifact)" type="" description="" unit="" values="" default="Reading List"/>
+          <Tag name="EAUML::custom table(UML::Artifact)" type="" description="" unit="" values="" default="Custom Table"/>
+          <Tag name="isHidden" type="" description="" unit="" values="" default="true"/>
+          <Tag name="isCommon" type="" description="" unit="" values="" default="true"/>
+        </TaggedValues>
+      </Stereotype>
+    </Stereotypes>
+    <TaggedValueTypes/>
+  </Content>
+</UMLProfile>
+  

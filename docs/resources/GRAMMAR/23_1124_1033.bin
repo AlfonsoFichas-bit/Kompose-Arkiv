@@ -1,0 +1,489 @@
+#case sensitive
+#delimiter "\n"
+#delimiter "\r"
+#delimiter "\t"
+#delimiter " "
+#delimiter "~"
+#delimiter "`"
+#delimiter "!"
+#delimiter "@"
+#delimiter "#"
+#delimiter "$"
+#delimiter "%"
+#delimiter "^"
+#delimiter "&"
+#delimiter "*"
+#delimiter "("
+#delimiter ")"
+#delimiter "-"
+#delimiter "+"
+#delimiter "="
+#delimiter "{"
+#delimiter "["
+#delimiter "}"
+#delimiter "]"
+#delimiter ";"
+#delimiter ":"
+#delimiter "\\"
+#delimiter "\'"
+#delimiter "\""
+#delimiter ","
+#delimiter "<"
+#delimiter ">"
+#delimiter "/"
+#delimiter "?"
+#delimiter "|"
+#delimiter "."
+#whitespace "\n"
+#whitespace "\r"
+#whitespace "\t"
+#whitespace " "
+
+// SJM 748.  Don't use insert position because that causes problems
+// where there is only a class header in the file.
+<root>		::= <codeElement>* <"":IGNORE>;
+// SZ C17087127. Added <xmlDocument> to <preskip> definition.
+// SZ 20038BD71ATSK. Modified context of <xmlDocument> to be COMMENT.
+<preskip>		::= <blockComment:COMMENT> | <xmlDocument:COMMENT> | <lineComment:COMMENT> | <pragma>;
+<noSkip>	::= <string>;
+
+<bodyCode>	::= <string>;
+<stringEscape>	::= "\\\"" | "\\\'" | "\\\\";
+
+<blockComment>		::= "/*" <*> "*/";
+// SZ C17087127. Added <xmlDocument> rule.
+<xmlDocument>		::= ("///" <*> "\n")+;
+<lineComment>		::= ("//" <*> "\n")+;
+<pragma>			::= <elsePragma> | "#" <*> "\n";
+// SJM 810:C07051015. Also need to skip over comments in this context.
+<ifpragma>			::= "#" "if" <*ifpragma> <endIfPragma>
+					| <blockComment> | <lineComment>;
+// SJM 825:C08012679. Skip over preprocessor conditions known to be false.
+// SJM 833:C08073424. The else if condition is elif, not elseif.
+<elsePragma>			::= "#" ("else" | "elif") <*ifpragma> <endIfPragma>
+                        | "#" <ifFalse> <*ifpragma> ("#" ("else" | "elseif" | "endif") <*> "\n");
+<ifFalse>               ::= "ifdef" <undefinedMacro>
+                        | "if" <falseValue>;
+<undefinedMacro>        ::= <fail>;
+<falseValue>            ::= "0";
+<endIfPragma>		::= "#" "endif" <*> "\n";
+
+<arraySpec>	::= "[" <**bodyCode> "]";
+<identifier>	::= <> | "@" <>;
+<qualifiedName>	::= <classOrNamespaceName:NAMEPART> ("." <classOrNamespaceName:NAMEPART>)*;
+<qName>			::= <classOrNamespaceName> ("." <classOrNamespaceName>)*;
+<literalString>	::= "@\"" <*literalStringEscape> "\"";
+<literalStringEscape>	::= "\"\"";
+<scope>		::= <"public":SCOPE>
+			| <"private":SCOPE>
+			| <"protected":SCOPE>
+			| <"internal":SCOPE>;
+<string>	::= "\"" <*stringEscape> "\"" | "\'" <*stringEscape> "\'" | <literalString>;
+// SJM 810:C07010497. Reflecting structs showed that the ordering of type suffixes was incorrect.
+// SJM 831:C08053138. Import ? into type field.
+<typeName:TYPE>	::= <typeWithWorkingsHidden> ("*")* <arraySpec>*;
+<methodType>	::= <mType> ("*")* [<methodArray>];
+<mType:TYPE>	::= <typeWithWorkingsHidden>;
+<methodArray>	::= <arrayTag> <"":ARRAY>;
+<arrayTag:TAG>	::= <"":NAME="array"> <arraySpec:VALUE>+;
+<fieldType>		::= <mType> ("*")* [<fieldArray:ARRAY>];
+<fieldArray>	::= <arraySpec>+;
+<typeInExpression:IGNORE>   ::= <hiddenType> ("*")* <arraySpec>*;
+
+<typeWithWorkingsHidden>	::= <hiddenType:NAME>;
+
+// SZ C17087127. Added C# 7 tuple as type.
+<hiddenType:IGNORE>			::= [<namespaceAliasQualifier>] <qualifiedName> [<genericSpec>] ["?"] 
+							| <tuple> ["?"];
+
+<namespaceAliasQualifier>	::= <identifier> "::";
+
+<classOrNamespaceName>			::= <identifier> [<genericSpec>];
+
+<genericSpec:TEMPLATE>			::= "<" <genericParam> ("," <genericParam>)* ">"
+// SJM 6.0 Allow for any type arguments.
+					| "<" <paramTypeName> ("," <paramTypeName>)* ">"
+					| "<" (",")* ">";
+
+// SZ C17087127. Added support to tuple as template argument. 
+//				 For example: static async Task<(SomeArray[], AnotherArray[], decimal)> GetInvoiceDetailAsync(InvoiceHead invoiceHead) { } 
+<genericParam:PARAMETER>		::= [<attributesTag>] [ <"out":KIND> | <"in":KIND> ] (<tuple:NAME> | <identifier:NAME>);
+
+// SZ C17087127. Tuple definition.
+<tuple:TUPLE>					::= "(" <parameterList> ")" ;
+
+<genericConstraints:TEMPLATE>   ::= <multipleContstraints>;
+<multipleContstraints>			::= <genericParameterConstraint>+;
+<genericParameterConstraint:CONSTRAINT>	::= "where" <identifier:NAME> ":" <genericConstraintList:TYPE>;
+<genericConstraintList>			::= <genericConstraint> ("," <genericConstraint>)*;
+<genericConstraint>			::= "new" "(" ")"
+					// These are captured by a qualifiedName, but are a
+					// different type of constraint.
+					| "struct"
+					| "class"
+					| <qualifiedName> [<genericSpec>];
+
+<codeElement>				::= <usingDirective> | <externAlias> | <globalAttributes>
+							| <namespaceDeclaration> | <typeDeclaration>
+							/*Only for delegates, don't allow properties etc.*/
+							| <namespaceMethod>;
+
+<externAlias>				::= "extern" "alias" <identifier> ";";
+// SZ C16086097. Added '"static"' to support using static clause.
+<usingDirective:IMPORT>		::= "using" ["static" | <usingAlias>] [<namespaceAliasQualifier>] <qualifiedName> ";";
+<usingAlias:ALIAS>			::= <qualifiedName> "=";
+
+<parameterList>				::= <ExtensionMethodSpecifier> ["," <parameter> ("," <parameter>)*]
+                      | <parameter> ("," <parameter>)*;
+<parameter:PARAMETER>			::= [<attributesTag>] <parameterModifier> [<paramsTag>] <paramType> [<identifier:NAME>] [<paramDefault>];  //AJK_760: Made parameter names optional
+
+// SZ C17087127. Added support to C# 7.2 "in" parameter. 
+<parameterModifier>			::= <"ref":KIND="inout"> | <"out":KIND> | <"in":KIND="in"> | <"":KIND="in">;
+
+<paramType:TYPE>			::= <paramTypeName:NAME>;
+// SJM 831:C08053138. Import ? into type field.
+<paramTypeName>				::= <hiddenType> ("*")* <arraySpec>*;
+<paramsTag:TAG>				::= <"params":NAME>;
+<paramDefault>        ::= "=" <expression:DEFAULT>;
+
+<globalAttributes:globalAttribute>	::= <globalAttributeSection>;
+<globalAttributeSection>		::= "[" "assembly" ":" <globalAttributeList> [","] "]";
+<globalAttributeList>			::= <globalAttribute> <globalAttributeListExt>*;
+<globalAttributeListExt>		::= "," <globalAttribute>;
+<globalAttribute>			::= <qualifiedName:attribute> [<Arguments>];
+
+<namespaceDeclaration:package>		::= (<attributeSection>)* "namespace" <namespaceName> <namespaceBody> [";"];
+<namespaceName:NAME>			::= <qualifiedName>;
+<namespaceBody>				::= "{" <namespaceMemberDeclaration>* <"":INSERT_POSITION> "}";			// Only for delegates, don't allow properties etc.
+<namespaceMemberDeclaration>		::= <usingDirective> | <externAlias> | <namespaceDeclaration> | <typeDeclaration> | <namespaceMethod>;
+<typeDeclaration>			::= <classDeclaration> | <structDeclaration> | <interfaceDeclaration> | <enumDeclaration>;
+
+<attributesTag:TAG>			::= <"":NAME="Attribute"> <attSecVal> (<"":VALUE=";"> <attSecVal>)*;
+<attSecVal>					::= <attributeSection:VALUE>;
+<attributeSection>			::= "[" <**bodyCode> "]";
+//<attributeSection>			::= "[" [<attributeTargetSpecifier>] <attributeList> "]";
+// SZ C17087127. Comment out non-reference rule definition.
+//<attributeTargetSpecifier>		::= <attributeTarget> ":";
+//<attributeTarget>			::= "field" | "event" | "method" | "param" | "property" | "return" | "type" | "unsafe";
+//<attributeList>				::= <attribute> <attributeListExt>*;
+//<attributeListExt>			::= "," <attribute>;
+//<attribute>				::= <qualifiedName> [<Arguments>];
+
+//MMA C11108672. C# Automatic Property should be parsed as method not field
+<fieldDeclaration:FIELD>		::= [<attributesTag>] <fieldModifiers> <fieldType> <arraySpec>* <variableDeclarators>";";
+// SJM 801:C06120251. Volatile doesn't need to be a tag.  Put it in the appropriate field.
+<fieldModifier>					::= <"readonly":CONST>
+								| <"static":STATIC>
+								| <"volatile":VOLATILE>
+								| <"ref"> 	// SZ C17087127. Added support to "ref" e.g.: ref readonly var originReference = ref Point3D.Origin; 
+								| <fieldModifierTag>;
+// SJM 852:C09125791. Added support for fixed.
+<fieldModifierTag:TAG>			::= <"new":NAME> | <"unsafe":NAME> | <"const":NAME> | <"fixed":NAME>;
+<variableDeclarators>			::= <variableDeclarator> ("," <variableDeclarator>)*;
+
+// SZ C17087127. Added [<fieldArray:ARRAY>] to support C# 7.3 fixed size buffer declaration (within unsafe block).
+<variableDeclarator:DECLARATOR>	::= <identifier:NAME> [<fieldArray:ARRAY>] <variableDeclaratorExt>*;
+<variableDeclaratorExt>			::= "=" <expression:DEFAULT>;
+<fieldModifiers>				::= <fieldModifier>* (<scope> (<fieldModifier>|<scope>)* | <"":SCOPE="private">);
+
+//MMA C11108672. C# Automatic Property should be parsed as method, deleted <inlinePropertyDefinitions> and its children
+//MNM_900: F10071134 - Added Automatic property support
+//<inlinePropertyDefinitions>		::= <readOnlyDef> | <writeOnlyDef> | <normalDef>;
+//<readOnlyDef> 					::= <readOnlyTag>"{" [<getScopeTag>]"get" ";" "}";
+//<writeOnlyDef> 					::= <writeOnlyTag> "{"[<setScopeTag>] "set" ";" "}";
+//<getScopeTag:TAG>				::= <"":NAME="GetScope"><scope:VALUE>;
+//<setScopeTag:TAG>				::= <"":NAME="SetScope"><scope:VALUE>;
+//<normalDef> 					::= "{"[<getScopeTag>]"get" ";" [<setScopeTag>] "set" ";" "}";
+
+
+<structDeclaration>			::= <structHeader> <structBody> [";"];
+// SZ C17087127. Modified definition of struct rules to support C# 7.2 readonly ref struct
+<structHeader:DECLARATION>	::= [<attributesTag>] <structModifiers> <"struct":STEREOTYPE> <identifier:NAME> [<genericSpec>] [<structBase>] [<genericConstraints>];
+<structModifiers>			::= (<structModifier>)* (<scope> (<structModifier>|<scope>)* | <"":SCOPE="public">);
+<structModifier>			::= <classModifier> | <structModifierTag>;
+<structModifierTag:TAG>		::= <"readonly":NAME> | <"ref":NAME>; // SZ C17087127. Pickup 'reradonly'/'ref' as tag for struct declaration.
+<structBody:BODY>			::= "{" <"":OPEN_POSITION> <structMemberDeclaration>* <"":INSERT_POSITION> "}";
+<structMemberDeclaration>	::= <classMemberDeclaration>;
+<structBase>				::= ":" <parentTypes2> ("," <parentTypes2>)*;
+
+<interfaceDeclaration:INTERFACE>	::= <interfaceHeader> <interfaceBody> [";"];
+<interfaceHeader:DECLARATION>		::= [<attributesTag>] <classModifiers> "interface" <identifier:name> [<genericSpec>] [<classBase>] [<genericConstraints>];
+<interfaceBody:BODY>				::= "{" <"":OPEN_POSITION> <interfaceMemberDeclaration>* <"":INSERT_POSITION> "}";
+<interfaceMemberDeclaration>		::= <typeDeclaration> | <fieldDeclaration> | <interfaceMethodDeclaration>;
+
+// YW C13112435. Added type ENUMERATION.
+<enumDeclaration:ENUMERATION>	::= <enumHeader> <enumBody> [";"];
+<enumHeader:DECLARATION>		::= [<attributesTag>] <classModifiers> <"enum"> <identifier:name> [<enumBase>];
+<enumBase:TAG>					::= <":":NAME="enumType"> <parentName:VALUE>;
+<enumBody:BODY>					::= "{" <"":OPEN_POSITION> (<enumMemberDeclaration> [","])* <"":INSERT_POSITION> "}";
+// SJM 831:C08063189. Mark as enum literal for mapper.
+<enumMemberDeclaration:FIELD>	::= <"":ENUMERATIONLITERAL="True"> [<attributesTag>] <identifier:name> [<enumMemberDeclarationExt>];
+<enumMemberDeclarationExt>		::= "=" <expression:DEFAULT>;
+
+// YW C13112435. Removed enumDeclaration from classDeclaration to create enums as their own type.
+<classDeclaration:CLASS>	::= <structDeclaration> | <classHeader> <classBody> [";"];
+<classHeader:DECLARATION>	::= [<attributesTag>] <classModifiers> "class" <className> [<genericSpec>] [<classBase>] [<genericConstraints>];
+<classModifiers>			::= <classModifier>* (<scope> (<classModifier>|<scope>)* | <"":SCOPE="public">);
+<className>					::= <identifier:NAME> [<genericSpec>];
+<classModifier>				::= <"abstract":ABSTRACT> | <"sealed":ISLEAF> | <classModifierTag>;
+<classModifierTag:TAG>		::= <"new":NAME> | <"unsafe":NAME> | <"partial":NAME> | <"static":NAME>;
+//MNM_900: C10066701 -- Template Parameters enhancements
+<classBase>					::= ":" <parentTypes> ("," <parentTypes2> )*;
+<parentTypes>               ::= <genericParentName>|<parentName>;
+<parentTypes2>              ::= <genericParentName2>|<parentName2>;
+<classBody:BODY>			::= "{" <"":OPEN_POSITION> <classMemberDeclaration>* <"":INSERT_POSITION> "}";
+<classMemberDeclaration>	::= <typeDeclaration> | <fieldDeclaration> | <methodDeclaration>;
+
+<genericInstantiation>		::= "<" <**bodyCode:INSTANTIATION> ">";
+
+<genericParentName:TEMPL_PARENT>    ::= [<namespaceAliasQualifier>] <parentType:NAME> <genericInstantiation>;
+<parentName:PARENT>			        ::= [<namespaceAliasQualifier>] <parentType:NAME> [<genericInstantiation>];
+<genericParentName2:TEMPL_PARENT>	::= <"":TYPE="Implements"> [<namespaceAliasQualifier>] <parentType:NAME> <genericInstantiation>;
+<parentName2:PARENT>		        ::= <"":TYPE="Implements"> [<namespaceAliasQualifier>] <parentType:NAME> [<genericInstantiation>];
+
+<parentType>				::= (<classOrNamespaceName> ".")* <identifier>;
+
+// SJM 798:C06090143. Changed to property body to handle read-only properties
+// doesn't negatively effect anything else because if it isn't a property it
+// comes in as a <methodBody> anyway.
+<InterfaceMethodDeclaration:METHOD>	::= <interfaceMethodHeader> <propertyBody>;
+<interfaceMethodHeader:DECLARATION> ::=
+									[<attributesTag>]
+									<InterfaceMethodModifiers>
+									( <"event":STEREOTYPE> <methodType> <eventName:NAME> ["=" <expression>] [<extraEvents>]
+									| <"":STEREOTYPE="indexer"> <indexerDeclarator>
+									| <methodType> <methodName:NAME> [<genericMethodSpec>] "(" [<parameterList>] ")" [<genericConstraints>]
+									// SZ C15095139. Replaced <qualifiedName> by <qName>, which is similar to <qualifiedName>, except it has no NAMEPART context to interfere the Code Editor.
+									| <methodType> <"":STEREOTYPE="property"> <qName:NAME>
+									);
+
+<InterfaceMethodModifiers>      ::= <methodModifier>* (<scope> (<methodModifier>|<scope>)* | <"":SCOPE="public">) <"":CSHARPIMPLEMENTS="true">;
+<namespaceMethod:METHOD>		::= <methodHeader> <methodBody>;
+
+// SZ C17087127. Added term <expressionBody> to support C# 7 "Expression-bodies" constructor/finalizer.
+<methodDeclaration:METHOD>		::= <propertyDeclaration>
+					| <eventDeclaration>
+					| <indexerDeclaration>
+//					| <delegateDeclaration>
+					| <typelessMethodHeader> (<methodBody> | <expressionBody>) 
+					// SZ C15085017. Added <expressionBody> to support C# 6.0 "Expression-bodies" function.
+					| <methodHeader> (<methodBody> | <expressionBody>)
+					| <partialMethodHeader> <partialMethodBody>;
+<methodHeader:DECLARATION>		::= [<attributesTag>] <methodModifiers> <methodType> <methodName:NAME> [<genericMethodSpec>] "(" [<parameterList>] ")" [<genericConstraints>];
+<typelessMethodHeader:DECLARATION>	::= [<attributesTag>] <methodModifiers> <methodName:NAME> [<genericMethodSpec>]"(" [<parameterList>] ")" [<constructorInitializer>] [<genericConstraints>];
+<methodModifier>				::= <"static":STATIC> | <"abstract":ABSTRACT> | <methodTaggedModifier>;
+<methodTaggedModifier:TAG>		::= <"new":NAME> | <"virtual":NAME> | <"sealed":NAME> | <"override":NAME> | <"extern":NAME> | <"unsafe":NAME> | <"delegate":NAME> | <"implicit":NAME> 
+									| <"ref":NAME> | <"readonly":NAME> // SZ C17087127. Added support to C# 7 ref readonly method.
+									| <"async":NAME>; // SZ C13061928. Added 'async' method modifier. 
+<methodBody>					::= "{" <**bodyCode:CODE> "}" | ";";
+<methodName>					::= (<classOrNamespaceName> ".")* (<operatorName> | ["~"] <identifier>);
+<methodModifiers>               ::= <methodModifier>* (<scope> (<methodModifier>|<scope>)* | <"":SCOPE="private">) <"":CSHARPIMPLEMENTS="true">;
+<constructorInitializer:TAG>	::= <":":NAME="initializer"> <constructorInitializerExt:VALUE> <Arguments:VALUE>;
+<constructorInitializerExt>		::= "base" | "this";
+<genericMethodSpec:TAG>			::= <"":NAME="generic"> <genericSpec:VALUE>;
+
+//<delegateDeclaration>		::= [<attributesTag>] <methodModifiers> "delegate" <methodType> <identifier> "(" [<parameterList>] ")" ";";
+
+<eventDeclaration>				::= <eventHeader> <eventBody>;
+<eventHeader:DECLARATION>		::= [<attributesTag>] <methodModifiers> <"event":STEREOTYPE> <methodType> <eventName:NAME> ["=" <expression>] [<extraEvents>];
+// SZ C17087127. Modified to get event body code. 
+<eventBody>						::= "{" [<eventBodyCode:CODE>] "}" | ";";
+<eventBodyCode>					::= <eventAccessorDeclaration>+; 
+// SZ C17087127. Modified to support expression-bodies event accessor 
+<eventAccessorDeclaration:IGNORE>	::= <attributeSection>* "add" ("{" <**bodyCode> "}" | <expressionBody>)
+									| <attributeSection>* "remove" ("{" <**bodyCode> "}" | <expressionBody>);
+<extraEvents:TAG>				::= <"":NAME="events"> <extraEvent:VALUE>+;
+<extraEvent>					::= "," <identifier> ["=" <expression>];
+<eventName>						::= (<classOrNamespaceName> ".")* <identifier>;
+
+// SZ C15085017. Modified to support C# 6.0 "expression-bodies" function. 
+<indexerDeclaration>			::= <indexerHeader> (<indexerBody> | <expressionBody>);
+<indexerHeader:DECLARATION>		::= [<attributesTag>] <methodModifiers> <"":STEREOTYPE="indexer"> <indexerDeclarator>;
+// SZ C15085017. Extracted part of <indexerDeclarator> definition into a separated rule.
+<indexerBody>					::= "{" <accessorDeclaration>* "}";
+<indexerDeclarator>			::= (<methodType> | <expression>) <indexerName:NAME> "[" [<parameterList>] "]";
+<indexerName>				::= (<classOrNamespaceName> ".")* "this";
+
+<operatorName>				::= "operator" <operatorSymbol>;
+<operatorSymbol>			::= "!=" | <PrefixOperator> | <InfixOperator> | <AssignmentOperator> | <type>;
+
+// SZ C15085017. Added [<propertyInitializer>] to support C# 6.0 property initializer
+<propertyDeclaration>		::= <propertyHeader> <propertyBody> [<propertyInitializer>];
+//MMA C11108672. C# Automatic Property should be parsed as method
+// SZ C15095139. Replaced <qualifiedName> by <qName>, which is similar to <qualifiedName>, except it has no NAMEPART context to interfere the Code Editor.
+// SZ C17087127. Modified. Property does not need to have type.
+<propertyHeader:DECLARATION>::= [<attributesTag>] <methodModifiers> <methodType> <"":STEREOTYPE="property"> <qName:NAME> |
+								[<attributesTag>] <methodModifiers> <"":STEREOTYPE="property"> <qName:NAME>; 
+
+// SZ C15085017. Added <expressionBody> to support C# 6.0 expression body feature.
+<propertyBody>				::= <readOnlyBody> | <writeOnlyBody> | <readWriteBody> | <methodBody> | <expressionBody>;	
+// SZ C15085017. Added to support C# 6.0 property initializer
+<propertyInitializer:TAG>	::= "=" <"":NAME="propertyInitializer"> <expression:VALUE> [";"];
+
+<readWriteBody>             ::= "{" <readWriteBodyEx:CODE> "}";
+<readWriteBodyEx>			::= <getAccessor> <setAccessor>
+							|   <setAccessor> <getAccessor>;
+<accessorDeclaration>		::= <getAccessor> | <setAccessor>;
+<readOnlyBody>				::= "{" <readOnlyBodyEx:CODE> "}";
+<readOnlyBodyEx>			::= <readOnlyTag> <getAccessor>;
+<readOnlyTag:TAG>           ::= <"":NAME="readonly">;
+//MMA C11108672. C# Automatic Property should be parsed as method
+//               let <getAccessor> and <setAccessor> support automatic property by put ";" immediate after "get" or "set"
+// SZ C17087127. C# 7.0 support expression-body in Indexer
+<getAccessor>				::= <attributeSection>* [<scope>] "get" (";" | <methodBody> | <expressionBody>);
+<writeOnlyBody>				::= "{" <writeOnlyBodyEx:CODE> "}";
+<writeOnlyBodyEx>			::= <writeOnlyTag> <setAccessor>;
+<writeOnlyTag:TAG>          ::= <"":NAME="writeonly">;
+//MMA C11108672. C# Automatic Property should be parsed as method
+// SZ C17087127. C# 7.0 support expression-body in Indexer
+<setAccessor>				::= <attributeSection>* [<scope>] "set" (";" | <methodBody> | <expressionBody>);
+
+
+/*************************************** C# 3.0 *****************************************/
+<partialMethodHeader:DECLARATION>		::= [<attributesTag>] <partialMethodModifiers> <methodType> <methodName:NAME> [<genericMethodSpec>] "(" [<parameterList>] ")" [<genericConstraints>];
+<partialMethodModifiers>    ::= <methodModifier>* <"partial":STEREOTYPE> <methodModifier>* <"":SCOPE="private">;
+<partialMethodBody> ::= <partialDefinition> "{" <**bodyCode:CODE> "}"
+                    | <partialDeclaration> ";";
+<partialDeclaration:TAG>    ::= <"":NAME="definition"> <"":VALUE="False">;
+<partialDefinition:TAG>    ::= <"":NAME="definition"> <"":VALUE="True">;
+
+// Query expressions.  Copied from the C# 3.0 language specification 26.7
+<query_expression>	::= <from_clause> <query_body>;
+<from_clause>	::= "from" <from_generators>;
+<from_generators>	::= <from_generator> ("," <from_generator>)*;
+<from_generator>	::= <identifier> "in" <expression>;
+<query_body>    ::= [<from_or_where_clauses>] [<orderby_clause>] <select_or_group_clause> [<into_clause>];
+<from_or_where_clauses>	::= <from_or_where_clause> ("," <from_or_where_clause>)*;
+<from_or_where_clause>	::= <from_clause> | <where_clause>;
+<where_clause>	::= "where" <expression>;
+<orderby_clause>	::= "orderby" <ordering_clauses>;
+<ordering_clauses>	::= <ordering_clause> ("," <ordering_clause>);
+<ordering_clause>	::= <expression> [<ordering_direction>];
+<ordering_direction>	::= "ascending" | "descending";
+<select_or_group_clause>	::= <select_clause> | <group_clause>;
+<select_clause>	::= "select" <expression>;
+<group_clause>	::= "group" <expression> "by" <expression>;
+<into_clause> ::= "into" <identifier> <query_body>;
+
+// Lambda expressions.  Copied from the C# 3.0 language specification 26.3
+<lambda_expression>	::= "(" [<lambda_parameter_list>] ")" "=>" <lambda_expression_body>
+                    | <implicitly_typed_lambda_parameter> "=>" <lambda_expression_body>;
+<lambda_parameter_list>	::= <explicitly_typed_lambda_parameter_list>
+                        | <implicitly_typed_lambda_parameter_list>;
+<explicitly_typed_lambda_parameter_list>  ::= <explicitly_typed_lambda_parameter> ("," <explicitly_typed_lambda_parameter>)*;
+<explicitly_typed_lambda_parameter>	::= [<parameterModifier>] <typeInExpression> <identifier>;
+<implicitly_typed_lambda_parameter_list>    ::= <implicitly_typed_lambda_parameter> ("," <implicitly_typed_lambda_parameter>)*;
+<implicitly_typed_lambda_parameter>	::= <identifier>;
+<lambda_expression_body>	::= <expression> | <body>;
+
+<ExtensionMethodSpecifier>  ::= <"this":STEREOTYPE="extension"> <ExtensionMethodClassName> <ExtensionMethodArgumentName>;
+<ExtensionMethodClassName:TAG>  ::= <"":NAME="className"> <paramType:VALUE>;
+<ExtensionMethodArgumentName:TAG> ::= <"":NAME="argumentName"> <identifier:VALUE>;
+
+// SZ C15085017. Added Rule to support C# 6.0 Expression-bodies for function/property/index.
+<expressionBody>			::= "=>" <expressionBodyEx:CODE>;
+<expressionBodyEx:TAG>		::= <"":NAME="expressionBody"> <"":VALUE="true"> <**lambda_expression_body> ";" ;
+
+
+/************************************** Literals ****************************************/
+<Literal>		::= <FloatingPointLiteral>
+			| <IntegerLiteral>
+			| <CharacterLiteral>
+			| <StringLiteral>
+			//| <literalString>	// SZ 2004402365CHG. Comment out - it is integraed into <StringLiteral>
+			| <BooleanLiteral>
+			| <NullLiteral>;
+
+<IntegerLiteral>	::= {"0" .. "9", "a".."f", "A".."F"};
+<FloatingPointLiteral>	::= [<IntegerLiteral>] "." <IntegerLiteral>;
+<CharacterLiteral>	::= "\'" <*stringEscape> "\'";
+
+// SZ C15085017. Added ["$"] to support C# 6.0 string interpolation
+// SZ 2004402365CHG. (1) Added definition to support 'interpolated verbatim strings'
+//					 (2) Integrated definition of <literalString> into this rule.
+<StringLiteral>		::= (("@" "$") | ("$" "@")) "\"" <*InterpolateVerbatimEscape> "\"" 
+						| "$" "\"" <*InterpolateEscape> "\""
+						| "@" "\"" <*literalStringEscape> "\""
+						| "\"" <*stringEscape> "\"";
+<InterpolateVerbatimEscape> ::= <InterpolateEscape> | <literalStringEscape>;
+<InterpolateEscape>	::= "{" <**> "}";
+
+<BooleanLiteral>	::= "true" | "false";
+<NullLiteral>		::= "null";
+
+/************************************** Operators ***************************************/
+<InfixOperator>		::= "||" | "&&" | "|" | "^" | "&" | "==" | "!=" | "<<" | "<=" | "<"
+			| ">>>" | ">>" | ">=" | ">" | "+" | "-" | "*" | "/" | "%" | "??";
+
+// SZ 2004402365CHG. Added null-coalescing assignment operator.
+<AssignmentOperator>	::= (["??"] "=") | "+=" | "-=" | "*=" | "/=" | "&=" | "|=" | "^=" | "%="
+			| "<<=" | ">>=" | ">>>=";
+
+<PrefixOperator>	::= "++" | "--" | "!" | "~" | "+" | "-";
+// "as" is a cast that returns NULL if it fails.
+// "is" tests if an object is of the type described.
+<PostfixOperator>	::= "++" | "--" | ("as"|"is") <typeInExpression>;
+
+/************************************* Expressions **************************************/
+// SJM 801:C06110223. Added handling of anonymous methods.
+<Expression>		::= <anonymousMethod>
+          | <query_expression>
+          | <lambda_expression>
+					| <Expression1> (<AssignmentOperator> <Expression1>)*;
+<Expression1>		::= <Expression2> ["?" <Expression> ":" <Expression>];
+<Expression2>		::= <Expression3> (<InfixOperator> <Expression3>)*;
+<Expression3>		::= "{" <ExpressionList> "}"
+			| <PrefixOperator>+ <Expression3>
+			| "(" <Type> ")" <Expression3>
+			| <Primary> <Selector>* <PostfixOperator>*
+			| "(" <Expression> ")";
+
+// SZ C17087127. (1) Added support to C# 7 tuple value.
+//				 (2) Added support to C# 7 throw expression definition.  
+//				 (3) Added support to ref expression e.g.: ref readonly var originReference = ref Point3D.Origin;
+<Primary>		::= "(" <ExpressionList> ")"	// SZ C17087127. Changed from <Expression> to <ExpressionList>. 
+			| <TupleValues>
+			| "this" [<Arguments>]
+			// SZ 2004402365CHG. Added to support C# 8.0 Ranges
+			| <Range> 
+			| ["^"] <Literal>
+			| "new" <Creator>
+			| "throw" ["new"] <qName> ["(" <**string> ")"]
+			| <RangeIndex> // SZ 2004402365CHG. Added to support C# 8.0 Ranges.
+			// SJM 798:C06090142. Added [<namespaceAliasQualifier>].
+			// SZ C15095139. Since all caller to <Expression> do not required extra NAMEPART context from <qualifiedName>
+			//				 We replaced <qualifiedName> by <qName>, which is similar to <qualifiedName>, except it has no NAMEPART context to interfere the Code Editor.
+			| ["ref"] [<namespaceAliasQualifier>] <qName> [<IdentifierSuffix>];
+
+// SZ C17087127. Added support to C# 7 tuple value.
+<TupleValues> 	::= "(" <TupleValue> ("," <TupleValue>)* ")";
+<TupleValue>	::= [<identifier> ":"] <Literal> | <identifier>;
+
+// MNM 900:C10107189. Added support to have Casts(eg:Cast<int>) in Selector
+// SZ C15085017. Added C# 6.0 "null conditional access" operator "?" to <Selector> definition.
+// SZ 2004402365CHG. Modified to support C# 8.0 Ranges.
+<Selector>		::= ["?"] "." (<Identifier> [<genericInstantiation>][<Arguments>])
+    			| ["?"] "[" (<Range> | <Expression>) "]";
+	
+// SZ 2004402365CHG. Added to support C# 8.0 Ranges			
+<Range>			::= [<RangeIndex>] ".." [<RangeIndex>];
+<RangeIndex>	::= [<EndOperator>] <qName>;
+<EndOperator>	::= "^";
+
+<type:IGNORE>		::= <typeName>;
+<ClassCreatorRest>	::= <Arguments> <body>;
+<ArrayCreatorRest>	::= [<body>];
+<MethodCreatorRest> ::= <Arguments>+;
+
+// Creator called after new keyword in expression.  C# 3.0 Adds anonymous object creation and anonymous array creation.
+// MNM 900:C10107189. Added support for anonymous methods in assignments
+<Creator>		::= <type> (<ClassCreatorRest> | <MethodCreatorRest> | <ArrayCreatorRest>)
+            | <body> | "[" "]" <body>;
+
+<body>			::= "{" <**bodyCode> "}";
+<Arguments>		::= "(" <**bodyCode> ")";
+<IdentifierSuffix>	::= <Arguments>;
+<ExpressionList>	::= [<Expression> ("," <Expression>)* [","]];
+// SJM 801:C06110223. Added handling of anonymous methods.  It appears that
+// generics are not supported on anonymous methods.
+<anonymousMethod>	::= "delegate" ["(" [<parameterList>] ")"] <methodBody>;  

@@ -1,0 +1,321 @@
+// Grammar to parse Visual C++ .RC|.RC2 file
+//
+caseInsensitive();
+
+delimiters(<DELIMITER>);
+
+lex(<TOKENS>);
+
+parse(<translationUnit>, <languageEscape>);
+
+<DELIMITER>								::= "\n" | "\r" | "\t" |  " " |
+											"~"  | "`"  | "!"  |  "@" |
+											"#"  | "%"  |  "^" |
+											"&"  | "*"  | "("  | ")"  |
+											"-"  | "+"  | "="  | "{"  |
+											"["  | "}"  | "]"  | ";"  |
+											":"  | "\\" | "\'" | "\"" |
+											","  | "<"  | ">"  | "/"  |
+											"?"  | "|"  | ".";
+
+<TOKENS>								::= <WHITESPACE> |
+											<EOL> |
+											<PP_TOKENS> |
+											token(<COMMENT>) |
+											token("\"") token(<STRING_BODY>) token("\"") |
+											token("\'") token(<CHAR_BODY>) token("\'") |
+											token(keywords()) |
+											token(<IDENTIFIER>);
+
+<PP_TOKENS>								::= token("#") <WHITESPACE>* token("ifdef") <PP_TOKEN_LIST> |
+											token("#") <WHITESPACE>* token("ifndef") <PP_TOKEN_LIST> |
+											token("#") <WHITESPACE>* token("if") <PP_TOKEN_LIST> |
+											token("#") <WHITESPACE>* token("elif") <PP_TOKEN_LIST> |
+											token("#") <WHITESPACE>* token("else") <PP_TOKEN_LIST> |
+											token("#") <WHITESPACE>* token("endif") <PP_TOKEN_LIST> |
+											token("#") <WHITESPACE>* token("include") <PP_TOKEN_LIST> |
+											token("#") <WHITESPACE>* token("define") <PP_TOKEN_LIST> |
+											token("#") <WHITESPACE>* token("undef") <PP_TOKEN_LIST> |
+											token("#") <WHITESPACE>* token("line") <PP_TOKEN_LIST> |
+											token("#") <WHITESPACE>* token("error") <PP_TOKEN_LIST> |
+											token("#") <WHITESPACE>* token("pragma") <PP_TOKEN_LIST> |
+											token("#") <WHITESPACE>* token("import") <PP_TOKEN_LIST> |
+											token("#") <WHITESPACE>* token(<EOL>);
+								
+<languageEscape>						::= attribute("COMMENT", <COMMENT>) | 
+											<preprocessorDirective> | 
+											<resourceDirective> | 
+											<TYPELIB> | 
+											<language> | 
+											"\\";
+
+// Rule to match 'TYPELIB' declaration
+<TYPELIB>								::= <shortName> "TYPELIB" <stringLiteral>; 
+
+<language>								::= "LANGUAGE" <main_language> "," <sub_language>;  	
+<main_language>							::= <resourceCondition> | <shortName> ;
+<sub_language>							::= <resourceCondition> | <shortName> ;										
+
+<EOL>									::= ["\r"] "\n";
+
+<WHITESPACE>							::= " " | "\t";
+
+<COMMENT>								::= "//" skip("\r" | "\n") | 
+											"//" skipEof() |
+											"/*" skip("*/") "*/";
+
+<resourceDirective>						::= <resourceIf> |
+											<resourceElse> | 
+											<resourceEndIf>; 
+
+<resourceIf>							::= "[" "!" "if" skip("]") "]";
+<resourceElse>							::= "[" "!" "else" "]" skipBalanced("[" "!" "if" skip("]") "]", "[" "!" "endif" "]"); 
+<resourceEndIf>							::= "[" "!" "endif" "]"; 
+											
+<preprocessorDirective>					::= <hashIf> |
+											<hashIfDef> |
+											<hashIfNDef> |
+											<hashUndef> |
+											<hashElIf> |
+											<hashElse> |
+											<hashEndIf> |
+											<hashInclude> |
+											<hashDefine> |
+											<hashPragma> |
+											<hashImport> |
+											<hashError>;
+
+// these need to have body nodes etc like a proper if statement..
+<hashIf>								::= "#" "if" <PP_TOKEN_LIST>*;//<constantExpression>;
+
+<hashIfDef>								::= "#" "ifdef" <PP_TOKEN_LIST>*;//<shortName>;
+
+<hashIfNDef>							::= "#" "ifndef" <PP_TOKEN_LIST>*;//<shortName>;
+
+<hashUndef>								::= "#" "undef" <PP_TOKEN_LIST>*;//<shortName>;
+
+<hashElIf>								::= "#" "elif" skipBalanced("#" "if" | "#" "ifdef" | "#" "ifndef", "#" "endif");//<constantExpression> skipBalanced("#" "if" | "#" "ifdef" | "#" "ifndef", "#" "endif");
+
+<hashElse>								::= "#" "else" skipBalanced("#" "if" | "#" "ifdef" | "#" "ifndef", "#" "endif");
+
+<hashEndIf>								::= "#" "endif" <PP_TOKEN_LIST>*;
+
+<hashInclude>							::= "#" "include" <PP_TOKEN_LIST>*;//<hashIncludeName>;
+
+<hashDefine>							::= "#" "define" <PP_TOKEN_LIST>*;//<PP_TOKENS> [<PP_TOKEN_LIST>*];
+
+<hashPragma>							::= "#" "pragma" <PP_TOKEN_LIST>*;//<hashPragmaBody>;
+
+<hashImport>							::= "#" "import" <PP_TOKEN_LIST>*;//<hashImportLibrary> <hashImportAttribute>*;
+
+
+<hashError>								::= "#" "error" <PP_TOKEN_LIST>*;
+
+											
+<PP_TOKEN_LIST>							::= <EOL> |
+											"\\" <TOKENS> <PP_TOKEN_LIST> |
+											<TOKENS> <PP_TOKEN_LIST>;
+		
+<STRING_BODY>							::= skip("\"", "\\\"" | "\\\\");
+
+<CHAR_BODY>								::= skip("\'", "\\\'" | "\\\\");
+
+// SZ C17117271. Resource IDENTIFIER could start with a digit character. 
+//<IDENTIFIER>							::= ("a".."z" | "A".."Z" | "_" | "$") ("a".."z" | "A".."Z" | "_" | "0".."9" | "$")*;
+<IDENTIFIER>							::= ("a".."z" | "A".."Z" | "_" | "0".."9" | "$")+;
+
+<shortName>								::= <IDENTIFIER>;  
+
+<stringLiteral>							::= "L" "\"" [<STRING_BODY>] "\"" | 
+											"\"" [<STRING_BODY>] "\"";
+
+<characterLiteral>						::= "L" "\'" [<CHAR_BODY>] "\'" | 
+											"\'" [<CHAR_BODY>] "\'";
+
+<codeEscape>							::= <COMMENT> |
+											<stringLiteral> |
+											<characterLiteral>;
+
+<translationUnit>						::= <declaration>*;
+
+
+<declaration>							::= <dialog> |
+											<designinfo> |
+											<textinclude> |
+											<StringTable> | 
+											<icon> |
+											<bitmap> |
+											<toolbar> |
+											<menu> |
+											<accelerator> |
+											<dlginit> |
+											<cursor> |
+											<custom_resource> |
+											<version> ;
+
+<resource_body>							::= "BEGIN" skipBalanced("BEGIN", "END", <codeEscape>) "END";
+<resource_file>							::= <shortName> "." <shortName> | <stringLiteral>; 
+<resource_attribute>					::= "DISCARDABLE" | "PRELOAD" | "MOVEABLE" | "PURE" | "IMPURE" | "LOADONCALL"; 
+
+<resourceCondition>						::= "[" skipBalanced("[", "]") "]";
+<condition_resource_name>				::= <shortName> <resourceCondition> [<shortName>];
+<resource_name_expression>				::= <shortName> <resource_name_operator> <shortName>;  
+<resource_name_operator>				::= "+" | "-"; 
+
+<resource_name>							::= <condition_resource_name> | <resource_name_expression> | <shortName>; 
+
+//
+// Dialog
+<dialog>								::= <dialog_package>; 
+<dialog_package>						::= node("PACKAGE", node("NAME", attributeEx("NAMEPART", "Dialog")) <dialog_item>+);
+<dialog_item>							::= node("CLASS", <dialog_declaration> <dialog_body>);
+<dialog_declaration>					::= node("DECLARATION", [<dialog_name>] <dialog_keyword> <resource_attribute>* <dialog_property>+);
+<dialog_body>							::= node("CODE", <resource_body>);
+
+<dialog_name>							::= attribute("NAME", <resource_name>); 
+<dialog_keyword>						::= "DIALOGEX" | "DIALOG"; 
+<dialog_property>						::= <size> | <style> | <exstyle> | <font> | <caption>; 
+
+<size>									::= <shortName> "," <shortName> "," <shortName> "," <shortName>;  
+<style>									::= "STYLE" <style_name> ("|" <style_name>)*;
+<exstyle>								::= "EXSTYLE" <style_name> ("|" <style_name>)*; 
+<style_name>							::= <shortName>; 
+
+<font>									::= "FONT" <font_size> "," <font_name> ("," <font_property>)*;
+<font_size>								::= <resourceCondition> | <shortName>;
+<font_name>								::= <stringLiteral> | <resourceCondition>; 
+<font_property>							::= <shortName>; 
+
+<caption>								::= "CAPTION" (<stringLiteral> | <shortName>); 
+
+//
+// DESIGNINFO
+//
+<designinfo>							::= node("PACKAGE", <shortName> node("NAME", attribute("NAMEPART", "DESIGNINFO") [<designinfo_attribute>]) <designinfo_body>);
+<designinfo_attribute>					::= "DISCARDABLE"; 
+<designinfo_body>						::= "BEGIN" <designinfo_item>+ "END" | <resource_body>;
+<designinfo_item>						::= node("CLASS", <designinfo_item_declaration> <designinfo_item_body>);
+<designinfo_item_declaration>			::= node("DECLARATION", attribute("NAME", <resource_name> | <stringLiteral>) "," "DIALOG");
+<designinfo_item_body>					::= node("CODE", <resource_body>); 
+
+//
+// TEXTINCLUDE
+//
+// TEXTINCLUDE would be parsed and ignored.
+<textinclude>							::= <textinclude_head> <resource_body>;
+<textinclude_head>						::= <shortName> "TEXTINCLUDE" [<textinclude_attribute>];
+<textinclude_attribute>					::= "DISCARDABLE"; 
+
+//
+// String Table
+//
+<StringTable>							::= <StringTable_package>; 
+<StringTable_package>					::= node("PACKAGE", node("NAME", attributeEx("NAMEPART", "String Table")) <StringTable_section>);
+<StringTable_section>					::= node("CLASS", node("DECLARATION", attributeEx("NAME", "STRINGTABLE")) (<StringTable_table>)+ );
+<StringTable_table>						::= <StringTable_head> <StringTable_body>;
+<StringTable_head>						::= "STRINGTABLE" <resource_attribute>*;
+<StringTable_body>						::= "BEGIN" <StringTable_item>+ "END" | <resource_body>;
+<StringTable_item>						::= node("FIELD", node("DECLARATOR", attribute("NAME", <resource_name>) [","] <stringLiteral>+));
+
+//
+// Icon
+//
+<icon>									::= <icon_package>;
+<icon_package>							::= node("PACKAGE", node("NAME", attributeEx("NAMEPART", "Icon")) <icon_item>+);
+<icon_item>								::= node("CLASS", <icon_declaration> <icon_body>);
+<icon_declaration>						::= node("DECLARATION", attribute("NAME", <resource_name>) "ICON" <resource_attribute>*);
+<icon_body>								::= node("CODE", <resource_file>);
+
+//
+// Bitmap
+//
+<bitmap>								::= <bitmap_package>;
+<bitmap_package>						::= node("PACKAGE", node("NAME", attributeEx("NAMEPART", "Bitmap")) <bitmap_item>+);
+<bitmap_item>							::= node("CLASS", <bitmap_declaration> <bitmap_body>);
+<bitmap_declaration>					::= node("DECLARATION", attribute("NAME", <resource_name>) "BITMAP" <resource_attribute>*);
+<bitmap_body>							::= node("CODE", <resource_file>);
+
+//
+// Toolbar
+//
+<toolbar>								::= <toolbar_package>;
+<toolbar_package>						::= node("PACKAGE", node("NAME", attributeEx("NAMEPART", "Toolbar")) <toolbar_item>+);
+<toolbar_item>							::= node("CLASS", <toolbar_declaration> <toolbar_body>);
+<toolbar_declaration>					::= node("DECLARATION", attribute("NAME", <resource_name>) "TOOLBAR" <resource_attribute>* <toolbar_size>);
+<toolbar_body>							::= node("CODE", <resource_body>);
+<toolbar_size>							::= <shortName> "," <shortName>; 
+
+//
+// Menu
+//
+<menu>									::= <menu_package>;  
+<menu_package>							::= node("PACKAGE", node("NAME", attributeEx("NAMEPART", "Menu")) <menu_item>+);
+<menu_item>								::= node("CLASS", <menu_declaration> <menu_body>);
+<menu_declaration>						::= node("DECLARATION", [attribute("NAME", <resource_name>)] "MENU" <resource_attribute>*);
+<menu_body>								::= node("CODE", <resource_body>);
+
+//
+// Accelerator
+//
+<accelerator>							::= <accelerator_package>;
+<accelerator_package>					::= node("PACKAGE", node("NAME", attributeEx("NAMEPART", "Accelerator")) <accelerator_item>+);
+<accelerator_item>						::= node("CLASS", <accelerator_declaration> <accelerator_body>);
+<accelerator_declaration>				::= node("DECLARATION", attribute("NAME", <resource_name>) "ACCELERATORS" <resource_attribute>*);
+<accelerator_body>						::= node("CODE", <resource_body>);
+
+//
+// Dialog Info
+//
+<dlginit>								::= <dlginit_package>;
+<dlginit_package>						::= node("PACKAGE", node("NAME", attributeEx("NAMEPART", "Dialog Info")) <dlginit_item>+);
+<dlginit_item>							::= node("CLASS", <dlginit_declaration> <dlginit_body>);
+<dlginit_declaration>					::= node("DECLARATION", attribute("NAME", <resource_name>) "DLGINIT");
+<dlginit_body>							::= node("CODE", <resource_body>);
+
+//
+// Cursor
+//
+<cursor>								::= <cursor_package>;
+<cursor_package>						::= node("PACKAGE", node("NAME", attributeEx("NAMEPART", "Cursor")) <cursor_item>+);
+<cursor_item>							::= node("CLASS", <cursor_declaration> <cursor_body>);
+<cursor_declaration>					::= node("DECLARATION", attribute("NAME", <resource_name>) "CURSOR" <resource_attribute>*);
+<cursor_body>							::= node("CODE", <resource_file>);
+
+//
+// (All custom added resource)
+//
+<custom_resource>						::= <custom_resource_package>;
+<custom_resource_package>				::= node("PACKAGE", node("NAME", attributeEx("NAMEPART", "#PACKAGE_NAME#")) <custom_resource_class>); 
+<custom_resource_class>					::= node("CLASS", <custom_resource_declaration> <custom_resource_body>);
+<custom_resource_declaration>			::= node("DECLARATION", <custom_resource_declaration_attribute> <resource_attribute>*);
+<custom_resource_declaration_attribute>	::= attribute("NAME",  <shortName> <resourceCondition> <shortName>) attribute("#PACKAGE_NAME#", <shortName>) | 
+											attribute("NAME",  <shortName> <resourceCondition>) attribute("#PACKAGE_NAME#", <shortName>) |  
+											attribute("NAME", <shortName>) attribute("#PACKAGE_NAME#", <shortName>); 
+<custom_resource_body>					::= node("CODE", <resource_body>) | node("CODE", <resource_file>);
+
+//
+// Version
+//
+<version>								::= <version_package> | <version_item>;
+<version_package>						::= node("PACKAGE", node("NAME", attributeEx("NAMEPART", "Version")) <version_item>+);
+<version_item>							::= node("CLASS", <version_header> <version_body>);
+<version_header>						::= node("DECLARATION", attribute("NAME", <shortName>) "VERSIONINFO" <resource_attribute>* (<version_info>)+);
+<version_info>							::= <fileversion> |
+											<productversion> |
+											<fileflagsmask> |
+											<fileflags> |
+											<fileeos> |
+											<filetype> |
+											<filesubtype>;
+<fileversion>							::= "FILEVERSION" (<shortName>) ("," <shortName>)*;
+<productversion>						::= "PRODUCTVERSION" <shortName> ("," <shortName>)*;
+<fileflagsmask>							::= "FILEFLAGSMASK" <shortName>; 
+<fileflags>								::= "FILEFLAGS" <shortName>;
+<fileeos>								::= "FILEOS" <shortName>;
+<filetype>								::= "FILETYPE" <shortName>;
+<filesubtype>							::= "FILESUBTYPE" <shortName>;
+<version_body>							::= node("CODE", <resource_body>); 
+
+// The last 2 chars of an nBNF grammar file MUST be NULL (\0) if the grammar file
+// is to be accessed from a resource
+  

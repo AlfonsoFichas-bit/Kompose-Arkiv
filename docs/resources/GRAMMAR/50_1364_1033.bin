@@ -1,0 +1,1488 @@
+#delimiter "\n"
+#delimiter "\r"
+#delimiter "\t"
+#delimiter " "
+#delimiter "~"
+#delimiter "`"
+#delimiter "!"
+#delimiter "@"
+#delimiter "#"
+#delimiter "$"
+#delimiter "%"
+#delimiter "^"
+#delimiter "&"
+#delimiter "*"
+#delimiter "("
+#delimiter ")"
+#delimiter "-"
+#delimiter "+"
+#delimiter "="
+#delimiter "{"
+#delimiter "["
+#delimiter "}"
+#delimiter "]"
+#delimiter ";"
+#delimiter ":"
+#delimiter "\\"
+#delimiter "\'"
+#delimiter "\""
+#delimiter ","
+#delimiter "<"
+#delimiter ">"
+#delimiter "/"
+#delimiter "?"
+#delimiter "|"
+#delimiter "."
+#whitespace " "
+#whitespace "\r"
+#whitespace "\n"
+#whitespace "\t"
+
+                            //WFM 801 - Making the grammar faster
+<root> ::= /*(*/<statement>/*|[<leadingDebugInfo:IGNORE>] <expression>)*/*;
+
+//WFM 801 - Making the grammar faster
+//<leadingDebugInfo> ::= "DAO" ("Open:"|"Exec:") <number> "ms" "::";
+
+                            //WFM 801 - Making the grammar faster
+<statement:STATEMENT> ::= /*[<leadingDebugInfo:IGNORE>]*/              //optional debug lead
+                            <sqlStatement>
+                            [<end_of_statement>];
+                            
+<end_of_statement:END_OF_STATEMENT> ::= <";":END_OF_STATEMENT>;
+
+<sqlStatement:STATEMENTPART> ::= <selectStatement> [<unionStatement>]
+                                |<deleteStatement>
+                                |<updateStatement>
+                                |<insertStatement>
+                                
+                                //WFM 801 - Making the grammar faster
+                                /*|<alterStatement>
+                                |<createStatement>
+                                |<dropStatement>
+                                |<useStatement>*/;
+                            
+/*******************SQL Statements**************************/
+
+<selectStatement:SELECT_STATEMENT> ::=  <selectClause>
+                                        [<fromClause>];
+                                        
+<unionStatement:UNION_STATEMENT> ::= <unionClause>+;
+
+<updateStatement:UPDATE_STATEMENT> ::= <updateClause>
+                                        [<whereClause>]
+                                        [<orderByClause>]
+                                        //WFM 801 - Making the grammar faster
+                                        //[<limitClause>]
+                                        ;
+                                        
+<insertStatement:INSERT_STATEMENT> ::= <insertClause> /*[ <"ON DUPLICATE KEY UPDATE":ON_DUPLICATE_KEY_UPDATE> <setContents>]*/;
+
+<deleteStatement:DELETE_STATEMENT> ::= <deleteClause>
+                                    [<whereClause>]
+                                    [<orderByClause>]
+                                    //WFM 801 - Making the grammar faster
+                                    //[<limitClause>]
+                                    ;
+                                    
+//WFM 801 - Making the grammar faster
+//<alterStatement:ALTER_STATEMENT> ::= <alterClause>;
+//WFM 801 - Making the grammar faster
+//<createStatement:CREATE_STATEMENT> ::= <createClause>;
+//WFM 801 - Making the grammar faster
+//<dropStatement:DROP_STATEMENT> ::= <dropClause>;
+//WFM 801 - Making the grammar faster
+//<useStatement:USE_STATEMENT> ::= <useClause>;
+/*******************SQL Clauses**************************/
+//select clauses
+<selectClause:SELECT> ::= <"SELECT":SELECT> <selectClauseOptions> <select_expr> ("," <select_expr>)*;
+<fromClause:FROM> ::= <"FROM":FROM> <table_references>
+                        [<whereClause>]
+                        [<groupByClause>]
+                        [<havingClause>]
+                        [<orderByClause>];
+<whereClause:WHERE> ::= <"WHERE":WHERE> <where_condition>;
+//WFM 801 - Making the grammar faster
+//<joinUsingClause:USING> ::= <"USING":USING> "(" <column_list> ")";
+<groupByClause:GROUP_BY> ::= <"GROUP BY":GROUP_BY> (<expression> [<ascFlag>|<descFlag>] ("," <expression> [<ascFlag>|<descFlag>])*) /*[<with_rollupFlag>]*/;
+<havingClause:HAVING> ::= <"HAVING":HAVING> <where_condition>;
+<orderByClause:ORDER_BY> ::= <"ORDER BY":ORDER_BY> (<expression> [<ascFlag>|<descFlag>] ("," <expression> [<ascFlag>|<descFlag>])*) 
+                            //WFM 801 - Making the grammar faster
+                            //[<limitClause>]
+                            [<procedureClause>]
+                            [<into_outfileClause>|<into_dumpfileClause>]
+                            [<orderByOptions>];
+//WFM 801 - Making the grammar faster
+//<limitClause:LIMIT> ::= <"LIMIT":LIMIT> ([<offset> ","] <expression>|<expression> <offset>);
+<procedureClause:PROCEDURE> ::= <"PROCEDURE":PROCEDURE> <expression> "(" <list> ")";
+<into_outfileClause:INTO_OUTFILE> ::= <"INTO OUTFILE":INTO_OUTFILE> <string> [<fileOptions>];
+<into_dumpfileClause:INTO_DUMPFILE> ::= <"INTO DUMPFILE":INTO_DUMPFILE> <string>;
+
+//union clauses
+<unionClause:UNION> ::= <"UNION":UNION> [<unionOptions>] <selectStatement>;
+
+//update clauses
+<updateClause:UPDATE> ::= <"UPDATE":UPDATE> /*[<updateClauseOptions>]*/ <table_references>
+                        <setClause>;
+
+<setClause:SET> ::= <"SET":SET> <setContents>;
+
+//insert clauses
+<insertClause:INSERT> ::= <"INSERT":INSERT> /*[<insertOptions>]*/ [<"INTO":INTO>] <table_name> ["(" [<list>] ")"]
+                        ( <valuesClause>
+                        | <setClause>
+                        | <selectStatement>);
+<valuesClause:VALUES> ::= <"VALUES":VALUES> "(" [(<"DEFAULT":DEFAULT>|<expression>) ("," (<"DEFAULT":DEFAULT>|<expression>))* ]")" ("," "(" (<"DEFAULT":DEFAULT>|<expression>) ("," (<"DEFAULT":DEFAULT>|<expression>)*) ")")*;
+
+//delete clauses
+<deleteClause:DELETE> ::= <"DELETE":DELETE> /*[<deleteClauseOptions>]*/
+                        (<fromClause> <"USING":USING> <table_references>
+                        |<fromClause>
+                        |<table_references> <fromClause>);
+                        
+//alter clauses
+<alterClause:ALTER> ::= <"ALTER":ALTER> /*[<ignoreFlag>]*/
+                        (<alterTableClause>
+                        );
+                        
+<alterTableClause:TABLE> ::= <"TABLE":TABLE> <table_name> <alter_specification> ("," <alter_specification>)*;
+
+//create clauses
+<createClause:CREATE> ::= <"CREATE":CREATE> 
+                        (<createIndexClause>
+                        |<createTableClause>
+                        );
+                        
+<createIndexClause:INDEX> ::= [<createIndexClauseOptions>] <"INDEX":INDEX> <expression>
+                                [<"USING":USING> <index_type>]
+                                <onFlag> <table_name> "(" <index_col_name>+ ")"
+                                [<"WITH PARSER":WITH_PARSER> <expression>];
+                                
+<createTableClause:TABLE> ::= [<temporaryFlag>] <"TABLE":TABLE> [<if_not_existsFlag>] <table_name> "(" <create_definition>+ ")" [<partition_options>] [<table_options>]
+                            | [<temporaryFlag>] <"TABLE":TABLE> [<if_not_existsFlag>] <table_name> ["(" <create_definition>+ ")"] [<partition_options>] [<table_options>] <select_statement>
+                            | [<temporaryFlag>] <"TABLE":TABLE> [<if_not_existsFlag>] <table_name> (<"LIKE":LIKE> <table_name>|"(" <"LIKE":LIKE> <table_name> ")");
+
+//drop clauses
+<dropClause:DROP> ::= <"DROP":DROP> 
+                    (<dropIndexClause>
+                    | <dropTableClause>);
+                    
+<dropIndexClause:INDEX> ::= <"INDEX":INDEX> <expression> <onFlag> <table_name>;
+
+<dropTableClause:TABLE> ::= [<temporaryFlag>] <"TABLE":TABLE> [<if_existsFlag>] <list> [<restrictFlag>|<cascadeFlag>];
+
+//use clauses
+<useClause:USE> ::= <"USE":USE> <name>;
+
+/*******************SQL misc**************************/
+<selectClauseOptions:SELECT_OPTIONS> ::=[<allFlag>|<distinctFlag>|<firstFlag>/*|<distinctrowFlag>*/]/*VK-C18098616-support FIRST  as a SELECT clause option*/
+                                        /*[<high_priorityFlag>]
+                                        [<straight_joinFlag>]
+                                        [<sql_small_resultFlag>]
+                                        [<sql_big_resultFlag>]
+                                        [<sql_buffer_resultFlag>]
+                                        [<sql_cacheFlag>|<sql_no_cacheFlag>]
+                                        [<sql_calc_found_rowsFlag>]*/;
+                                        
+<select_expr:SELECT_EXPR> ::= <selectExpression> [<selectClauseAlias>];
+
+<selectClauseAlias:ALIAS> ::= [<"AS":AS>] <alias>;
+<fromClauseAlias:ALIAS> ::= [<"AS":AS>] <alias>;
+
+<selectExpression:SELECT_EXPRESSION> ::= <list>;
+<offset:OFFSET> ::= <"OFFSET"> <expression>
+                    |<expression>;
+                    
+<fileOptions:FILE_OPTIONS> ::= <"TERMINATED BY":TERMINATED_BY> <string>
+                            | [<"OPTIONALLY":OPTIONALLY>] <"ENCLOSED BY":ENCLOSED_BY> <string>
+                            | <"ESCAPED BY":ESCAPED_BY> <string>
+                            | <"STARTING BY":STARTING_BY> <string>;
+                            
+<orderByOptions:ORDER_BY_OPTIONS> ::= <"FOR UPDATE":FOR_UPDATE>
+                                    | <"LOCK IN SHARE MODE":LOCK_IN_SHARE_MODE>;
+                                    
+<unionOptions:UNION_OPTIONS> ::= <allFlag>
+                                |<distinctFlag>;
+
+/*<updateClauseOptions:UPDATE_OPTIONS> ::= [<low_priorityFlag>]
+                                        [<ignoreFlag>];*/
+
+<setContents:SET_EXPRESSION> ::= (<"DEFAULT":DEFAULT>|<expression>) (","(<"DEFAULT":DEFAULT>|<expression>))*  ;
+
+/*<insertOptions:INSERT_OPTIONS> ::= [<low_priorityFlag>|<delayedFlag>|<high_priorityFlag>] [<ignoreFlag>];*/
+
+/*<deleteClauseOptions:DELETE_OPTIONS> ::= [<low_priorityFlag>] [<quickFlag>] [<ignoreFlag>];*/
+
+<add> ::= <"ADD":ADD>;
+<index_type> ::= <"HASH":HASH>
+                |<"BTREE":BTREE>;
+<drop> ::= <"DROP":DROP>;
+
+<alter_specification:ALTER_SPECIFICATION> ::= <add> [<columnFlag>] <expression> [<firstFlag>|<afterFlag> <expression>]
+                                    | <add> [<columnFlag>] "(" <list> ")"
+                                    | <add> <"INDEX":INDEX> [<expression>] [<index_type>] "(" <index_col_name> ")"
+                                    | <add> [<"CONSTRAINT":CONSTRAINT> [<expression>]] <"PRIMARY KEY":PRIMARY_KEY> [<index_type>] "(" <index_col_name> ")"
+                                    | <add> [<"CONSTRAINT":CONSTRAINT> [<expression>]] <"UNIQUE":UNIQUE> [<"INDEX":INDEX>] [<expression>] [<index_type>] "(" <index_col_name> ")"
+                                    | <add> <"FULLTEXT":FULLTEXT> [<"INDEX":INDEX>] [<expression>] "(" <index_col_name> ")" [<"WITH PARSER":WITH_PARSER> <expression>]
+                                    | <add> <"SPATIAL":SPATIAL> [<"INDEX":INDEX>] [<expression>] "(" <index_col_name> ")"
+                                    | <add> [<"CONSTRAINT":CONSTRAINT> [<expression>]] <"FOREIGN KEY":FOREIGN_KEY> [<expression>] "(" <index_col_name> ")" [<reference_definition>]
+                                    | <"ALTER":ALTER> <expression> (<"SET DEFAULT":SET_DEFAULT> <expression>|<"DROP DEFAULT":DROP_DEFAULT>)
+                                    | <"CHANGE":CHANGE> [<columnFlag>] <expression> <expression> [<firstFlag>|<afterFlag> <expression>]
+                                    | <"MODIFY":MODIFY> [<columnFlag>] <expression> [<firstFlag>|<afterFlag> <expression>]
+                                    | <drop> [<columnFlag>] <expression>
+                                    | <drop> <"PRIMARY KEY":PRIMARY_KEY>
+                                    | <drop> <"INDEX":INDEX> <expression>
+                                    | <drop> <"FOREIGN KEY":FOREIGN_KEY> <expression>
+                                    | <"DISABLE KEYS":DISABLE_KEYS> 
+                                    | <"ENABLE KEYS":ENABLE_KEYS>
+                                    | <"RENAME":RENAME> [<"TO":TO>] <expression>
+                                    | <"ORDER BY":ORDER_BY> <expression>
+                                    | <"CONVERT TO CHARACTER SET":CONVERT_TO_CHARACTER_SET> <expression> [<collateClause>]
+                                    | [<"DEFAULT":DEFAULT>] <"CHARACTER SET":CHARACTER_SET> <expression> [<collateClause>]
+                                    | <"DISCARD TABLESPACE":DISCARD_TABLESPACE>
+                                    | <"IMPORT TABLESPACE":IMPORT_TABLESPACE>
+                                    | <table_options>
+                                    | <partition_options>
+                                    | <"ADD PARTITION":ADD_PARTITION> "(" <partition_definition> ")"
+                                    | <"DROP PARTITION":DROP_PARTITION> <list>
+                                    | <"COALESCE PARTITION":COALESCE_PARTITION> <number>
+                                    | <"REORGANIZE PARTITION":REORGANIZE_PARTITION> (<expression> <"INTO":INTO> "(" <partition_definition> ")")+
+                                    | <"ANALYZE PARTITION":ANALYZE_PARTITION> <list>
+                                    | <"CHECK PARTITION":CHECK_PARTITION> <list>
+                                    | <"OPTIMIZE PARTITION":OPTIMIZE_PARTITION> <list>
+                                    | <"REBUILD PARTITION":REBUILD_PARTITION> <list>
+                                    | <"REPAIR PARTITION":REPAIR_PARTITION> <list>
+                                    | <"REMOVE PARTITIONING":REMOVE_PARTITIONING>;
+
+<collateClause:COLLATE> ::= <"COLLATE":COLLATE> <expression>;
+<reference_definition:REFERENCE_DEFINITION> ::= <"REFERENCES":REFERENCES> <table_name> [ "(" <index_col_name>+ ")" ]
+                                                [<"MATCH FULL":MATCH_FULL>|<"MATCH_PARTIAL":MATCH_PARTIAL>|<"MATCH SIMPLE":MATCH_SIMPLE>]
+                                                [<"ON DELETE":ON_DELETE> <reference_options>]
+                                                [<"ON UPDATE":ON_UPDATE> <reference_options>];
+                                                
+<reference_options:REFERENCE_OPTIONS> ::= <restrictFlag>|<cascadeFlag>|<set_nullFlag>|<no_actionFlag>;
+
+<table_options:TABLE_OPTIONS> ::= <table_option>+;
+
+<table_option:TABLE_OPTION> ::= [<"TABLESPACE":TABLESPACE> <expression> <"STORAGE DISK":STORAGE_DISK>]
+                                  <"ENGINE":ENGINE> [<"=":EQUALS>] <expression>
+                                | <"AUTO_INCREMENT":AUTO_INCREMENT> [<"=":EQUALS>] <expression>
+                                | <"AVG_ROW_LENGTH":AVG_ROW_LENGTH> [<"=":EQUALS>] <expression>
+                                | [<"DEFAULT":DEFAULT>] <"CHARACTER SET":CHARACTER_SET> <expression> [<collateClause>]
+                                | <"CHECKSUM":CHECKSUM> [<"=":EQUALS>]("0"|"1")
+                                | <"COMMENT":COMMENT> [<"=":EQUALS>] <string>
+                                | <"CONNECTION":CONNECTION> [<"=":EQUALS>] <string>
+                                | <"MAX_ROWS":MAX_ROWS> [<"=":EQUALS>] <expression>
+                                | <"MIN_ROWS":MIN_ROWS> [<"=":EQUALS>] <expression>
+                                | <"PACK_KEYS":PACK_KEYS> [<"=":EQUALS>] ("0"|"1"|<defaultFlag>)
+                                | <"PASSWORD":PASSWORD> [<"=":EQUALS>] <string>
+                                | <"DELAY_KEY_WRITE":DELAY_KEY_WRITE> [<"=":EQUALS>] ("0"|"1")
+                                | <"ROW_FORMAT":ROW_FORMAT> [<"=":EQUALS>] (<defaultFlag>|<dynamicFlag>|<fixedFlag>|/*<compressedFlag>|<redundantFlag>|*/<compactFlag>)
+                                | <"UNION":UNION> [<"=":EQUALS>] "(" <list> ")"
+                                | <"INSERT_METHOD":INSERT_METHOD> [<"=":EQUALS>] (<noFlag>|<firstFlag>|<lastFlag>)
+                                | <"DATA DIRECTORY":DATA_DIRECTORY> [<"=":EQUALS>] <string>
+                                | <"INDEX DIRECTORY":INDEX_DIRECTORY> [<"=":EQUALS>] <string>;
+                                
+<partition_options:PARTITION_OPTIONS> ::= <"PARTITION BY":PARTITION_BY> 
+                                    ([<linearFlag>] <"HASH":HASH> "(" <expression> ")"
+                                    |[<linearFlag>] <"KEY":KEY> "(" <list> ")"
+                                    |<"RANGE":RANGE> "(" <expression> ")"
+                                    |<"LIST":LIST> "(" <expression> ")")
+                                    [<"PARTITIONS":PARTITIONS> <number>]
+                                    [<"SUBPARTITION BY":SUBPARTITION_BY> 
+                                        ([<linearFlag>] <"HASH":HASH> "(" <expression> ")"
+                                        |[<linearFlag>] <"KEY":KEY> "(" <list> ")")
+                                        [<"SUBPARTITIONS":SUBPARTITIONS> <number>]
+                                    ]
+                                    ["(" <partition_definition> ")" ("," "(" <partition_definition> ")")*];
+                                    
+<partition_definition:PARTITION_DEFINITION> ::= <"PARTITION":PARTITION> <expression>
+                                    [<"VALUES":VALUES> (<"LESS THAN":LESS_THAN> "(" <expression> ")"|<"MAXVALUE":MAXVALUE>|<"IN":IN> "(" <list> ")")]
+                                    [[<storageFlag>] <"ENGINE":ENGINE> [<"=":EQUALS>] <expression>]
+                                    [<"COMMENT":COMMENT> [<"=":EQUALS>] <string>]
+                                    [<"DATA DIRECTORY":DATA_DIRECTORY> [<"=":EQUALS>] <string>]
+                                    [<"INDEX DIRECTORY":INDEX_DIRECTORY> [<"=":EQUALS>] <string>]
+                                    [<"MAX_ROWS":MAX_ROWS> [<"=":EQUALS>] <expression>]
+                                    [<"MIN_ROWS":MIN_ROWS> [<"=":EQUALS>] <expression>]
+                                    [<"TABLESPACE":TABLESPACE> [<"=":EQUALS>] <expression>]
+                                    [<"NODEGROUP":NODEGROUP> [<"=":EQUALS>] <expression>]
+                                    ["(" <subpartition_definition> ")" ("," "(" <subpartition_definition> ")")*];
+                                    
+<subpartition_definition:SUBPARTITION_DEFINITION> ::= <"SUBPARTITION":SUBPARTITION> <expression>
+                                    [[<storageFlag>] <"ENGINE":ENGINE> [<"=":EQUALS>] <expression>]
+                                    [<"COMMENT":COMMENT> [<"=":EQUALS>] <string>]
+                                    [<"DATA DIRECTORY":DATA_DIRECTORY> [<"=":EQUALS>] <string>]
+                                    [<"INDEX DIRECTORY":INDEX_DIRECTORY> [<"=":EQUALS>] <string>]
+                                    [<"MAX_ROWS":MAX_ROWS> [<"=":EQUALS>] <expression>]
+                                    [<"MIN_ROWS":MIN_ROWS> [<"=":EQUALS>] <expression>]
+                                    [<"TABLESPACE":TABLESPACE> [<"=":EQUALS>] <expression>]
+                                    [<"NODEGROUP":NODEGROUP> [<"=":EQUALS>] <expression>];
+                                    
+<createIndexClauseOptions:INDEX_OPTIONS> ::= <uniqueFlag>|<fulltextFlag>|<spatialFlag>;
+
+<index_col_name:INDEX_COL_NAME> ::= <expression> ["(" <number> ")"] [<ascFlag>|<descFlag>];
+
+<select_statement> ::= [/*<ignoreFlag>|*/<replaceFlag>] [<"AS">] <selectStatement>;
+
+<create_definition:CREATE_DEFINITION> ::= <column_definition>
+                                        | [<constraintFlag> [<expression>]] <primaryFlag> <keyFlag> [<index_type>] "(" <index_col_name>+ ")"
+                                        | <keyFlag> [<expression>] [<index_type>] "(" <index_col_name>+ ")"
+                                        | <indexFlag>  [<expression>] [<index_type>] "(" <index_col_name>+ ")"
+                                        | [<constraintFlag> [<expression>]] <uniqueFlag> [<indexFlag>]
+                                                [<expression>] [<index_type>] "(" <index_col_name>+ ")"
+                                        | <fulltextFlag> [<indexFlag>] [<expression>] "(" <index_col_name>+ ")"
+                                                [<"WITH PARSER":WITH_PARSER>]
+                                        | <spatialFlag> [<indexFlag>] [<expression>] "(" <index_col_name>+ ")"
+                                        | [<constraintFlag> [<expression>]] <foreignFlag> <keyFlag>
+                                                [<expression>] [<index_type>] "(" <index_col_name>+ ")"
+                                        | <checkFlag> "(" <expression> ")";
+
+<column_definition:COLUMN_DEFINITION> ::= <column_name> <type> [<nullFlag>|<not_nullFlag>] [<defaultFlag> <expression>]
+                                        [<auto_incrementFlag>] [<uniqueFlag> [<keyFlag>]| [<primaryFlag>] <keyflag>]
+                                        [<commentFlag> <string>] [<reference_definition>];
+
+<type:TYPE> ::= (<"TINYINT":TINYINT>
+                |<"SMALLINT":SMALLINT>
+                |<"MEDIUMINT":MEDIUMINT>
+                |<"INT":INT>
+                |<"INTEGER":INTEGER>
+                |<"BIGINT":BIGINT>
+                |<"REAL":REAL>
+                |<"DOUBLE":DOUBLE>
+                |<"FLOAT":FLOAT>
+                |<"DECIMAL":DECIMAL>
+                |<"NUMERIC":NUMERIC>) ["(" <number> ")"] [<unsignedFlag>] [<zerofillFlag>]
+                |
+                (<"DATETIME":DATETIME>
+                |<"DATE":DATE>
+                |<"TIMESTAMP":TIMESTAMP>
+                |<"TIME":TIME>
+                |<"YEAR":YEAR>
+                |<"TINYBLOB":TINYBLOB>
+                |<"BLOB":BLOB>
+                |<"MEDIUMBLOB":MEDIUMBLOB>
+                |<"LONGBLOB":LONGBLOB>)
+                |
+                (<"CHAR":CHAR> "(" <number> ")" [<binaryFlag>|<asciiFlag>|<unicodeFlag>] [<character_setFlag> <expression>] [<collateFlag> <expression>])
+                |
+                (<"VARCHAR":VARCHAR> "(" <number> ")" [<binaryFlag>] [<character_setFlag> <expression>] [<collateFlag> <expression>])
+                |
+                ((<"BINARY":BINARY>
+                |<"VARBINARY":VARBINARY>) "(" <number> ")")
+                |
+                ((<"TINYTEXT":TINYTEXT>
+                |<"TEXT":TEXT>
+                |<"MEDIUMTEXT":MEDIUMTEXT>
+                |<"LONGTEXT":LONGTEXT>) [<binaryFlag>] [<character_setFlag> <expression>] [<collateFlag> <expression>])
+                |
+                ((<"ENUM":ENUM>
+                |<"SET":SET>) "(" <list> ")")
+                //|(<spatial_type>)                             //too much work, if we don't need it
+                ;
+                
+
+/*******************SQL Flags**************************/
+<allFlag:ALL> ::= <"ALL":ALL>;
+<distinctFlag:DISTINCT> ::= <"DISTINCT":DISTINCT>;
+//WFM 801 - Making the grammar faster
+//<distinctrowFlag:DISTINCTROW> ::= <"DISTINCTROW":DISTINCTROW>;
+//<high_priorityFlag:HIGH_PRIORITY> ::= <"HIGH_PRIORITY":HIGH_PRIORITY>;
+//<straight_joinFlag:STRAIGHT_JOIN> ::= <"STRAIGHT_JOIN":STRAIGHT_JOIN>;
+//<sql_small_resultFlag:SQL_SMALL_RESULT> ::= <"SQL_SMALL_RESULT":SQL_SMALL_RESULT>;
+//<sql_big_resultFlag:SQL_BIG_RESULT> ::= <"SQL_BIG_RESULT":SQL_BIG_RESULT>;
+//<sql_buffer_resultFlag:SQL_BUFFER_RESULT> ::= <"SQL_BUFFER_RESULT":SQL_BUFFER_RESULT>;
+//<sql_cacheFlag:SQL_CACHE> ::= <"SQL_CACHE":SQL_CACHE>;
+//<sql_no_cacheFlag:SQL_NO_CACHE> ::= <"SQL_NO_CACHE":SQL_NO_CACHE>;
+//<sql_calc_found_rowsFlag:SQL_CALC_FOUND_ROWS> ::= <"SQL_CALC_FOUND_ROW":SQL_CALC_FOUND_ROW>;
+<useFlag:USE> ::= <"USE":USE>;
+//<ignoreFlag:IGNORE> ::= <"IGNORE":IGNORE>;
+//<forceFlag:FORCE> ::= <"FORCE":FORCE>;
+<ascFlag:ASC> ::= <"ASC":ASC>;
+<descFlag:DESC> ::= <"DESC":DESC>;
+//<with_rollupFlag:WITH_ROLLUP> ::= <"WITH ROLLUP":WITH_ROLLUP>;
+//<low_priorityFlag:LOW_PRIORITY> ::= <"LOW PRIORITY":LOW_PRIORITY>;
+//<delayedFlag:DELAYED> ::= <"DELAYED":DELAYED>;
+//<quickFlag:QUICK> ::= <"QUICK":QUICK>;
+<columnFlag:COLUMN> ::= <"COLUMN":COLUMN>;
+<firstFlag:FIRST> ::= <"FIRST":FIRST>;
+<afterFlag:AFTER> ::= <"AFTER":AFTER>;
+<defaultFlag:DEFAULT> ::= <"DEFAULT":DEFAULT>;
+<dynamicFlag:DYNAMIC> ::= <"DYNAMIC":DYNAMIC>;
+<fixedFlag:FIXED> ::= <"FIXED":FIXED>;
+//<compressedFlag:COMPRESSED> ::= <"COMPRESSED":COMPRESSED>;
+//<redundantFlag:REDUNDANT> ::= <"REDUNDANT":REDUNDANT>;
+<compactFlag:COMPACT> ::= <"COMPACT":COMPACT>;
+<noFlag:NO> ::= <"NO":NO>;
+<lastFlag:LAST> ::= <"LAST":LAST>;
+<linearFlag:LINEAR> ::= <"LINEAR":LINEAR>;
+<storageFlag:STORAGE> ::= <"STORAGE":STORAGE>;
+<uniqueFlag:UNIQUE> ::= <"UNIQUE":UNIQUE>;
+<fulltextFlag:FULLTEXT> ::= <"FULLTEXT":FULLTEXT>;
+<spatialFlag:SPATIAL> ::= <"SPATIAL":SPATIAL>;
+<restrictFlag:RESTRICT> ::= <"RESTRICT":RESTRICT>;
+<cascadeFlag:CASCADE> ::= <"CASCADE":CASCADE>;
+<set_nullFlag:SET_NULL> ::= <"SET NULL":SET_NULL>;
+<no_actionFlag:NO_ACTION> ::= <"NO ACTION":NO_ACTION>;
+<onFlag:ON> ::= <"ON":ON>;
+<temporaryFlag:TEMPORARY> ::= <"TEMPORARY":TEMPORARY>;
+<if_not_existsFlag:IF_NOT_EXISTS> ::= <"IF NOT EXISTS":IF_NOT_EXISTS>;
+<unsignedFlag:UNSIGNED> ::= <"UNSIGNED":UNSIGNED>;
+<zerofillFlag:ZEROFILL> ::= <"ZEROFILL":ZEROFILL>;
+<binaryFlag:BINARY> ::= <"BINARY":BINARY>;
+<asciiFlag:ASCII> ::= <"ASCII":ASCII>;
+<unicodeFlag:UNICODE> ::= <"UNICODE":UNICODE>;
+<nullFlag:NULL> ::= <"NULL":NULL>;
+<not_nullFlag:NOT_NULL> ::= <"NOT NULL":NOT_NULL>;
+<keyFlag:KEY> ::= <"KEY":KEY>;
+<primaryFlag:PRIMARY> ::= <"PRIMARY":PRIMARY>;
+<replaceFlag:REPLACE> ::= <"REPLACE":REPLACE>;
+<constraintFlag:CONSTRAINT> ::= <"CONSTRAINT":CONSTRAINT>;
+<indexFlag:INDEX> ::= <"INDEX":INDEX>;
+<foreignFlag:FOREIGN> ::= <"FOREIGN":FOREIGN>;
+<checkFlag:CHECK> ::= <"CHECK":CHECK>;
+<auto_incrementFlag:AUTO_INCREMENT> ::= <"AUTO INCREMENT":AUTO_INCREMENT>;
+<commentFlag:COMMENT> ::= <"COMMENT":COMMENT>;
+<character_setFlag:CHARACTER_SET> ::= <"CHARACTER SET":CHARACTER_SET>;
+<collateFlag:COLLATE> ::= <"COLLATE":COLLATE>;
+<if_existsFlag:IF_EXISTS> ::= <"IF EXISTS":IF_EXISTS>;
+                 
+/*******************Numbers***************************/
+//WFM 828 - C08032929 - Changed this to a single attribute to account for negative IDs
+//<number> ::= [<"-":NEGATIVE>] <numberContents:VALUE>;
+<number> ::= <num:VALUE>;
+<num> ::= [<"-">] <numberContents>;
+<numberContents> ::= (<anyNum>|".")+;
+<anyNum> ::= {{ <anyDigit>+ }};
+<anyDigit> ::= { "0" .. "9" };                                 
+
+/*******************Names***************************/                     
+<name> ::= <keywordName>
+            |<wildcard>
+            |<names> ["("(<number>|<string>)")"];
+
+<names:NAME> ::= <keywords> <fail>
+                |<nameText:NAME>;
+                
+<nameText> ::= <word>;
+<word> ::= {{<anyChar>+}};
+<anyChar> ::= { "A" .. "Z","a" .. "z","0" .. "9","_" };
+
+<keywordName:NAME> ::= <keywordNameContents:NAME>;
+//WFM 816 (C07081817) - Added keyword-delimiters for all SQL flavours into grammar
+<keywordNameContents> ::= <sqlKeywordDelimiterStart> <nameText> [<wildcard>]<sqlKeywordDelimiterEnd>[<wildcard>];
+
+<pattern:PATTERN> ::= <keywords> <fail>
+                    |<patternText:PATTERN>;
+<patternText> ::= <patternContents>;
+<patternContents> ::= {{<patternChar>+}};
+<patternChar> ::= { "A" .. "Z","a" .. "z","0" .. "9","_","%","\\" };
+
+<alias:ALIAS> ::= <keywords> <fail>
+                |<name>;
+//WFM 810 - Fixed incorrect grammar approach
+<table_and_column_name:TABLE_AND_COLUMN_NAME> ::= <table_name> "." (<column_name>|"*");
+<column_name:COLUMN_NAME> ::= <name>;
+//WFM 810 - Fixed incorrect grammar approach
+<table_name:TABLE_NAME> ::= <name>;
+//WFM 816 (C07081817) - Added keyword-delimiters for all SQL flavours into grammar
+<sqlKeywordDelimiterStart> ::= "`" | "[" | "\"";
+<sqlKeywordDelimiterEnd> ::= "`" | "]" | "\"";
+
+<null:NULL> ::= <"NULL":NULL>;
+
+<datetimeValue:DATETIME_VALUE> ::= <datetimeMarker><datetimeValueContents:DATETIME_VALUE_CONTENTS><datetimeMarker>;
+
+<datetimeMarker> ::= ("#"|"{ ts"|"}");
+
+<datetimeValueContents> ::= (<string>|<number>|"-"|":")+;
+
+<wildcard:WILDCARD> ::= <"*":WILDCARD>;
+
+/*******************Misc***************************/ 
+<table_references:TABLE_REFERENCES> ::= <table_reference> [[<"AS":AS>] <name:ALIAS>] ("," <table_reference> [[<"AS":AS>] <name:ALIAS>])*;
+
+<table_reference:TABLE_REFERENCE> ::= <table_factor> [<join_table>];
+
+//WFM 810 - Fixed incorrect grammar approach
+<table_factor:TABLE_FACTOR> ::= <table_name> [".*"] [<fromClauseAlias>] [<table_factorIndex>]
+                                | "(" <table_references> ")"
+                                |"{" <"OJ":OJ> <table_reference> <joins> <table_reference> "}";
+
+<table_factorIndex:INDEX> ::= <table_factorIndexOptions> <"INDEX":INDEX> "(" <key_list> ")";
+
+<table_factorIndexOptions:INDEX_OPTIONS> ::= (<useFlag>|/*<ignoreFlag>|<forceFlag>*/);
+
+<key_list:KEY_LIST> ::= <column_name> ("," <column_name>)*;
+
+<joins:JOIN> ::= [<inner>|<cross>] <join>
+                |<straight_join>
+                |[<natural>] [(<left>|<right>) [<outer>]] <join>;
+
+<inner:INNER> ::= <"INNER":INNER>;
+<join:JOIN> ::= <"JOIN":JOIN>;
+<straight_join:STRAIGHT_JOIN> ::= <"STRAIGHT_JOIN":STRAIGHT_JOIN>;
+<left:LEFT> ::= <"LEFT":LEFT>;
+<outer:OUTER> ::= <"OUTER":OUTER>;
+<natural:NATURAL> ::= <"NATURAL":NATURAL>;
+<right:RIGHT> ::= <"RIGHT":RIGHT>;
+<cross:CROSS> ::= <"CROSS":CROSS>;
+
+<join_table:JOIN_TABLE> ::= <joins> <table_reference> [<join_condition>];
+
+<join_condition:JOIN_CONDITION> ::= <"ON":ON> <where_condition>
+                                    //WFM 801 - Making the grammar faster
+                                    /*|<joinUsingClause>*/;
+
+<column_list:COLUMN_LIST> ::= <list>;
+
+<where_condition:WHERE_CONDITION> ::= <expression>;
+
+<dateTypes:DATE_DATA_TYPES> ::= ["SQL_TSI_"]
+                                <"DATETIME":DATETIME>
+                                |<"DATE":DATE>
+                                |<"TIMESTAMP":TIMESTAMP>
+                                |<"TIME":TIME>
+                                |<"YEAR":YEAR>
+                                |<"MICROSECOND":MICROSECOND>
+                                |<"SECOND":SECOND>
+                                |<"MINUTE":MINUTE>
+                                |<"HOUR":HOUR>
+                                |<"DAY":DAY>
+                                |<"WEEK":WEEK>
+                                |<"MONTH":MONTH>
+                                |<"QUARTER":QUARTER>
+                                |<"YEAR":YEAR>
+                                |<"SECOND_MICROSECOND":SECOND_MICROSECOND>
+                                |<"MINUTE_MICROSECOND":MINUTE_MICROSECOND>
+                                |<"MINUTE_SECOND":MINUTE_SECOND>
+                                |<"HOUR_MICROSECOND":HOUR_MICROSECOND>
+                                |<"HOUR_SECOND":HOUR_SECOND>
+                                |<"HOUR_MINUTE":HOUR_MINUTE>
+                                |<"DAY_MICROSECOND":DAY_MICROSECOND>
+                                |<"DAY_SECOND":DAY_SECOND>
+                                |<"DAY_MINUTE":DAY_MINUTE>
+                                |<"DAY_HOUR":DAY_HOUR>
+                                |<"YEAR_MONTH":YEAR_MONTH>;
+
+<castTypes:CAST_TYPES> ::=   <"BINARY":BINARY> [ "(" <expression:LENGTH> ")" ]
+                            |<"CHAR":CHAR> [ "(" <expression:LENGTH> ")" ]
+                            |<"DATE":DATE>
+                            |<"DATETIME":DATETIME>
+                            |<"DECIMAL":DECIMAL>
+                            |<"SIGNED INTEGER":SIGNED_INTEGER>
+                            |<"SIGNED":SIGNED>
+                            |<"TIME":TIME>
+                            |<"UNSIGNED INTEGER":UNSIGNED_INTEGER>;
+
+/*******************SQL Expression***************************/ 
+<list> ::= <expression> ("," <expression>)*;
+<expression:EXPRESSION> ::= <expression1> [<operator> <expression>];
+
+<expression1:EXPRESSION> ::= "(" <expression> ")"
+                            | <statement>
+                            | <sql_functions>
+                            | <value> [<sql_functions>]
+                            ;
+
+<value> ::= (<number>
+            |<string>
+            |<table_and_column_name>
+            |<name>
+            |<null>
+            |<pattern>
+            |<datetimeValue>);
+
+<operator:OPERATOR> ::= //three
+                        <"<=>":NULL_SAFE_EQUAL>
+                        |<"AND":AND>
+                        |<"XOR":XOR>
+                        |<"DIV":INTEGER_DIVIDE>
+                        //two
+                        |<"<>":NOT_EQUAL>
+                        |<"!=":NOT_EQUALS>
+                        |<"<=":LESS_THEN_OR_EQUAL_TO>
+                        |<">=":GREATER_THAN_OR_EQUAL_TO>
+                        |<"&&":AND>
+                        |<"OR":OR>
+                        |<"||":OR>
+                        |<"<<":LEFT_SHIFT>
+                        |<">>":RIGHT_SHIFT>
+                        //one
+                        |<"=":EQUALS>
+                        |<"<":LESS_THAN>
+                        |<">":GREATER_THAN>
+                        |<"+":PLUS>
+                        |<"-":MINUS>
+                        |<"*":MULTIPLY>
+                        |<"/":DIVIDE>
+                        |<"|":BITWISE_OR>
+                        |<"&":BITWISE_AND>
+                        |<"^":BITWISE_XOR>
+                        ;
+
+/*******************SQL Functions***************************/ 
+//WFM 825 (C08012689) - Fixed error in SQL Grammar where SQL Functions inside expressions were parsed but not added to the context tree
+<sql_functions:SQL_FUNCTION> ::= <is:FUNCTION>
+                                |<between:FUNCTION> 
+                                |<not:FUNCTION>
+                                |<case:FUNCTION>
+                                //WFM 798 - Fixing issue - missing function
+                                |<chr:FUNCTION>
+                                |<hex:FUNCTION>
+                                |<like:FUNCTION>
+                                |<pi:FUNCTION>
+                                |<current_timestamp:FUNCTION>
+                                |<match:FUNCTION>
+                                |<invert:FUNCTION>
+                                |<binary:FUNCTION>
+                                |<database:FUNCTION>
+                                //PAM C15034524: added SQL functions needed when key fields contain CRLF which need to be replaced
+                                |<ascii_char:FUNCTION>
+                                |<char:FUNCTION>
+                                |<concat:FUNCTION>
+                                
+                                |<generalFunction:FUNCTION>;
+
+                                //WFM 801 - EA doesn't seem to use these functions
+                                /*
+                                |<sounds_like>
+                                |<regexp>
+                                |<current_date>
+                                |<current_time>
+                                |<dateInterval>
+                                |<from_unixtime>
+                                |<utc_time>
+                                |<utc_timestamp>
+                                |<current_user>
+                                |<found_rows>
+                                */
+
+                                //WFM 801 - replaced with a general function.
+                                //if we need them later specifically,
+                                //we can move the commented out parts back into the list
+                                /*
+                                
+                                |<coalesce>
+                                |<greatest>
+                                |<in>
+                                |<isnull>
+                                |<interval>
+                                |<least>
+                                
+                                |<ifFunction>
+                                |<ifnull>
+                                |<nullif>
+                                |<ascii>
+                                |<bin>
+                                |<bitlength>
+                                |<char>
+                                |<char_length>
+                                |<concat>
+                                |<conv>
+                                |<elt>
+                                |<field>
+                                |<find_in_set>
+                                |<format>
+                                
+                                |<insert>
+                                |<lower>
+                                |<left_function>
+                                |<length>
+                                |<load_file>
+                                |<locate>
+                                |<lpad>
+                                |<ltrim>
+                                |<make_set>
+                                |<mid>
+                                |<oct>
+                                |<ord>
+                                |<position>
+                                |<quote>
+                                |<repeat>
+                                |<reverse>
+                                |<right_function>
+                                |<rpad>
+                                |<rtrim>
+                                |<soundex>
+                                
+                                |<space>
+                                |<substring>
+                               
+                                
+                               
+                                |<strcmp>
+                                |<abs>
+                                |<acos>
+                                |<asin>
+                                |<atan>
+                                |<ceiling>
+                                |<cos>
+                                |<cot>
+                                |<crc32>
+                                |<degrees>
+                                |<exp>
+                                |<floor>
+                                |<log>
+                                |<log2>
+                                |<log10>
+                                |<mod>
+                                
+                                |<power>
+                                |<radians>
+                                |<rand>
+                                |<round>
+                                |<sign>
+                                |<sin>
+                                |<sqrt>
+                                |<tan>
+                                |<truncate>
+                                |<adddate>
+                                |<addtime>
+                                |<convert_tz>
+                                
+                                |<date>
+                                |<datediff>
+                                |<date_add>
+                                |<date_sub>
+                                
+                                |<date_format>
+                                |<dayOfMonth>
+                                |<dayName>
+                                |<dayOfWeek>
+                                |<dayOfYear>
+                                |<extract>
+                                |<from_days>
+                                
+                                |<get_format>
+                                |<hour>
+                                |<last_day>
+                                |<makedate>
+                                |<maketime>
+                                |<microsecond>
+                                |<minute>
+                                |<month>
+                                |<monthname>
+                                |<period_add>
+                                |<period_diff>
+                                |<quarter>
+                                |<second>
+                                |<sec_to_time>
+                                |<str_to_date>
+                                |<subdate>
+                                |<subtime>
+                                |<sysdate>
+                                |<time>
+                                |<timediff>
+                                |<timestamp>
+                                |<timestampadd>
+                                |<timestampdiff>
+                                |<time_format>
+                                |<time_to_sec>
+                                |<to_days>
+                                |<unix_timestamp>
+                                |<week>
+                                |<weekday>
+                                |<weekofyear>
+                                |<year>
+                                |<yearweek>
+                                
+                                |<bit_count>
+                                |<aes_encrypt>
+                                |<aes_decrypt>
+                                |<compress>
+                                |<uncompress>
+                                |<encode>
+                                |<decode>
+                                |<des_encrypt>
+                                |<des_decrypt>
+                                |<encrypt>
+                                |<md5>
+                                |<old_password>
+                                |<password>
+                                |<sha1>
+                                |<sha>
+                                |<uncompressed_length>
+                                |<benchmark>
+                                |<charset>
+                                |<coercibility>
+                                |<collation>
+                                
+                                |<last_insert_id>
+                                |<row_count>
+                                |<user>
+                                |<version>
+                                |<default>
+                                |<get_lock>
+                                |<inet_aton>
+                                |<inet_ntoa>
+                                |<is_free_lock>
+                                |<is_used_lock>
+                                |<master_pos_wait>
+                                |<name_const>
+                                |<release_lock>
+                                |<sleep>
+                                |<uuid>
+                                |<values>
+                                |<avg>
+                                |<bit_and>
+                                |<bit_or>
+                                |<bit_xor>
+                                |<count>
+                                |<min>
+                                |<max>
+                                |<stddev_pop>
+                                |<stddev_samp>
+                                |<stddev>
+                                |<std>
+                                |<sum>
+                                |<var_pop>
+                                |<var_samp>
+                                |<variance>
+                                |<val>
+                                */
+                                
+<generalFunction:FUNCTION> ::= <nonfunctionKeywords> <fail>
+                                | <> "(" <**string> ")"; 
+                                
+                                
+<is:IS> ::= <"IS":IS> <expression>;
+<between:BETWEEN> ::= <"BETWEEN":BETWEEN> <expression> <"AND":AND> <expression>;
+//<coalesce:COALESCE> ::= <"COALESCE":COALESCE> "(" <list> ")";
+//<greatest:GREATEST> ::= <"GREATEST":GREATEST> "(" <expression> "," <list> ")";
+//<in:IN> ::= <"IN":IN> "(" <list> ")";
+//<isnull:ISNULL> ::= <"ISNULL":ISNULL> "(" <expression> ")";
+//<interval:INTERVAL> ::= <"INTERVAL":INTERVAL> "(" <number> ("," <number>)* ")";
+//<least:LEAST> ::= <"LEAST":LEAST> "(" <expression> "," <list> ")";
+<not:NOT> ::= (<"NOT":NOT>|<"!":NOT>) <expression>;
+
+//control flow functions
+<case:CASE> ::= <"CASE":CASE> 
+                [<value>] <"WHEN":WHEN> <expression> <"THEN":THEN> <expression>
+                (<"WHEN":WHEN> <expression> <"THEN":THEN> <expression>)*
+                [<"ELSE":ELSE> <expression>]
+                (<"END CASE":END_CASE>|<"END":END>);
+//<ifFunction:IF_FUNCTION> ::= <"IF":IF> "(" <list> ")";
+//<ifnull:IFNULL> ::= <"IFNULL":IFNULL> "(" <list> ")";
+//<nullif:NULLIF> ::= <"NULLIF":NULLIF> "(" <list> ")";
+
+//string functions
+//<ascii:ASCII> ::= <"ASCII":ASCII> "(" <expression> ")";
+//<bin:BIN> ::= <"BIN":BIN> "(" <expression> ")";
+//<bitlength:BIT_LENGTH> ::= <"BIT_LENGTH":BIT_LENGTH> "(" <expression> ")";
+//<char:CHAR> ::= <"CHAR":CHAR> "(" <list> <"USING":USING> <expression> ")";
+//WFM 798 - Fixing issue - missing function
+<chr:CHR> ::= <"CHR$":CHR> "(" <expression> ")";
+//<char_length:CHAR_LENGTH> ::= (<"CHAR_LENGTH":CHAR_LENGTH>|<"CHARACTER_LENGTH":CHAR_LENGTH>) "(" <expression> ")";
+//<concat:CONCAT> ::= <"CONCAT":CONCAT> "(" <list> ")";
+//<conv:CONV> ::= <"CONV":CONV> "(" <expression> "," <expression> "," <expression> ")";
+//<elt:ELT> ::= <"ELT":ELT> "(" <list> ")";
+//<field:FIELD_FUNCTION> ::= <"FIELD":FIELD> "(" <list> ")";
+//<find_in_set:FIND_IN_SET> ::= <"FIND_IN_SET":FIND_IN_SET> "(" <list> ")";
+//<format:FORMAT> ::= <"FORMAT":FORMAT> "(" <list> ")";
+
+<hex:HEX> ::= /*<"HEX":HEX> "(" <expression> ")"
+            |*/ <"0x":HEX> <expression>;
+//PAM C15034524: added syntax rule for ASCII_CHAR, CHAR & CONCAT
+<ascii_char:ASCII_CHAR> ::= <"ASCII_CHAR":ASCII_CHAR> "(" <expression> ")";
+<char:CHAR> ::= <"CHAR":CHAR> "(" <expression> ")";
+<concat:CONCAT> ::= <"CONCAT":CONCAT> "(" <expression> ")";
+//<insert:INSERT_FUNCTION> ::= <"INSERT":INSERT> "(" <list> ")";
+//<lower:LOWER> ::= (<"LCASE":LOWER>|<"LOWER":LOWER>) "(" <expression> ")";
+//<left_function:LEFT_FUNCTION> ::= <"LEFT":LEFT> "(" <list> ")";
+//<length:LENGTH> ::= (<"LENGTH":LENGTH>|<"OCTET_LENGTH":OCTET_LENGTH>) "(" <expression> ")";
+//<load_file:LOAD_FILE> ::= <"LOAD_FILE":LOAD_FILE> "(" <expression> ")";
+//<locate:LOCATE> ::= <"LOCATE":LOCATE> "(" <list> ")";
+//<lpad:LPAD> ::= <"LPAD":LPAD> "(" <list> ")";
+//<ltrim:LTRIM> ::= <"LTRIM":LTRIM> "(" <expression> ")";
+//<make_set:MAKE_SET> ::= <"MAKE_SET":MAKE_SET> "(" [<expression> "|"] <list> ")";
+//<mid:MID> ::= (<"MID":MID>|<"SUBSTRING":SUBSTRING>) "(" <list> ")";
+//<oct:OCT> ::= <"OCT":OCT> "(" <expression> ")";
+//<ord:ORD> ::= <"ORD":ORD> "(" <expression> ")";
+//<position:POSITION> ::= <"POSITION":POSITION> "(" <expression> <"IN":IN> <expression> ")";
+//<quote:QUOTE> ::= <"QUOTE":QUOTE> "(" <expression> ")";
+//<repeat:REPEAT> ::= <"REPEAT":REPEAT> "(" <list> ")";
+//<replace:REPLACE> ::= <"REPLACE":REPLACE> "(" <list> ")";
+//<reverse:REVERSE> ::= <"REVERSE":REVERSE> "(" <expression> ")";
+//<right_function:RIGHT_FUNCTION> ::= <"RIGHT":RIGHT> "(" <list> ")";
+//<rpad:RPAD> ::= <"RPAD":RPAD> "(" <list> ")";
+//<rtrim:RTRIM> ::= <"RTRIM":RTRIM> "(" <expression> ")";
+//<soundex:SOUNDEX> ::= <"SOUNDEX":SOUNDEX> "(" <expression> ")";
+//<sounds_like:SOUNDS_LIKE> ::= <"SOUNDS LIKE":SOUNDS_LIKE> <expression>;
+//<space:SPACE> ::= <"SPACE":SPACE> "(" <expression> ")";
+/*<substring:SUBSTRING> ::= (<"SUBSTRING":SUBSTRING>|<"SUBSTR":SUBSTRING>) "("
+                        <expression> <"FROM":FROM> <expression> [<"FOR":FOR> <expression>]
+                        <list>
+                        ")";*/
+//<substring_index:SUBSTRING_INDEX> ::= <"SUBSTRING_INDEX":SUBSTRING_INDEX> "(" <list> ")";
+/*<trim:TRIM> ::= <"TRIM":TRIM> "(" [(<"BOTH":BOTH>|<"LEADING":LEADING>|<"TRAILING":TRAILING>) [<expression>] <"FROM":FROM>] <expression> ")"
+            | <"TRIM":TRIM> "(" [<expression> <"FROM":FROM>] <expression> ")";*/
+//<upper:UPPER> ::= (<"UPPER":UPPER>|<"UCASE":UPPER>) "(" <expression> ")";
+//<unhex:UNHEX> ::= <"UNHEX":UNHEX> "(" <expression> ")";
+
+//string comparison functions
+<like:LIKE> ::= <"LIKE":LIKE> <expression> [<"ESCAPE":ESCAPE> <expression>];
+//<regexp:REGEXP_FUNCTION> ::= (<"REGEXP":REGEXP>|<"RLIKE":REGEXP>) <expression>;
+//<strcmp:STRCMP> ::= <"STRCMP":STRCMP> "(" <list> ")";
+
+//math functions
+//<abs:ABS> ::= <"ABS":ABS> "(" <expression> ")";
+//<acos:ACOS> ::= <"ACOS":ACOS> "(" <expression> ")";
+//<asin:ASIN> ::= <"ASIN":ASIN> "(" <expression> ")";
+//<atan:ATAN> ::= (<"ATAN":ATAN>|<"ATAN2":ATAN>) "(" <list> ")";
+//<ceiling:CEILING> ::= (<"CEILING":CEILING>|<"CEIL":CEIL>) "(" <expression> ")";
+//<cos:COS> ::= <"COS":COS> "(" <expression> ")";
+//<cot:COT> ::= <"COT":COT> "(" <expression> ")";
+//<crc32:CRC32> ::= <"CRC32":CRC32> "(" <expression> ")";
+//<degrees:DEGREES> ::= <"DEGREES":DEGREES> "(" <expression> ")";
+//<exp:EXP> ::= <"EXP":EXP> "(" <expression> ")";
+//<floor:FLOOR> ::= <"FLOOR":FLOOR> "(" <expression> ")";
+//<format:FORMAT> ::= <"FORMAT":FORMAT> "(" <list> ")";         //defined twice in documentation
+//<log:LOG> ::= (<"LN":LOG>|<"LOG":LOG>) "(" <list> ")";
+//<log2:LOG2> ::= <"LOG2":LOG2> "(" <expression> ")";
+//<log10:LOG10> ::= <"LOG10":LOG10> "(" <expression> ")";
+//<mod:MOD> ::= <"MOD":MOD> "(" <list> ")";
+<pi:PI> ::= <"PI":PI> "()" [<"+":PRECISION> <number>];
+//<power:POWER> ::= <"POWER":POWER> "(" <list> ")";
+//<radians:RADIANS> ::= <"RADIANS":RADIANS> "(" <expression> ")";
+//<rand:RAND> ::= <"RAND":RAND> "(" [<expression>] ")";
+//<round:ROUND> ::= <"ROUND":ROUND> "(" <list> ")";
+//<sign:SIGN> ::= <"SIGN":SIGN> "(" <expression> ")";
+//<sin:SIN> ::= <"SIN":SIN> "(" <expression> ")";
+//<sqrt:SQRT> ::= <"SQRT":SQRT> "(" <expression> ")";
+//<tan:TAN> ::= <"TAN":TAN> "(" <expression> ")";
+//<truncate:TRUNCATE> ::= <"TRUNCATE":TRUNCATE> "(" <list> ")";
+
+//date and time functions
+/*<adddate:ADDDATE> ::= <"ADDDATE":ADDDATE> "(" 
+                    (<expression> "," <"INTERVAL":INTERVAL> <expression> <dateTypes>
+                    |<list>)
+                    ")";*/
+//<addtime:ADDTIME> ::= <"ADDTIME":ADDTIME> "(" <list> ")";
+//<convert_tz:CONVERT_TZ> ::= <"CONVERT_TZ":CONVERT_TZ> "(" <list> ")";
+/*<current_date:CURRENT_DATE> ::= (<"CURRENT_DATE":CURRENT_DATE>
+                                |(<"CURRENT_DATE":CURRENT_DATE>|<"CURDATE":CURRENT_DATE>) "()")
+                                ["+" <"0":UNFORMATTED>];*/
+/*<current_time:CURRENT_TIME> ::= (<"CURRENT_TIME":CURRENT_TIME>
+                                |(<"CURRENT_TIME":CURRENT_TIME>|<"CURTIME":CURRENT_TIME>) "()")
+                                ["+" <"0":UNFORMATTED>];*/
+<current_timestamp:CURRENT_TIMESTAMP> ::= ((<"CURRENT_TIMESTAMP":CURRENT_TIMESTAMP>|<"NOW":CURRENT_TIMESTAMP>|<"LOCALTIME":CURRENT_TIMESTAMP>|<"LOCALTIMESTAMP":CURRENT_TIMESTAMP>) "()"
+                                            (<"CURRENT_TIMESTAMP":CURRENT_TIMESTAMP>|<"LOCALTIME":CURRENT_TIMESTAMP>|<"LOCALTIMESTAMP":CURRENT_TIMESTAMP>))
+                                            ["+" <"0":UNFORMATTED>];
+//<date:DATE> ::= <"DATE":DATE> "(" <expression> ")";
+//<datediff:DATEDIFF> ::= <"DATEDIFF":DATEDIFF> "(" <list> ")";
+//<date_add:DATE_ADD> ::= <"DATE_ADD":DATE_ADD> "(" <expression> "," <"INTERVAL":INTERVAL> <expression> <dateTypes> ")";
+//<date_sub:DATE_sub> ::= <"DATE_sub":DATE_sub> "(" <expression> "," <"INTERVAL":INTERVAL> <expression> <dateTypes> ")";
+//<dateInterval:DATE_INTERVAL> ::= <"INTERVAL":INTERVAL> <expression> <dateTypes>;
+//<date_format:DATE_FORMAT> ::= <"DATE_FORMAT":DATE_FORMAT> "(" <expression> "," <dateFormatString:FORMAT> ")";
+//<dayOfMonth:DAYOFMONTH> ::= (<"DAYOFMONTH":DAYOFMONTH>|<"DAY":DAYOFMONTH>) "(" <expression> ")";
+//<dayName:DAYNAME> ::= <"DAYNAME":DAYNAME> "(" <expression> ")";
+//<dayOfWeek:DAYOFWEEK> ::= <"DAYOFWEEK":DAYOFWEEK> "(" <expression> ")";
+//<dayOfYear:DAYOFYEAR> ::= <"DAYOFYEAR":DAYOFYEAR> "(" <expression> ")";
+//<extract:EXTRACT> ::= <"EXTRACT":EXTRACT> "(" <dateTypes> <"FROM":FROM> <expression> ")";
+//<from_days:FROM_DAYS> ::= <"FROM_DAYS":FROM_DAYS> "(" <expression> ")";
+//<from_unixtime:FROM_UNIXTIME> ::= <"FROM_UNIXTIME":FROM_UNIXTIME> "(" <expression> ["," <dateFormatString>] ")" ["+" <"0":UNFORMATTED>];
+/*<get_format:GET_FORMAT> ::= <"GET_FORMAT":GET_FORMAT> "(" (<"DATE":DATE>|<"TIME":TIME>|<"DATETIME":DATETIME>) "," 
+                            "'" (<"EUR":EUR>|<"USA":USA>|<"JIS":JIS>|<"ISO":ISO>|<"INTERAL":INTERNAL>) "'" ")";*/
+//<hour:HOUR> ::= <"HOUR":HOUR> "(" <expression> ")";
+//<last_day:LAST_DAY> ::= <"LAST_DAY":LAST_DAY> "(" <expression> ")";
+//<makedate:MAKEDATE> ::= <"MAKEDATE":MAKEDATE> "(" <list> ")";
+//<maketime:MAKETIME> ::= <"MAKETIME":MAKETIME> "(" <list> ")";
+//<microsecond:MICROSECOND> ::= <"MICROSECOND":MICROSECOND> "(" <expression> ")";
+//<minute:MINUTE> ::= <"MINUTE":MINUTE> "(" <expression> ")";
+//<month:MONTH> ::= <"MONTH":MONTH> "(" <expression> ")";
+//<monthname:MONTHNAME> ::= <"MONTHNAME":MOUTHNAME> "(" <expression> ")";
+//<period_add:PERIOD_ADD> ::= <"PERIOD_ADD":PERIOD_ADD> "(" <list> ")";
+//<period_diff:PERIOD_DIFF> ::= <"PERIOD_DIFF":PERIOD_DIFF> "(" <list> ")";
+//<quarter:QUARTER> ::= <"QUARTER":QUARTER> "(" <expression> ")";
+//<second:SECOND> ::= <"SECOND":SECOND> "(" <expression> ")";
+//<sec_to_time:SEC_TO_TIME> ::= <"SEC_TO_TIME":SEC_TO_TIME> "(" <expression> ")";
+//<str_to_date:STR_TO_DATE> ::= <"STR_TO_DATE":STR_TO_DATE> "(" <expression> ")";
+/*<subdate:SUBDATE> ::= (<"SUBDATE":SUBDATE>|<"DATE_SUB":DATE_SUB>) "("
+                        (<expression> "," <"INTERVAL":INTERVAL> <expression> <dateTypes>|<list>)
+                        ")";*/
+//<subtime:SUBTIME> ::= <"SUBTIME":SUBTIME> "(" <list> ")";
+//<sysdate:SYSDATE> ::= <"SYSDATE":SYSDATE> "(" <expression> ")";
+//<time:TIME> ::= <"TIME":TIME> "(" <expression> ")";
+//<timediff:TIMEDIFF> ::= <"TIMEDIFF":TIMEDIFF> "(" <list> ")";
+//<timestamp:TIMESTAMP> ::= <"TIMESTAMP":TIMESTAMP> "(" <list> ")";
+//<timestampadd:TIMESTAMPADD> ::= <"TIMESTAMPADD":TIMESTAMPADD> "(" <dateTypes> "," <list> ")";
+//<timestampdiff:TIMESTAMPDIFF> ::= <"TIMESTAMPDIFF":TIMESTAMPDIFF> "(" <dateTypes> "," <list> ")";
+//<time_format:TIME_FORMAT> ::= <"TIME_FORMAT":TIME_FORMAT> "(" <expression> "," <dateFormatString> ")";
+//<time_to_sec:TIME_TO_SEC> ::= <"TIME_TO_SEC":TIME_TO_SEC> "(" <expression> ")";
+//<to_days:TO_DAYS> ::= <"TO_DAYS":TO_DAYS> "(" <expression> ")";
+//<unix_timestamp:UNIX_TIMESTAMP> ::= <"UNIX_TIMESTAMP":UNIX_TIMESTAMP> "(" [<expression>] ")";
+/*<utc_time:UTC_TIME> ::= (<"UTC_TIME":UTC_TIME> ["()"])
+                                ["+" <"0":UNFORMATTED>];*/
+/*<utc_timestamp:UTC_TIMESTAMP> ::= (<"UTC_TIMESTAMP":UTC_TIMESTAMP> ["()"])
+                                ["+" <"0":UNFORMATTED>];*/
+//<week:WEEK> ::= <"WEEK":WEEK> "(" <list> ")";
+//<weekday:WEEKDAY> ::= <"WEEKDAY":WEEKDAY> "(" <expression> ")";
+//<weekofyear:WEEKOFYEAR> ::= <"WEEKOFYEAR":WEEKOFYEAR> "(" <expression> ")";
+//<year:YEAR> ::= <"YEAR":YEAR> "(" <expression> ")";
+//<yearweek:YEARWEEK> ::= <"YEARWEEK":YEARWEEK> "(" <list> ")";
+
+//full text search
+<match:MATCH> ::= <"MATCH":MATCH> "(" <column_list> ")" <"AGAINST":AGAINST> "(" <expression> 
+                [ <"IN BOOLEAN MODE":IN_BOOLEAN_MODE>|<"IN NATURAL LANGUAGE MODE":IN_NATURAL_LANGUAGE_MODE>
+                | <"IN NATURAL LANGUAGE MODE WITH QUERY EXPANSION":IN_NATURAL_LANGUAGE_MODE_WITH_QUERY_EXPANSION>|<"WITH QUERY EXPANSION":WITH_QUERY_EXPANSION>] 
+                ")";
+
+//cast functions
+<binary:BINARY> ::= <"BINARY":BINARY> <string>;
+/*<cast:CAST> ::= <"CAST":CAST> "(" <expression> <"AS":AS> <castTypes> ")"
+            | <"CONVERT":CONVERT> "(" <expression> "," <castTypes> ")"
+            | <"CONVERT":CONVERT> "(" <expression> <"USING":USING> <expression:TRANSCODING_NAME> ")";*/
+
+//bit functions
+<invert:INVERT> ::= <"~":INVERT> <expression>;
+//<bit_count:BIT_COUNT> ::= <"BIT_COUNT":BIT_COUNT> "(" ["b"] <expression> ")";
+
+//encryption and compression functions
+//<aes_encrypt:AES_ENCRYPT> ::= <"AES_ENCRYPT":AES_ENCRYPT> "(" <list> ")";
+//<aes_decrypt:AES_DECRYPT> ::= <"AES_DECRYPT":AES_DECRYPT> "(" <list> ")";
+//<compress:COMPRESS> ::= <"COMPRESS":COMRPESS> "(" <expression> ")";
+//<uncompress:UNCOMPRESS> ::= <"UNCOMPRESS":UNCOMRPESS> "(" <expression> ")";
+//<encode:ENCODE> ::= <"ENCODE":ENCODE> "(" <list> ")";
+//<decode:DECODE> ::= <"DECODE":DECODE> "(" <list> ")";
+//<des_decrypt:DES_DECRYPT> ::= <"DES_DECRYPT":DES_DECRYPT> "(" <list> ")";
+//<des_encrypt:DES_ENCRYPT> ::= <"DES_ENCRYPT":DES_ENCRYPT> "(" <list> ")";
+//<encrypt:ENCRYPT> ::= <"ENCRYPT":ENCRYPT> "(" <expression> ")";
+//<md5:MD5> ::= <"MD5":MD5> "(" <expression> ")";
+//<old_password:OLD_PASSWORD> ::= <"OLD_PASSWORD":OLD_PASSWORD> "(" <expression> ")";
+//<password:PASSWORD> ::= <"PASSWORD":PASSWORD> "(" <expression> ")";
+//<sha1:SHA1> ::= <"SHA1":SHA1> "(" <expression> ")";
+//<sha:SHA> ::= <"SHA":SHA> "(" <expression> ")";
+//<uncompressed_length:UNCOMPRESS_LENGTH> ::= <"UNCOMPRESSED_LENGTH":UNCOMPRESSED_LENGTH> "(" <expression> ")";
+
+//information functions
+//<benchmark:BENCHMARK> ::= <"BENCHMARK":BENCHMARK> "(" <list> ")";
+//<charset:CHARSET> ::= <"CHARSET":CHARSET> "(" <expression> ")";
+//<coercibility:COERCIBILITY> ::= <"COERCIBILITY":COERCIBILITY> "(" <expression> ")";
+//<collation:COLLATION> ::= <"COLLATION":COLLATION> "(" <expression> ")";
+//<current_user:CURRENT_USER> ::= <"CURRENT_USER":CURRENT_USER> ["()"];
+<database:DATABASE> ::= (<"DATABASE":DATABASE>|<"SCHEMA":SCHEMA>) "()";
+//<found_rows:FOUND_ROWS> ::= <"FOUND_ROWS":FOUND_ROWS> "()";
+//<last_insert_id:LAST_INSERT_ID> ::= <"LAST_INSERT_ID":LAST_INSERT_ID> "(" [<expression>] ")";
+//<row_count:ROW_COUNT> ::= <"ROW_COUNT":ROW_COUNT> "()";
+//<user:USER> ::= (<"USER":USER>|<"SESSION_USER":SESSION_USER>|<"SYSTEM_USER":SYSTEM_USER>) "()";
+//<version:VERSION> ::= <"VERSION":VERSION> "()";
+
+//misc functions
+//<default:DEFAULT> ::= <"DEFAULT":DEFAULT> "(" <expression> ")";
+//<format:FORMAT> ::= <"FORMAT":FORMAT> "(" <list> ")";                     //defined three times in documentation
+//<get_lock:GET_LOCK> ::= <"GET_LOCK":GET_LOCK> "(" <list> ")";
+//<inet_aton:INET_ATON> ::= <"INET_ATON":INET_ATON> "(" <expression> ")";
+//<inet_ntoa:INET_NTOA> ::= <"INET_NTOA":INET_NTOA> "(" <expression> ")";
+//<is_free_lock:IS_FREE_LOCK> ::= <"IS_FREE_LOCK":IS_FREE_LOCK> "(" <expression> ")";
+//<is_used_lock:IS_USED_LOCK> ::= <"IS_USED_LOCK":IS_USED_LOCK> "(" <expression> ")";
+//<master_pos_wait:MASTER_POS_WAIT> ::= <"MASTER_POS_WAIT":MASTER_POS_WAIT> "(" <list> ")";
+//<name_const:NAME_CONST> ::= <"NAME_CONST":NAME_CONST> "(" <list> ")";
+//<release_lock:RELEASE_LOCK> ::= <"RELEASE_LOCK":RELEASE_LOCK> "(" <expression> ")";
+//<sleep:SLEEP> ::= <"SLEEP":SLEEP> "(" <expression> ")";
+//<uuid:UUID> ::= <"UUID":UUID> "()";
+//<values:VALUES> ::= <"VALUES":VALUES> "(" <expression> ")";
+
+//group functions
+//<avg:AVG> ::= <"AVG":AVG> "(" [<"DISTINCT":DISTINCT>] <expression> ")";
+//<bit_and:BIT_AND> ::= <"BIT_AND":BIT_AND> "(" <expression> ")";
+//<bit_or:BIT_OR> ::= <"BIT_OR":BIT_OR> "(" <expression> ")";
+//<bit_xor:BIT_XOR> ::= <"BIT_XOR":BIT_XOR> "(" <expression> ")";
+//<count:COUNT> ::= <"COUNT":COUNT> "(" [<"DISTINCT":DISTINCT>] <list> ")";
+//<min:MIN> ::= <"MIN":MIN> "(" [<"DISTINCT":DISTINCT>] <expression> ")";
+//<max:MAX> ::= <"MAX":MAX> "(" [<"DISTINCT":DISTINCT>] <expression> ")";
+//<stddev_pop:STDDEV_POP> ::= <"STDDEV_POP":STDDEV_POP> "(" <expression> ")";
+//<stddev_samp:STDDEV_SAMP> ::= <"STDDEV_SAMP":STDDEV_SAMP> "(" <expression> ")";
+//<stddev:STDDEV> ::= <"STDDEV":STDDEV> "(" <expression> ")";
+//<std:STD> ::= <"STD":STD> "(" <expression> ")";
+//<sum:SUM> ::= <"SUM":SUM> "(" <expression> ")";
+//<var_pop:VAR_POP> ::= <"VAR_POP":VAR_POP> "(" <expression> ")";
+//<var_samp:VAR_SAMP> ::= <"VAR_SAMP":VAR_SAMP> "(" <expression> ")";
+//<variance:VARIANCE> ::= <"VARIANCE":VARIANCE> "(" <expression> ")";
+
+//other functions
+//<val:VAL> ::= <"VAL":VAL> "(" <expression> ")";
+
+
+/***************************************String Rules*************************************/
+<string> ::= <singleQuoteStringContents:STRING>
+                    | <doubleQuoteStringContents:STRING>;
+//CHD:865 C10087005 Unicode strings on SQL Server repositories require an N prefix.  
+<singleQuoteStringContents> ::= ["N"] "'" <*quoteEscape> "'";
+<doubleQuoteStringContents> ::= "\"" <*quoteEscape> "\"";
+//WFM 800 (C06100407) - Added single quote escape
+//WFM 810 (C06120388) - Removed incorrect intra-string quote escapes
+<quoteEscape>         ::= "\\\\" | "\"\"" | "''";
+
+<singleQuoteStringSymbols> ::= "."
+            |"/"
+            |":"
+            |"~"
+            |"`"
+            |"!"
+            |"@"
+            |"$"
+            |"%"
+            |"^"
+            |"&"
+            |"*"
+            |"("
+            |")"
+            |"-"
+            |"_"
+            |"="
+            |"+"
+            |"\\"
+            |"|"
+            |"]"
+            |"}"
+            |"["
+            |"{"
+            |"\""
+            |";"
+            |"?"
+            |">"
+            |","
+            |"<"
+            ;
+            
+<doubleQuoteStringSymbols> ::= "."
+            |"/"
+            |":"
+            |"~"
+            |"`"
+            |"!"
+            |"@"
+            |"$"
+            |"%"
+            |"^"
+            |"&"
+            |"*"
+            |"("
+            |")"
+            |"-"
+            |"_"
+            |"="
+            |"+"
+            |"\\"
+            |"|"
+            |"]"
+            |"}"
+            |"["
+            |"{"
+            |"'"
+            |";"
+            |"?"
+            |">"
+            |","
+            |"<"
+            ;
+
+<dateFormatString> ::=  "'"
+                        ("%a"
+                        |"%b"
+                        |"%c"
+                        |"%D"
+                        |"%d"
+                        |"%e"
+                        |"%f"
+                        |"%H"
+                        |"%h"
+                        |"%I"
+                        |"%i"
+                        |"%j"
+                        |"%k"
+                        |"%l"
+                        |"%M"
+                        |"%m"
+                        |"%p"
+                        |"%r"
+                        |"%S"
+                        |"%s"
+                        |"%T"
+                        |"%U"
+                        |"%u"
+                        |"%V"
+                        |"%v"
+                        |"%W"
+                        |"%w"
+                        |"%X"
+                        |"%x"
+                        |"%Y"
+                        |"%y"
+                        |"%%"
+                        |"%x"
+                        |<word>
+                        |<singleQuoteStringSymbols>
+                        )+
+                        "'";
+                        
+/***************************SQL KEYwords***********************/
+<keywords> ::=                  <nonfunctionKeywords>
+                                //WFM 801 - removed some keywords that EA doesn't use
+                                //to improve speed
+                                | "is"
+                                |"between"
+                                //|"coalesce"
+                                //|"greatest"
+                                |"in"
+                                |"isnull"
+                                |"interval"
+                                |"least"
+                                |"case"
+                                //|"ifFunction"
+                                |"ifnull"
+                                |"nullif"
+                                |"ascii"
+                                |"bin"
+                                //|"bitlength"
+                                |"char"
+                                |"char_length"
+                                |"concat"
+                                |"conv"
+                                |"elt"
+                                |"field"
+                                //|"find_in_set"
+                                |"format"
+                                |"hex"
+                                |"insert"
+                                |"lower"
+                                //|"left_function"
+                                |"length"
+                                //|"load_file"
+                                |"locate"
+                                //|"lpad"
+                                |"ltrim"
+                                //|"make_set"
+                                |"mid"
+                                |"oct"
+                                |"ord"
+                                |"position"
+                                |"quote"
+                                |"repeat"
+                                |"reverse"
+                                //|"right_function"
+                                //|"rpad"
+                                //|"rtrim"
+                                //|"soundex"
+                                //|"sounds_like"
+                                |"space"
+                                |"substring"
+                                |"not"
+                                |"like"
+                                //|"regexp"
+                                |"strcmp"
+                                |"abs"
+                                //|"acos"
+                                |"asin"
+                                |"atan"
+                                |"ceiling"
+                                |"cos"
+                                |"cot"
+                                |"crc32"
+                                |"degrees"
+                                |"exp"
+                                |"floor"
+                                |"log"
+                                |"log2"
+                                |"log10"
+                                |"mod"
+                                |"pi"
+                                |"power"
+                                |"radians"
+                                |"rand"
+                                |"round"
+                                |"sign"
+                                |"sin"
+                                |"sqrt"
+                                |"tan"
+                                |"truncate"
+                                |"adddate"
+                                |"addtime"
+                                |"convert_tz"
+                                //|"current_date"
+                                //|"current_time"
+                                //|"current_timestamp"
+                                |"date"
+                                |"datediff"
+                                |"date_add"
+                                |"date_sub"
+                                |"dateInterval"
+                                |"date_format"
+                                |"dayOfMonth"
+                                |"dayName"
+                                |"dayOfWeek"
+                                |"dayOfYear"
+                                |"extract"
+                                |"from_days"
+                                |"from_unixtime"
+                                |"get_format"
+                                |"hour"
+                                |"last_day"
+                                |"makedate"
+                                |"maketime"
+                                |"microsecond"
+                                |"minute"
+                                |"month"
+                                |"monthname"
+                                |"period_add"
+                                |"period_diff"
+                                |"quarter"
+                                |"second"
+                                |"sec_to_time"
+                                |"str_to_date"
+                                |"subdate"
+                                |"subtime"
+                                |"sysdate"
+                                |"time"
+                                |"timediff"
+                                |"timestamp"
+                                |"timestampadd"
+                                |"timestampdiff"
+                                |"time_format"
+                                |"time_to_sec"
+                                |"to_days"
+                                |"unix_timestamp"
+                                |"week"
+                                |"weekday"
+                                |"weekofyear"
+                                |"year"
+                                |"yearweek"
+                                |"match"
+                                |"invert"
+                                |"bit_count"
+                                |"aes_encrypt"
+                                |"aes_decrypt"
+                                |"compress"
+                                |"uncompress"
+                                |"encode"
+                                |"decode"
+                                |"des_encrypt"
+                                |"des_decrypt"
+                                |"encrypt"
+                                |"md5"
+                                |"old_password"
+                                //|"password"           valid for a column name
+                                |"sha1"
+                                |"sha"
+                                |"uncompressed_length"
+                                |"benchmark"
+                                |"charset"
+                                |"coercibility"
+                                |"collation"
+                                |"current_user"
+                                |"database"
+                                |"found_rows"
+                                |"last_insert_id"
+                                |"row_count"
+                                |"user"
+                                |"default"
+                                |"get_lock"
+                                |"inet_aton"
+                                |"inet_ntoa"
+                                |"is_free_lock"
+                                |"is_used_lock"
+                                |"master_pos_wait"
+                                |"name_const"
+                                |"release_lock"
+                                |"sleep"
+                                |"uuid"
+                                |"values"
+                                ;
+                                
+                                
+<nonfunctionKeywords> ::=  "ADD"
+            //| "ALIAS"             //it seems we don't use this as a keyword
+            | "ALL"
+            | "ALTER"
+            | "AND"
+            | "ANY"            
+            | "AS"
+            | "AVG"            
+            | "BIT VARYING"
+            | "BIT"
+            | "CHAR"
+            | "COLLATE"
+            | "CONSTRAINT"
+            | "COUNT"
+            | "CONVERT"
+            | "CROSS"
+            | "DATABASE"
+            | "DATETIME"
+            | "DATE"
+            | "DECIMAL"
+            | "DEFAULT"
+            | "DELETE"
+            | "DOUBLE PRECISION"
+            | "DOUBLE"
+            | "DROP"
+            | "EXECUTE"
+            | "EXISTS"
+            | "FLOAT" 
+            | "FOR"         
+            | "FROM"
+            | "FULL"
+            | "GETDATE"
+            | "GO"
+            | "GROUP BY"
+            | "HAVING"
+            | "IDENTITY"
+            | "IMAGE"
+            | "IMMEDIATE"
+            | "INDEX"
+            | "INNER"
+            | "INSERT"
+            | "INTEGER"
+            | "INTO"
+            | "INT"
+            | "IS NOT NULL"
+            | "IS NULL"
+            | "JOIN"
+            | "LEFT"
+            | "LIKE"
+            | "MAX"
+            | "MIN"
+            | "MODIFY"
+            | "NATURAL"
+            | "NOT EXISTS"
+            | "NOT LIKE"
+            | "NTEXT" 
+            | "NULL"
+            | "NUMERIC"
+            | "NVARCHAR"
+            | "OF"
+            | "ON"
+            | "OR"           
+            | "OPEN"
+            | "ORDER BY"
+            | "OUTER"
+            | "PREPARE"
+            | "PRIMARY KEY"
+            | "PRIMARY"
+            | "REAL"
+            | "REFERENCES"
+            | "RENAME"
+            | "RIGHT"
+            | "SELECT"
+            | "SET"
+            | "SMALLINT"
+            | "SUM"
+            | "TABLE"
+            | "TEXT"
+            | "TIME"
+            | "TINYINT"
+            | "TO"
+            | "TRUNCATE"
+            | "UNION"
+            | "UNIQUE"
+            | "UPDATE"
+            | "USE"
+            | "USING" 
+            | "VALUES"
+            | "VAL"
+            | "VARCHAR2"
+            | "VARCHAR"
+            | "VIEW"          
+            | "WHERE"
+            | "WITH NOCHECK"
+            ;
+  

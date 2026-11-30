@@ -1,0 +1,1239 @@
+<?xml version="1.0" encoding="windows-1252"?>
+<XMI xmi.version="1.1" xmlns:UML="omg.org/UML1.3" timestamp="2007-11-11 17:00:00">
+	<XMI.header>
+		<XMI.documentation>
+			<XMI.exporter>Enterprise Architect</XMI.exporter>
+			<XMI.exporterVersion>2.5</XMI.exporterVersion>
+		</XMI.documentation>
+	</XMI.header>
+	<XMI.content>
+		<UML:Model name="EA Model" xmi.id="MX_EAID_4E4CEE97_BC2D_434c_844E_274B2D18792E">
+			<UML:Namespace.ownedElement>
+				<UML:Class name="EARootClass" xmi.id="EAID_11111111_5487_4080_A7F4_41526CB0AA00" isRoot="true" isLeaf="false" isAbstract="false"/>
+				<UML:Package name="TargetName" xmi.id="EAPK_4E4CEE97_BC2D_434c_844E_274B2D18792E" isRoot="false" isLeaf="false" isAbstract="false" visibility="public">
+					<UML:ModelElement.stereotype>
+						<UML:Stereotype xmi.idref="EAID_3934D82F_E1C2_418c_A5A1_6F4FE653E076"/>
+					</UML:ModelElement.stereotype>
+					<UML:ModelElement.taggedValue>
+						<UML:TaggedValue tag="created" value="2007-11-11 17:00:00"/>
+						<UML:TaggedValue tag="modified" value="2007-11-11 17:00:00"/>
+						<UML:TaggedValue tag="iscontrolled" value="FALSE"/>
+						<UML:TaggedValue tag="isnamespace" value="1"/>
+						<UML:TaggedValue tag="version" value="1.0"/>
+						<UML:TaggedValue tag="isprotected" value="FALSE"/>
+						<UML:TaggedValue tag="usedtd" value="FALSE"/>
+						<UML:TaggedValue tag="logxml" value="FALSE"/>
+						<UML:TaggedValue tag="packageFlags" value="CRC=0;"/>
+						<UML:TaggedValue tag="phase" value="1.0"/>
+						<UML:TaggedValue tag="status" value="Proposed"/>
+						<UML:TaggedValue tag="complexity" value="1"/>
+						<UML:TaggedValue tag="stereotype" value="WSDLnamespace"/>
+						<UML:TaggedValue tag="ea_stype" value="Public"/>
+						<UML:TaggedValue tag="tpos" value="0"/>
+					</UML:ModelElement.taggedValue>
+					<UML:Namespace.ownedElement>
+						<UML:Collaboration xmi.id="EAID_4E4CEE97_BC2D_434c_844E_274B2D18792E_Collaboration" name="Collaborations">
+							<UML:Namespace.ownedElement>
+								<UML:ClassifierRole name="Services" xmi.id="EAID_2B0A7C83_9000_497a_966D_E9F0D153F7FE" visibility="public" base="EAID_11111111_5487_4080_A7F4_41526CB0AA00">
+									<UML:ModelElement.taggedValue>
+										<UML:TaggedValue tag="isSpecification" value="false"/>
+										<UML:TaggedValue tag="ea_stype" value="Package"/>
+										<UML:TaggedValue tag="ea_ntype" value="0"/>
+										<UML:TaggedValue tag="version" value="1.0"/>
+										<UML:TaggedValue tag="package" value="EAPK_4E4CEE97_BC2D_434c_844E_274B2D18792E"/>
+										<UML:TaggedValue tag="date_created" value="2007-11-11 17:00:00"/>
+										<UML:TaggedValue tag="date_modified" value="2007-11-11 17:00:00"/>
+										<UML:TaggedValue tag="gentype" value="&lt;none&gt;"/>
+										<UML:TaggedValue tag="tagged" value="0"/>
+										<UML:TaggedValue tag="package2" value="EAID_2B0A7C83_9000_497a_966D_E9F0D153F7FE"/>
+										<UML:TaggedValue tag="package_name" value="TargetName"/>
+										<UML:TaggedValue tag="phase" value="1.0"/>
+										<UML:TaggedValue tag="complexity" value="1"/>
+										<UML:TaggedValue tag="status" value="Proposed"/>
+										<UML:TaggedValue tag="tpos" value="5"/>
+										<UML:TaggedValue tag="ea_localid" value="12189"/>
+										<UML:TaggedValue tag="style" value="BackColor=-1;BorderColor=-1;BorderWidth=-1;FontColor=-1;VSwimLanes=0;HSwimLanes=0;BorderStyle=0;"/>
+									</UML:ModelElement.taggedValue>
+								</UML:ClassifierRole>
+								<UML:ClassifierRole name="PortTypes" xmi.id="EAID_4739BCC5_66C3_4562_80FD_12CB5DA61C5C" visibility="public" base="EAID_11111111_5487_4080_A7F4_41526CB0AA00">
+									<UML:ModelElement.taggedValue>
+										<UML:TaggedValue tag="isSpecification" value="false"/>
+										<UML:TaggedValue tag="ea_stype" value="Package"/>
+										<UML:TaggedValue tag="ea_ntype" value="0"/>
+										<UML:TaggedValue tag="version" value="1.0"/>
+										<UML:TaggedValue tag="package" value="EAPK_4E4CEE97_BC2D_434c_844E_274B2D18792E"/>
+										<UML:TaggedValue tag="date_created" value="2007-11-11 17:00:00"/>
+										<UML:TaggedValue tag="date_modified" value="2007-11-11 17:00:00"/>
+										<UML:TaggedValue tag="gentype" value="&lt;none&gt;"/>
+										<UML:TaggedValue tag="tagged" value="0"/>
+										<UML:TaggedValue tag="package2" value="EAID_4739BCC5_66C3_4562_80FD_12CB5DA61C5C"/>
+										<UML:TaggedValue tag="package_name" value="TargetName"/>
+										<UML:TaggedValue tag="phase" value="1.0"/>
+										<UML:TaggedValue tag="complexity" value="1"/>
+										<UML:TaggedValue tag="status" value="Proposed"/>
+										<UML:TaggedValue tag="tpos" value="3"/>
+										<UML:TaggedValue tag="ea_localid" value="12187"/>
+										<UML:TaggedValue tag="style" value="BackColor=-1;BorderColor=-1;BorderWidth=-1;FontColor=-1;VSwimLanes=0;HSwimLanes=0;BorderStyle=0;"/>
+									</UML:ModelElement.taggedValue>
+								</UML:ClassifierRole>
+								<UML:ClassifierRole name="SampleService" xmi.id="EAID_89F165DA_A27E_4873_93CE_D6B7FB52305E" visibility="public" base="EAID_11111111_5487_4080_A7F4_41526CB0AA00">
+									<UML:ModelElement.taggedValue>
+										<UML:TaggedValue tag="isSpecification" value="false"/>
+										<UML:TaggedValue tag="ea_stype" value="ProvidedInterface"/>
+										<UML:TaggedValue tag="ea_ntype" value="0"/>
+										<UML:TaggedValue tag="version" value="1.0"/>
+										<UML:TaggedValue tag="classifier" value="EAID_FD74761F_6E99_411a_BF37_627889A25CD1"/>
+										<UML:TaggedValue tag="package" value="EAPK_4E4CEE97_BC2D_434c_844E_274B2D18792E"/>
+										<UML:TaggedValue tag="owner" value="EAID_F180EE07_04B8_4344_9E4E_12479BB38AFD"/>
+										<UML:TaggedValue tag="classname" value="SampleService"/>
+										<UML:TaggedValue tag="date_created" value="2007-11-11 17:00:00"/>
+										<UML:TaggedValue tag="date_modified" value="2007-11-11 17:00:00"/>
+										<UML:TaggedValue tag="gentype" value="&lt;none&gt;"/>
+										<UML:TaggedValue tag="tagged" value="0"/>
+										<UML:TaggedValue tag="package_name" value="TargetName"/>
+										<UML:TaggedValue tag="phase" value="1.0"/>
+										<UML:TaggedValue tag="complexity" value="1"/>
+										<UML:TaggedValue tag="status" value="Proposed"/>
+										<UML:TaggedValue tag="ea_localid" value="12371"/>
+										<UML:TaggedValue tag="style" value="BackColor=-1;BorderColor=-1;BorderWidth=-1;FontColor=-1;VSwimLanes=0;HSwimLanes=0;BorderStyle=0;"/>
+									</UML:ModelElement.taggedValue>
+								</UML:ClassifierRole>
+								<UML:ClassifierRole name="Types" xmi.id="EAID_B8B4809B_5393_431c_855D_C8A5D64429E4" visibility="public" base="EAID_11111111_5487_4080_A7F4_41526CB0AA00">
+									<UML:ModelElement.stereotype>
+										<UML:Stereotype name="XSDschema"/>
+									</UML:ModelElement.stereotype>
+									<UML:ModelElement.taggedValue>
+										<UML:TaggedValue tag="isSpecification" value="false"/>
+										<UML:TaggedValue tag="ea_stype" value="Package"/>
+										<UML:TaggedValue tag="ea_ntype" value="0"/>
+										<UML:TaggedValue tag="version" value="1.0"/>
+										<UML:TaggedValue tag="package" value="EAPK_4E4CEE97_BC2D_434c_844E_274B2D18792E"/>
+										<UML:TaggedValue tag="date_created" value="2007-11-11 17:00:00"/>
+										<UML:TaggedValue tag="date_modified" value="2007-11-11 17:00:00"/>
+										<UML:TaggedValue tag="genfile" value="C:\Temp\Schema1.xsd"/>
+										<UML:TaggedValue tag="gentype" value="&lt;none&gt;"/>
+										<UML:TaggedValue tag="tagged" value="0"/>
+										<UML:TaggedValue tag="package2" value="EAID_B8B4809B_5393_431c_855D_C8A5D64429E4"/>
+										<UML:TaggedValue tag="package_name" value="TargetName"/>
+										<UML:TaggedValue tag="phase" value="1.0"/>
+										<UML:TaggedValue tag="complexity" value="1"/>
+										<UML:TaggedValue tag="status" value="Proposed"/>
+										<UML:TaggedValue tag="stereotype" value="XSDschema"/>
+										<UML:TaggedValue tag="tpos" value="1"/>
+										<UML:TaggedValue tag="ea_localid" value="12292"/>
+										<UML:TaggedValue tag="style" value="BackColor=-1;BorderColor=-1;BorderWidth=-1;FontColor=-1;VSwimLanes=0;HSwimLanes=0;BorderStyle=0;"/>
+									</UML:ModelElement.taggedValue>
+								</UML:ClassifierRole>
+								<UML:ClassifierRole name="Bindings" xmi.id="EAID_C5488B0C_6003_4259_ACE5_C6F144BC90C3" visibility="public" base="EAID_11111111_5487_4080_A7F4_41526CB0AA00">
+									<UML:ModelElement.taggedValue>
+										<UML:TaggedValue tag="isSpecification" value="false"/>
+										<UML:TaggedValue tag="ea_stype" value="Package"/>
+										<UML:TaggedValue tag="ea_ntype" value="0"/>
+										<UML:TaggedValue tag="version" value="1.0"/>
+										<UML:TaggedValue tag="package" value="EAPK_4E4CEE97_BC2D_434c_844E_274B2D18792E"/>
+										<UML:TaggedValue tag="date_created" value="2007-11-11 17:00:00"/>
+										<UML:TaggedValue tag="date_modified" value="2007-11-11 17:00:00"/>
+										<UML:TaggedValue tag="gentype" value="&lt;none&gt;"/>
+										<UML:TaggedValue tag="tagged" value="0"/>
+										<UML:TaggedValue tag="package2" value="EAID_C5488B0C_6003_4259_ACE5_C6F144BC90C3"/>
+										<UML:TaggedValue tag="package_name" value="TargetName"/>
+										<UML:TaggedValue tag="phase" value="1.0"/>
+										<UML:TaggedValue tag="complexity" value="1"/>
+										<UML:TaggedValue tag="status" value="Proposed"/>
+										<UML:TaggedValue tag="tpos" value="4"/>
+										<UML:TaggedValue tag="ea_localid" value="12188"/>
+										<UML:TaggedValue tag="style" value="BackColor=-1;BorderColor=-1;BorderWidth=-1;FontColor=-1;VSwimLanes=0;HSwimLanes=0;BorderStyle=0;"/>
+									</UML:ModelElement.taggedValue>
+								</UML:ClassifierRole>
+								<UML:ClassifierRole name="Messages" xmi.id="EAID_E85BED91_D4BF_414f_8E27_85A2C3386D5B" visibility="public" base="EAID_11111111_5487_4080_A7F4_41526CB0AA00">
+									<UML:ModelElement.taggedValue>
+										<UML:TaggedValue tag="isSpecification" value="false"/>
+										<UML:TaggedValue tag="ea_stype" value="Package"/>
+										<UML:TaggedValue tag="ea_ntype" value="0"/>
+										<UML:TaggedValue tag="version" value="1.0"/>
+										<UML:TaggedValue tag="package" value="EAPK_4E4CEE97_BC2D_434c_844E_274B2D18792E"/>
+										<UML:TaggedValue tag="date_created" value="2007-11-11 17:00:00"/>
+										<UML:TaggedValue tag="date_modified" value="2007-11-11 17:00:00"/>
+										<UML:TaggedValue tag="gentype" value="&lt;none&gt;"/>
+										<UML:TaggedValue tag="tagged" value="0"/>
+										<UML:TaggedValue tag="package2" value="EAID_E85BED91_D4BF_414f_8E27_85A2C3386D5B"/>
+										<UML:TaggedValue tag="package_name" value="TargetName"/>
+										<UML:TaggedValue tag="phase" value="1.0"/>
+										<UML:TaggedValue tag="complexity" value="1"/>
+										<UML:TaggedValue tag="status" value="Proposed"/>
+										<UML:TaggedValue tag="tpos" value="2"/>
+										<UML:TaggedValue tag="ea_localid" value="12186"/>
+										<UML:TaggedValue tag="style" value="BackColor=-1;BorderColor=-1;BorderWidth=-1;FontColor=-1;VSwimLanes=0;HSwimLanes=0;BorderStyle=0;"/>
+									</UML:ModelElement.taggedValue>
+								</UML:ClassifierRole>
+							</UML:Namespace.ownedElement>
+							<UML:Collaboration.interaction/>
+						</UML:Collaboration>
+						<UML:Comment xmi.id="EAID_2D650BF4_55D1_4042_B522_E18E726777E0" visibility="public" namespace="EAPK_4E4CEE97_BC2D_434c_844E_274B2D18792E">
+							<UML:ModelElement.taggedValue>
+								<UML:TaggedValue tag="documentation" value="Generate this WSDL by selecting the WSDLnamespace in the Project Browser and using the ribbon menu option Develop | Schema Modeling | Export WSDL"/>
+								<UML:TaggedValue tag="isSpecification" value="false"/>
+								<UML:TaggedValue tag="ea_stype" value="Note"/>
+								<UML:TaggedValue tag="ea_ntype" value="0"/>
+								<UML:TaggedValue tag="version" value="1.0"/>
+								<UML:TaggedValue tag="package" value="EAPK_4E4CEE97_BC2D_434c_844E_274B2D18792E"/>
+								<UML:TaggedValue tag="owner" value="EAID_F180EE07_04B8_4344_9E4E_12479BB38AFD"/>
+								<UML:TaggedValue tag="date_created" value="2007-11-11 17:00:00"/>
+								<UML:TaggedValue tag="date_modified" value="2007-11-11 17:00:00"/>
+								<UML:TaggedValue tag="gentype" value="&lt;none&gt;"/>
+								<UML:TaggedValue tag="tagged" value="0"/>
+								<UML:TaggedValue tag="package_name" value="TargetName"/>
+								<UML:TaggedValue tag="phase" value="1.0"/>
+								<UML:TaggedValue tag="complexity" value="1"/>
+								<UML:TaggedValue tag="status" value="Proposed"/>
+								<UML:TaggedValue tag="ea_localid" value="12290"/>
+								<UML:TaggedValue tag="eventflags" value="LNK=d1db;"/>
+								<UML:TaggedValue tag="style" value="BackColor=-1;BorderColor=-1;BorderWidth=-1;FontColor=-1;VSwimLanes=0;HSwimLanes=0;BorderStyle=0;"/>
+							</UML:ModelElement.taggedValue>
+						</UML:Comment>
+						<UML:Comment name="Note" xmi.id="EAID_D4BDE7D6_9686_4b03_865E_885F52037F72" visibility="public" namespace="EAPK_4E4CEE97_BC2D_434c_844E_274B2D18792E">
+							<UML:ModelElement.taggedValue>
+								<UML:TaggedValue tag="documentation" value="TODO: Add your WSDL Types, Messages, Portypes, Binding and Services by dragging elements from the WSDL toolbox. Double-click the packages below to navigate between the relevant diagrams.&#xA;&#xA;You can automatically generate WSDLs from this model. Drag WSDL components from the toolbox onto this diagram and specify which services should be exposed."/>
+								<UML:TaggedValue tag="isSpecification" value="false"/>
+								<UML:TaggedValue tag="ea_stype" value="Note"/>
+								<UML:TaggedValue tag="ea_ntype" value="0"/>
+								<UML:TaggedValue tag="version" value="1.0"/>
+								<UML:TaggedValue tag="package" value="EAPK_4E4CEE97_BC2D_434c_844E_274B2D18792E"/>
+								<UML:TaggedValue tag="date_created" value="2007-11-11 17:00:00"/>
+								<UML:TaggedValue tag="date_modified" value="2007-11-11 17:00:00"/>
+								<UML:TaggedValue tag="gentype" value="&lt;none&gt;"/>
+								<UML:TaggedValue tag="tagged" value="0"/>
+								<UML:TaggedValue tag="package_name" value="TargetName"/>
+								<UML:TaggedValue tag="phase" value="1.0"/>
+								<UML:TaggedValue tag="complexity" value="1"/>
+								<UML:TaggedValue tag="status" value="Proposed"/>
+								<UML:TaggedValue tag="ea_localid" value="12260"/>
+								<UML:TaggedValue tag="style" value="BackColor=-1;BorderColor=-1;BorderWidth=-1;FontColor=-1;VSwimLanes=0;HSwimLanes=0;BorderStyle=0;"/>
+							</UML:ModelElement.taggedValue>
+						</UML:Comment>
+						<UML:Component name="SampleWSDLFile" xmi.id="EAID_F180EE07_04B8_4344_9E4E_12479BB38AFD" visibility="public" namespace="EAPK_4E4CEE97_BC2D_434c_844E_274B2D18792E" isRoot="false" isLeaf="false" isAbstract="false">
+							<UML:ModelElement.stereotype>
+								<UML:Stereotype name="WSDL"/>
+							</UML:ModelElement.stereotype>
+							<UML:ModelElement.taggedValue>
+								<UML:TaggedValue tag="isSpecification" value="false"/>
+								<UML:TaggedValue tag="ea_stype" value="Component"/>
+								<UML:TaggedValue tag="ea_ntype" value="0"/>
+								<UML:TaggedValue tag="version" value="1.0"/>
+								<UML:TaggedValue tag="package" value="EAPK_4E4CEE97_BC2D_434c_844E_274B2D18792E"/>
+								<UML:TaggedValue tag="date_created" value="2007-11-11 17:00:00"/>
+								<UML:TaggedValue tag="date_modified" value="2007-11-11 17:00:00"/>
+								<UML:TaggedValue tag="genfile" value="C:\Temp\MyWSDLFile.wsdl"/>
+								<UML:TaggedValue tag="gentype" value="&lt;none&gt;"/>
+								<UML:TaggedValue tag="tagged" value="0"/>
+								<UML:TaggedValue tag="package_name" value="TargetName"/>
+								<UML:TaggedValue tag="phase" value="1.0"/>
+								<UML:TaggedValue tag="complexity" value="1"/>
+								<UML:TaggedValue tag="status" value="Proposed"/>
+								<UML:TaggedValue tag="stereotype" value="WSDL"/>
+								<UML:TaggedValue tag="ea_localid" value="12250"/>
+								<UML:TaggedValue tag="eventflags" value="LNK=d1db;"/>
+								<UML:TaggedValue tag="style" value="BackColor=-1;BorderColor=-1;BorderWidth=-1;FontColor=-1;VSwimLanes=0;HSwimLanes=0;BorderStyle=0;"/>
+								<UML:TaggedValue tag="$ea_xref_property" value="$XREFPROP=$XID={5775A99E-0CD8-4aff-8F74-5C3DE11542FC}$XID;$NAM=CustomProperties$NAM;$TYP=element property$TYP;$VIS=Public$VIS;$DES=@PROP=@NAME=isIndirectlyInstantiated@ENDNAME;@TYPE=Boolean@ENDTYPE;@VALU=true@ENDVALU;@PRMT=@ENDPRMT;@ENDPROP;$DES;$CLT={F180EE07-04B8-4344-9E4E-12479BB38AFD}$CLT;$SUP=&lt;none&gt;$SUP;$ENDXREF;"/>
+							</UML:ModelElement.taggedValue>
+						</UML:Component>
+						<UML:Package name="Types" xmi.id="EAPK_B8B4809B_5393_431c_855D_C8A5D64429E4" isRoot="false" isLeaf="false" isAbstract="false" visibility="public">
+							<UML:ModelElement.stereotype>
+								<UML:Stereotype xmi.idref="EAID_FCB407B2_E0B9_45eb_B1FC_62434B4B2C24"/>
+							</UML:ModelElement.stereotype>
+							<UML:ModelElement.taggedValue>
+								<UML:TaggedValue tag="created" value="2007-11-11 17:00:00"/>
+								<UML:TaggedValue tag="modified" value="2007-11-11 17:00:00"/>
+								<UML:TaggedValue tag="iscontrolled" value="FALSE"/>
+								<UML:TaggedValue tag="isprotected" value="FALSE"/>
+								<UML:TaggedValue tag="usedtd" value="FALSE"/>
+								<UML:TaggedValue tag="logxml" value="FALSE"/>
+								<UML:TaggedValue tag="tpos" value="1"/>
+								<UML:TaggedValue tag="phase" value="1.0"/>
+								<UML:TaggedValue tag="status" value="Proposed"/>
+								<UML:TaggedValue tag="complexity" value="1"/>
+								<UML:TaggedValue tag="stereotype" value="XSDschema"/>
+								<UML:TaggedValue tag="ea_stype" value="Public"/>
+							</UML:ModelElement.taggedValue>
+							<UML:Namespace.ownedElement>
+								<UML:Class name="OutputParameters" xmi.id="EAID_31CA4400_0C57_4877_9E37_E6920A6E50CE" visibility="public" namespace="EAPK_B8B4809B_5393_431c_855D_C8A5D64429E4" isRoot="false" isLeaf="false" isAbstract="false" isActive="false">
+									<UML:ModelElement.stereotype>
+										<UML:Stereotype name="XSDcomplexType"/>
+									</UML:ModelElement.stereotype>
+									<UML:ModelElement.taggedValue>
+										<UML:TaggedValue tag="isSpecification" value="false"/>
+										<UML:TaggedValue tag="ea_stype" value="Class"/>
+										<UML:TaggedValue tag="ea_ntype" value="0"/>
+										<UML:TaggedValue tag="version" value="1.0"/>
+										<UML:TaggedValue tag="package" value="EAPK_B8B4809B_5393_431c_855D_C8A5D64429E4"/>
+										<UML:TaggedValue tag="date_created" value="2007-11-11 17:00:00"/>
+										<UML:TaggedValue tag="date_modified" value="2007-11-11 17:00:00"/>
+										<UML:TaggedValue tag="gentype" value="&lt;none&gt;"/>
+										<UML:TaggedValue tag="tagged" value="0"/>
+										<UML:TaggedValue tag="package_name" value="Types"/>
+										<UML:TaggedValue tag="phase" value="1.0"/>
+										<UML:TaggedValue tag="complexity" value="1"/>
+										<UML:TaggedValue tag="status" value="Proposed"/>
+										<UML:TaggedValue tag="stereotype" value="XSDcomplexType"/>
+										<UML:TaggedValue tag="ea_localid" value="12293"/>
+										<UML:TaggedValue tag="eventflags" value="LNK=0140;"/>
+										<UML:TaggedValue tag="style" value="BackColor=-1;BorderColor=-1;BorderWidth=-1;FontColor=-1;VSwimLanes=0;HSwimLanes=0;BorderStyle=0;"/>
+										<UML:TaggedValue tag="$ea_xref_property" value="$XREFPROP=$XID={2C85EA34-98C6-4b55-96AB-3D4C3147CDB8}$XID;$NAM=CustomProperties$NAM;$TYP=element property$TYP;$VIS=Public$VIS;$DES=@PROP=@NAME=isActive@ENDNAME;@TYPE=Boolean@ENDTYPE;@VALU=@ENDVALU;@PRMT=@ENDPRMT;@ENDPROP;$DES;$CLT={31CA4400-0C57-4877-9E37-E6920A6E50CE}$CLT;$SUP=&lt;none&gt;$SUP;$ENDXREF;"/>
+									</UML:ModelElement.taggedValue>
+								</UML:Class>
+								<UML:Comment name="Note" xmi.id="EAID_49A8F081_FDD6_4d02_9D97_55A1180A5403" visibility="public" namespace="EAPK_B8B4809B_5393_431c_855D_C8A5D64429E4">
+									<UML:ModelElement.taggedValue>
+										<UML:TaggedValue tag="documentation" value="TODO : Drag Elements, Simple Types and Complex Types from the Schema toolbox to add types for your WSDL"/>
+										<UML:TaggedValue tag="isSpecification" value="false"/>
+										<UML:TaggedValue tag="ea_stype" value="Note"/>
+										<UML:TaggedValue tag="ea_ntype" value="0"/>
+										<UML:TaggedValue tag="version" value="1.0"/>
+										<UML:TaggedValue tag="package" value="EAPK_B8B4809B_5393_431c_855D_C8A5D64429E4"/>
+										<UML:TaggedValue tag="date_created" value="2007-11-11 17:00:00"/>
+										<UML:TaggedValue tag="date_modified" value="2007-11-11 17:00:00"/>
+										<UML:TaggedValue tag="gentype" value="&lt;none&gt;"/>
+										<UML:TaggedValue tag="tagged" value="0"/>
+										<UML:TaggedValue tag="package_name" value="Types"/>
+										<UML:TaggedValue tag="phase" value="1.0"/>
+										<UML:TaggedValue tag="complexity" value="1"/>
+										<UML:TaggedValue tag="status" value="Proposed"/>
+										<UML:TaggedValue tag="ea_localid" value="12298"/>
+										<UML:TaggedValue tag="style" value="BackColor=-1;BorderColor=-1;BorderWidth=-1;FontColor=-1;VSwimLanes=0;HSwimLanes=0;BorderStyle=0;"/>
+									</UML:ModelElement.taggedValue>
+								</UML:Comment>
+								<UML:Class name="InputParameters" xmi.id="EAID_D7418138_3935_40ce_900A_8DC40FAF99A0" visibility="public" namespace="EAPK_B8B4809B_5393_431c_855D_C8A5D64429E4" isRoot="false" isLeaf="false" isAbstract="false" isActive="false">
+									<UML:ModelElement.stereotype>
+										<UML:Stereotype name="XSDcomplexType"/>
+									</UML:ModelElement.stereotype>
+									<UML:ModelElement.taggedValue>
+										<UML:TaggedValue tag="isSpecification" value="false"/>
+										<UML:TaggedValue tag="ea_stype" value="Class"/>
+										<UML:TaggedValue tag="ea_ntype" value="0"/>
+										<UML:TaggedValue tag="version" value="1.0"/>
+										<UML:TaggedValue tag="package" value="EAPK_B8B4809B_5393_431c_855D_C8A5D64429E4"/>
+										<UML:TaggedValue tag="date_created" value="2007-11-11 17:00:00"/>
+										<UML:TaggedValue tag="date_modified" value="2007-11-11 17:00:00"/>
+										<UML:TaggedValue tag="gentype" value="&lt;none&gt;"/>
+										<UML:TaggedValue tag="tagged" value="0"/>
+										<UML:TaggedValue tag="package_name" value="Types"/>
+										<UML:TaggedValue tag="phase" value="1.0"/>
+										<UML:TaggedValue tag="complexity" value="1"/>
+										<UML:TaggedValue tag="status" value="Proposed"/>
+										<UML:TaggedValue tag="stereotype" value="XSDcomplexType"/>
+										<UML:TaggedValue tag="ea_localid" value="12295"/>
+										<UML:TaggedValue tag="eventflags" value="LNK=b1b5;"/>
+										<UML:TaggedValue tag="style" value="BackColor=-1;BorderColor=-1;BorderWidth=-1;FontColor=-1;VSwimLanes=0;HSwimLanes=0;BorderStyle=0;"/>
+										<UML:TaggedValue tag="$ea_xref_property" value="$XREFPROP=$XID={29FF14FB-0092-4cb1-88B2-4102C94B2C94}$XID;$NAM=CustomProperties$NAM;$TYP=element property$TYP;$VIS=Public$VIS;$DES=@PROP=@NAME=isActive@ENDNAME;@TYPE=Boolean@ENDTYPE;@VALU=@ENDVALU;@PRMT=@ENDPRMT;@ENDPROP;$DES;$CLT={D7418138-3935-40ce-900A-8DC40FAF99A0}$CLT;$SUP=&lt;none&gt;$SUP;$ENDXREF;"/>
+									</UML:ModelElement.taggedValue>
+								</UML:Class>
+							</UML:Namespace.ownedElement>
+						</UML:Package>
+						<UML:Package name="Messages" xmi.id="EAPK_E85BED91_D4BF_414f_8E27_85A2C3386D5B" isRoot="false" isLeaf="false" isAbstract="false" visibility="public">
+							<UML:ModelElement.taggedValue>
+								<UML:TaggedValue tag="created" value="2007-11-11 17:00:00"/>
+								<UML:TaggedValue tag="modified" value="2007-11-11 17:00:00"/>
+								<UML:TaggedValue tag="iscontrolled" value="FALSE"/>
+								<UML:TaggedValue tag="isprotected" value="FALSE"/>
+								<UML:TaggedValue tag="usedtd" value="FALSE"/>
+								<UML:TaggedValue tag="logxml" value="FALSE"/>
+								<UML:TaggedValue tag="tpos" value="2"/>
+								<UML:TaggedValue tag="phase" value="1.0"/>
+								<UML:TaggedValue tag="status" value="Proposed"/>
+								<UML:TaggedValue tag="complexity" value="1"/>
+								<UML:TaggedValue tag="ea_stype" value="Public"/>
+							</UML:ModelElement.taggedValue>
+							<UML:Namespace.ownedElement>
+								<UML:Comment name="Note" xmi.id="EAID_0A6BF489_D851_495b_B9A8_CFBA78A9E515" visibility="public" namespace="EAPK_E85BED91_D4BF_414f_8E27_85A2C3386D5B">
+									<UML:ModelElement.taggedValue>
+										<UML:TaggedValue tag="documentation" value="TODO : Create your WSDL messages by dragging Message and Message Parts from the WSDL toolbox. Select types for the Message Parts from those defined in the WSDLTypes package"/>
+										<UML:TaggedValue tag="isSpecification" value="false"/>
+										<UML:TaggedValue tag="ea_stype" value="Note"/>
+										<UML:TaggedValue tag="ea_ntype" value="0"/>
+										<UML:TaggedValue tag="version" value="1.0"/>
+										<UML:TaggedValue tag="package" value="EAPK_E85BED91_D4BF_414f_8E27_85A2C3386D5B"/>
+										<UML:TaggedValue tag="date_created" value="2007-11-11 17:00:00"/>
+										<UML:TaggedValue tag="date_modified" value="2007-11-11 17:00:00"/>
+										<UML:TaggedValue tag="gentype" value="&lt;none&gt;"/>
+										<UML:TaggedValue tag="tagged" value="0"/>
+										<UML:TaggedValue tag="package_name" value="Messages"/>
+										<UML:TaggedValue tag="phase" value="1.0"/>
+										<UML:TaggedValue tag="complexity" value="1"/>
+										<UML:TaggedValue tag="status" value="Proposed"/>
+										<UML:TaggedValue tag="ea_localid" value="12302"/>
+										<UML:TaggedValue tag="style" value="BackColor=-1;BorderColor=-1;BorderWidth=-1;FontColor=-1;VSwimLanes=0;HSwimLanes=0;BorderStyle=0;"/>
+									</UML:ModelElement.taggedValue>
+								</UML:Comment>
+								<UML:Class name="SampleOutput" xmi.id="EAID_39AF9AC8_DA2C_4a16_B31C_31303664ABFF" visibility="public" namespace="EAPK_E85BED91_D4BF_414f_8E27_85A2C3386D5B" isRoot="false" isLeaf="false" isAbstract="false" isActive="false">
+									<UML:ModelElement.stereotype>
+										<UML:Stereotype name="WSDLmessage"/>
+									</UML:ModelElement.stereotype>
+									<UML:ModelElement.taggedValue>
+										<UML:TaggedValue tag="isSpecification" value="false"/>
+										<UML:TaggedValue tag="ea_stype" value="Class"/>
+										<UML:TaggedValue tag="ea_ntype" value="0"/>
+										<UML:TaggedValue tag="version" value="1.0"/>
+										<UML:TaggedValue tag="package" value="EAPK_E85BED91_D4BF_414f_8E27_85A2C3386D5B"/>
+										<UML:TaggedValue tag="date_created" value="2007-11-11 17:00:00"/>
+										<UML:TaggedValue tag="date_modified" value="2007-11-11 17:00:00"/>
+										<UML:TaggedValue tag="gentype" value="&lt;none&gt;"/>
+										<UML:TaggedValue tag="tagged" value="0"/>
+										<UML:TaggedValue tag="package_name" value="Messages"/>
+										<UML:TaggedValue tag="phase" value="1.0"/>
+										<UML:TaggedValue tag="complexity" value="1"/>
+										<UML:TaggedValue tag="status" value="Proposed"/>
+										<UML:TaggedValue tag="stereotype" value="WSDLmessage"/>
+										<UML:TaggedValue tag="ea_localid" value="12301"/>
+										<UML:TaggedValue tag="eventflags" value="ATT=65cb;"/>
+										<UML:TaggedValue tag="style" value="BackColor=-1;BorderColor=-1;BorderWidth=-1;FontColor=-1;VSwimLanes=0;HSwimLanes=0;BorderStyle=0;"/>
+										<UML:TaggedValue tag="$ea_xref_property" value="$XREFPROP=$XID={9E30F905-C1D5-4090-A61A-BA10B1980CCF}$XID;$NAM=CustomProperties$NAM;$TYP=element property$TYP;$VIS=Public$VIS;$DES=@PROP=@NAME=isActive@ENDNAME;@TYPE=Boolean@ENDTYPE;@VALU=@ENDVALU;@PRMT=@ENDPRMT;@ENDPROP;$DES;$CLT={39AF9AC8-DA2C-4a16-B31C-31303664ABFF}$CLT;$SUP=&lt;none&gt;$SUP;$ENDXREF;"/>
+									</UML:ModelElement.taggedValue>
+									<UML:Classifier.feature>
+										<UML:Attribute name="ResponseParam" changeable="none" visibility="public" ownerScope="instance" targetScope="instance">
+											<UML:Attribute.initialValue>
+												<UML:Expression/>
+											</UML:Attribute.initialValue>
+											<UML:StructuralFeature.type>
+												<UML:Classifier xmi.idref="EAID_31CA4400_0C57_4877_9E37_E6920A6E50CE"/>
+											</UML:StructuralFeature.type>
+											<UML:ModelElement.taggedValue>
+												<UML:TaggedValue tag="type" value="OutputParameters"/>
+												<UML:TaggedValue tag="ordered" value="0"/>
+												<UML:TaggedValue tag="collection" value="false"/>
+												<UML:TaggedValue tag="position" value="0"/>
+												<UML:TaggedValue tag="lowerBound" value="1"/>
+												<UML:TaggedValue tag="upperBound" value="1"/>
+												<UML:TaggedValue tag="duplicates" value="0"/>
+												<UML:TaggedValue tag="ea_guid" value="{3CC36953-F326-4bd6-BA30-830019872EF0}"/>
+												<UML:TaggedValue tag="ea_localid" value="26191"/>
+											</UML:ModelElement.taggedValue>
+										</UML:Attribute>
+									</UML:Classifier.feature>
+								</UML:Class>
+								<UML:Class name="SampleInput" xmi.id="EAID_7594841D_FD4F_4195_B8A4_D1D79952D24C" visibility="public" namespace="EAPK_E85BED91_D4BF_414f_8E27_85A2C3386D5B" isRoot="false" isLeaf="false" isAbstract="false" isActive="false">
+									<UML:ModelElement.stereotype>
+										<UML:Stereotype name="WSDLmessage"/>
+									</UML:ModelElement.stereotype>
+									<UML:ModelElement.taggedValue>
+										<UML:TaggedValue tag="isSpecification" value="false"/>
+										<UML:TaggedValue tag="ea_stype" value="Class"/>
+										<UML:TaggedValue tag="ea_ntype" value="0"/>
+										<UML:TaggedValue tag="version" value="1.0"/>
+										<UML:TaggedValue tag="package" value="EAPK_E85BED91_D4BF_414f_8E27_85A2C3386D5B"/>
+										<UML:TaggedValue tag="date_created" value="2007-11-11 17:00:00"/>
+										<UML:TaggedValue tag="date_modified" value="2007-11-11 17:00:00"/>
+										<UML:TaggedValue tag="gentype" value="&lt;none&gt;"/>
+										<UML:TaggedValue tag="tagged" value="0"/>
+										<UML:TaggedValue tag="package_name" value="Messages"/>
+										<UML:TaggedValue tag="phase" value="1.0"/>
+										<UML:TaggedValue tag="complexity" value="1"/>
+										<UML:TaggedValue tag="status" value="Proposed"/>
+										<UML:TaggedValue tag="stereotype" value="WSDLmessage"/>
+										<UML:TaggedValue tag="ea_localid" value="12300"/>
+										<UML:TaggedValue tag="style" value="BackColor=-1;BorderColor=-1;BorderWidth=-1;FontColor=-1;VSwimLanes=0;HSwimLanes=0;BorderStyle=0;"/>
+										<UML:TaggedValue tag="$ea_xref_property" value="$XREFPROP=$XID={8DB7609D-C15F-4482-A438-5B539C0AEB7F}$XID;$NAM=CustomProperties$NAM;$TYP=element property$TYP;$VIS=Public$VIS;$DES=@PROP=@NAME=isActive@ENDNAME;@TYPE=Boolean@ENDTYPE;@VALU=@ENDVALU;@PRMT=@ENDPRMT;@ENDPROP;$DES;$CLT={7594841D-FD4F-4195-B8A4-D1D79952D24C}$CLT;$SUP=&lt;none&gt;$SUP;$ENDXREF;"/>
+									</UML:ModelElement.taggedValue>
+									<UML:Classifier.feature>
+										<UML:Attribute name="InputParam" changeable="none" visibility="public" ownerScope="instance" targetScope="instance">
+											<UML:Attribute.initialValue>
+												<UML:Expression/>
+											</UML:Attribute.initialValue>
+											<UML:StructuralFeature.type>
+												<UML:Classifier xmi.idref="EAID_D7418138_3935_40ce_900A_8DC40FAF99A0"/>
+											</UML:StructuralFeature.type>
+											<UML:ModelElement.taggedValue>
+												<UML:TaggedValue tag="type" value="InputParameters"/>
+												<UML:TaggedValue tag="ordered" value="0"/>
+												<UML:TaggedValue tag="collection" value="false"/>
+												<UML:TaggedValue tag="position" value="0"/>
+												<UML:TaggedValue tag="lowerBound" value="1"/>
+												<UML:TaggedValue tag="upperBound" value="1"/>
+												<UML:TaggedValue tag="duplicates" value="0"/>
+												<UML:TaggedValue tag="ea_guid" value="{099541E0-EECD-4b17-B83F-06A59C2E086C}"/>
+												<UML:TaggedValue tag="ea_localid" value="26190"/>
+											</UML:ModelElement.taggedValue>
+										</UML:Attribute>
+									</UML:Classifier.feature>
+								</UML:Class>
+							</UML:Namespace.ownedElement>
+						</UML:Package>
+						<UML:Package name="PortTypes" xmi.id="EAPK_4739BCC5_66C3_4562_80FD_12CB5DA61C5C" isRoot="false" isLeaf="false" isAbstract="false" visibility="public">
+							<UML:ModelElement.taggedValue>
+								<UML:TaggedValue tag="created" value="2007-11-11 17:00:00"/>
+								<UML:TaggedValue tag="modified" value="2007-11-11 17:00:00"/>
+								<UML:TaggedValue tag="iscontrolled" value="FALSE"/>
+								<UML:TaggedValue tag="isprotected" value="FALSE"/>
+								<UML:TaggedValue tag="usedtd" value="FALSE"/>
+								<UML:TaggedValue tag="logxml" value="FALSE"/>
+								<UML:TaggedValue tag="tpos" value="3"/>
+								<UML:TaggedValue tag="phase" value="1.0"/>
+								<UML:TaggedValue tag="status" value="Proposed"/>
+								<UML:TaggedValue tag="complexity" value="1"/>
+								<UML:TaggedValue tag="ea_stype" value="Public"/>
+							</UML:ModelElement.taggedValue>
+							<UML:Namespace.ownedElement>
+								<UML:Interface name="SamplePortTypeSOAP" xmi.id="EAID_3797FF4E_BA05_47b8_B5E8_DFACDF29458F" visibility="public" namespace="EAPK_4739BCC5_66C3_4562_80FD_12CB5DA61C5C" isRoot="false" isLeaf="false" isAbstract="true">
+									<UML:ModelElement.stereotype>
+										<UML:Stereotype name="WSDLportType"/>
+									</UML:ModelElement.stereotype>
+									<UML:ModelElement.taggedValue>
+										<UML:TaggedValue tag="isSpecification" value="false"/>
+										<UML:TaggedValue tag="ea_stype" value="Interface"/>
+										<UML:TaggedValue tag="ea_ntype" value="0"/>
+										<UML:TaggedValue tag="version" value="1.0"/>
+										<UML:TaggedValue tag="package" value="EAPK_4739BCC5_66C3_4562_80FD_12CB5DA61C5C"/>
+										<UML:TaggedValue tag="date_created" value="2007-11-11 17:00:00"/>
+										<UML:TaggedValue tag="date_modified" value="2007-11-11 17:00:00"/>
+										<UML:TaggedValue tag="gentype" value="&lt;none&gt;"/>
+										<UML:TaggedValue tag="tagged" value="0"/>
+										<UML:TaggedValue tag="package_name" value="PortTypes"/>
+										<UML:TaggedValue tag="phase" value="1.0"/>
+										<UML:TaggedValue tag="complexity" value="1"/>
+										<UML:TaggedValue tag="status" value="Proposed"/>
+										<UML:TaggedValue tag="stereotype" value="WSDLportType"/>
+										<UML:TaggedValue tag="ea_localid" value="12364"/>
+										<UML:TaggedValue tag="eventflags" value="LNK=bd7c;OPN=b60d;"/>
+										<UML:TaggedValue tag="style" value="BackColor=-1;BorderColor=-1;BorderWidth=-1;FontColor=-1;VSwimLanes=0;HSwimLanes=0;BorderStyle=0;"/>
+									</UML:ModelElement.taggedValue>
+									<UML:Classifier.feature>
+										<UML:Operation name="GetSampleSOAP" visibility="public" ownerScope="instance" isQuery="false" concurrency="sequential">
+											<UML:ModelElement.taggedValue>
+												<UML:TaggedValue tag="const" value="false"/>
+												<UML:TaggedValue tag="synchronised" value="0"/>
+												<UML:TaggedValue tag="concurrency" value="Sequential"/>
+												<UML:TaggedValue tag="position" value="0"/>
+												<UML:TaggedValue tag="returnarray" value="0"/>
+												<UML:TaggedValue tag="pure" value="0"/>
+												<UML:TaggedValue tag="ea_guid" value="{8B152224-EB5F-493c-8546-8E0A18411370}"/>
+												<UML:TaggedValue tag="ea_localid" value="26774"/>
+											</UML:ModelElement.taggedValue>
+											<UML:BehavioralFeature.parameter>
+												<UML:Parameter kind="return" visibility="public">
+													<UML:Parameter.type>
+														<UML:Classifier xmi.idref="eaxmiid2"/>
+													</UML:Parameter.type>
+													<UML:ModelElement.taggedValue>
+														<UML:TaggedValue tag="pos" value="0"/>
+														<UML:TaggedValue tag="const" value="0"/>
+														<UML:TaggedValue tag="ea_guid" value="{RETURNID-EB5F-493c-8546-8E0A18411370}"/>
+													</UML:ModelElement.taggedValue>
+													<UML:Parameter.defaultValue>
+														<UML:Expression/>
+													</UML:Parameter.defaultValue>
+												</UML:Parameter>
+												<UML:Parameter name="Request" kind="in" visibility="public">
+													<UML:Parameter.type>
+														<UML:Classifier xmi.idref="EAID_7594841D_FD4F_4195_B8A4_D1D79952D24C"/>
+													</UML:Parameter.type>
+													<UML:ModelElement.taggedValue>
+														<UML:TaggedValue tag="pos" value="0"/>
+														<UML:TaggedValue tag="type" value="SampleInput"/>
+														<UML:TaggedValue tag="const" value="0"/>
+														<UML:TaggedValue tag="classifier" value="EAID_7594841D_FD4F_4195_B8A4_D1D79952D24C"/>
+														<UML:TaggedValue tag="ea_guid" value="{BB97F362-102C-43dd-B358-492DBF3372C1}"/>
+													</UML:ModelElement.taggedValue>
+													<UML:Parameter.defaultValue>
+														<UML:Expression/>
+													</UML:Parameter.defaultValue>
+												</UML:Parameter>
+												<UML:Parameter name="Response" kind="out" visibility="public">
+													<UML:Parameter.type>
+														<UML:Classifier xmi.idref="EAID_39AF9AC8_DA2C_4a16_B31C_31303664ABFF"/>
+													</UML:Parameter.type>
+													<UML:ModelElement.taggedValue>
+														<UML:TaggedValue tag="pos" value="1"/>
+														<UML:TaggedValue tag="type" value="SampleOutput"/>
+														<UML:TaggedValue tag="const" value="0"/>
+														<UML:TaggedValue tag="classifier" value="EAID_39AF9AC8_DA2C_4a16_B31C_31303664ABFF"/>
+														<UML:TaggedValue tag="ea_guid" value="{B7893AEC-98D9-4a38-B972-F153FE10B38B}"/>
+													</UML:ModelElement.taggedValue>
+													<UML:Parameter.defaultValue>
+														<UML:Expression/>
+													</UML:Parameter.defaultValue>
+												</UML:Parameter>
+											</UML:BehavioralFeature.parameter>
+										</UML:Operation>
+									</UML:Classifier.feature>
+								</UML:Interface>
+								<UML:Dependency client="EAID_BB03F51B_B981_4336_85E7_1911108BD084" supplier="EAID_3797FF4E_BA05_47b8_B5E8_DFACDF29458F" name="SamplePortTypeSOAP" xmi.id="EAID_61CAD65B_BE3D_4090_8B59_252FC04B6C88" visibility="public">
+									<UML:ModelElement.taggedValue>
+										<UML:TaggedValue tag="style" value="2"/>
+										<UML:TaggedValue tag="ea_type" value="Realisation"/>
+										<UML:TaggedValue tag="direction" value="Source -&gt; Destination"/>
+										<UML:TaggedValue tag="linemode" value="2"/>
+										<UML:TaggedValue tag="linecolor" value="-1"/>
+										<UML:TaggedValue tag="linewidth" value="0"/>
+										<UML:TaggedValue tag="seqno" value="0"/>
+										<UML:TaggedValue tag="headStyle" value="0"/>
+										<UML:TaggedValue tag="lineStyle" value="0"/>
+										<UML:TaggedValue tag="ea_localid" value="7845"/>
+										<UML:TaggedValue tag="ea_sourceName" value="SampleBindingSOAP"/>
+										<UML:TaggedValue tag="ea_targetName" value="SamplePortTypeSOAP"/>
+										<UML:TaggedValue tag="ea_sourceType" value="Class"/>
+										<UML:TaggedValue tag="ea_targetType" value="Interface"/>
+										<UML:TaggedValue tag="ea_sourceID" value="12368"/>
+										<UML:TaggedValue tag="ea_targetID" value="12364"/>
+										<UML:TaggedValue tag="src_visibility" value="Public"/>
+										<UML:TaggedValue tag="src_aggregation" value="0"/>
+										<UML:TaggedValue tag="src_isOrdered" value="false"/>
+										<UML:TaggedValue tag="src_isNavigable" value="false"/>
+										<UML:TaggedValue tag="src_containment" value="Unspecified"/>
+										<UML:TaggedValue tag="dst_visibility" value="Public"/>
+										<UML:TaggedValue tag="dst_aggregation" value="0"/>
+										<UML:TaggedValue tag="dst_isOrdered" value="false"/>
+										<UML:TaggedValue tag="dst_isNavigable" value="true"/>
+										<UML:TaggedValue tag="dst_containment" value="Unspecified"/>
+										<UML:TaggedValue tag="virtualInheritance" value="0"/>
+									</UML:ModelElement.taggedValue>
+								</UML:Dependency>
+								<UML:Interface name="SamplePortTypeHTTP" xmi.id="EAID_5BBE5F42_9170_473f_9264_4E4216F96AD0" visibility="public" namespace="EAPK_4739BCC5_66C3_4562_80FD_12CB5DA61C5C" isRoot="false" isLeaf="false" isAbstract="true">
+									<UML:ModelElement.stereotype>
+										<UML:Stereotype name="WSDLportType"/>
+									</UML:ModelElement.stereotype>
+									<UML:ModelElement.taggedValue>
+										<UML:TaggedValue tag="isSpecification" value="false"/>
+										<UML:TaggedValue tag="ea_stype" value="Interface"/>
+										<UML:TaggedValue tag="ea_ntype" value="0"/>
+										<UML:TaggedValue tag="version" value="1.0"/>
+										<UML:TaggedValue tag="package" value="EAPK_4739BCC5_66C3_4562_80FD_12CB5DA61C5C"/>
+										<UML:TaggedValue tag="date_created" value="2007-11-11 17:00:00"/>
+										<UML:TaggedValue tag="date_modified" value="2007-11-11 17:00:00"/>
+										<UML:TaggedValue tag="gentype" value="&lt;none&gt;"/>
+										<UML:TaggedValue tag="tagged" value="0"/>
+										<UML:TaggedValue tag="package_name" value="PortTypes"/>
+										<UML:TaggedValue tag="phase" value="1.0"/>
+										<UML:TaggedValue tag="complexity" value="1"/>
+										<UML:TaggedValue tag="status" value="Proposed"/>
+										<UML:TaggedValue tag="stereotype" value="WSDLportType"/>
+										<UML:TaggedValue tag="ea_localid" value="12363"/>
+										<UML:TaggedValue tag="eventflags" value="OPN=d392;LNK=c951;"/>
+										<UML:TaggedValue tag="style" value="BackColor=-1;BorderColor=-1;BorderWidth=-1;FontColor=-1;VSwimLanes=0;HSwimLanes=0;BorderStyle=0;"/>
+									</UML:ModelElement.taggedValue>
+									<UML:Classifier.feature>
+										<UML:Operation name="GetSampleHTTP" visibility="public" ownerScope="instance" isQuery="false" concurrency="sequential">
+											<UML:ModelElement.taggedValue>
+												<UML:TaggedValue tag="const" value="false"/>
+												<UML:TaggedValue tag="synchronised" value="0"/>
+												<UML:TaggedValue tag="concurrency" value="Sequential"/>
+												<UML:TaggedValue tag="position" value="0"/>
+												<UML:TaggedValue tag="returnarray" value="0"/>
+												<UML:TaggedValue tag="pure" value="0"/>
+												<UML:TaggedValue tag="ea_guid" value="{64179757-20CE-48ce-B3F0-FCDFF54425D2}"/>
+												<UML:TaggedValue tag="ea_localid" value="26771"/>
+											</UML:ModelElement.taggedValue>
+											<UML:BehavioralFeature.parameter>
+												<UML:Parameter kind="return" visibility="public">
+													<UML:Parameter.type>
+														<UML:Classifier xmi.idref="eaxmiid2"/>
+													</UML:Parameter.type>
+													<UML:ModelElement.taggedValue>
+														<UML:TaggedValue tag="pos" value="0"/>
+														<UML:TaggedValue tag="const" value="0"/>
+														<UML:TaggedValue tag="ea_guid" value="{RETURNID-20CE-48ce-B3F0-FCDFF54425D2}"/>
+													</UML:ModelElement.taggedValue>
+													<UML:Parameter.defaultValue>
+														<UML:Expression/>
+													</UML:Parameter.defaultValue>
+												</UML:Parameter>
+												<UML:Parameter name="Request" kind="in" visibility="public">
+													<UML:Parameter.type>
+														<UML:Classifier xmi.idref="EAID_7594841D_FD4F_4195_B8A4_D1D79952D24C"/>
+													</UML:Parameter.type>
+													<UML:ModelElement.taggedValue>
+														<UML:TaggedValue tag="pos" value="0"/>
+														<UML:TaggedValue tag="type" value="SampleInput"/>
+														<UML:TaggedValue tag="const" value="0"/>
+														<UML:TaggedValue tag="classifier" value="EAID_7594841D_FD4F_4195_B8A4_D1D79952D24C"/>
+														<UML:TaggedValue tag="ea_guid" value="{93D310B1-45A4-4c04-8839-8C7A6222FF6B}"/>
+													</UML:ModelElement.taggedValue>
+													<UML:Parameter.defaultValue>
+														<UML:Expression/>
+													</UML:Parameter.defaultValue>
+												</UML:Parameter>
+												<UML:Parameter name="Response" kind="out" visibility="public">
+													<UML:Parameter.type>
+														<UML:Classifier xmi.idref="EAID_39AF9AC8_DA2C_4a16_B31C_31303664ABFF"/>
+													</UML:Parameter.type>
+													<UML:ModelElement.taggedValue>
+														<UML:TaggedValue tag="pos" value="1"/>
+														<UML:TaggedValue tag="type" value="SampleOutput"/>
+														<UML:TaggedValue tag="const" value="0"/>
+														<UML:TaggedValue tag="classifier" value="EAID_39AF9AC8_DA2C_4a16_B31C_31303664ABFF"/>
+														<UML:TaggedValue tag="ea_guid" value="{5F12A08D-D355-4839-A281-FF4992E75B8C}"/>
+													</UML:ModelElement.taggedValue>
+													<UML:Parameter.defaultValue>
+														<UML:Expression/>
+													</UML:Parameter.defaultValue>
+												</UML:Parameter>
+											</UML:BehavioralFeature.parameter>
+										</UML:Operation>
+									</UML:Classifier.feature>
+								</UML:Interface>
+								<UML:Dependency client="EAID_A720E2E0_2510_4a19_BC05_DE81D4D8B9F0" supplier="EAID_5BBE5F42_9170_473f_9264_4E4216F96AD0" name="SamplePortTypeHTTP" xmi.id="EAID_58C9433C_0F10_4d0e_BE8C_DA18E2FF2C28" visibility="public">
+									<UML:ModelElement.taggedValue>
+										<UML:TaggedValue tag="style" value="2"/>
+										<UML:TaggedValue tag="ea_type" value="Realisation"/>
+										<UML:TaggedValue tag="direction" value="Source -&gt; Destination"/>
+										<UML:TaggedValue tag="linemode" value="2"/>
+										<UML:TaggedValue tag="linecolor" value="-1"/>
+										<UML:TaggedValue tag="linewidth" value="0"/>
+										<UML:TaggedValue tag="seqno" value="0"/>
+										<UML:TaggedValue tag="headStyle" value="0"/>
+										<UML:TaggedValue tag="lineStyle" value="0"/>
+										<UML:TaggedValue tag="ea_localid" value="7842"/>
+										<UML:TaggedValue tag="ea_sourceName" value="SampleBindingHTTP"/>
+										<UML:TaggedValue tag="ea_targetName" value="SamplePortTypeHTTP"/>
+										<UML:TaggedValue tag="ea_sourceType" value="Class"/>
+										<UML:TaggedValue tag="ea_targetType" value="Interface"/>
+										<UML:TaggedValue tag="ea_sourceID" value="12365"/>
+										<UML:TaggedValue tag="ea_targetID" value="12363"/>
+										<UML:TaggedValue tag="src_visibility" value="Public"/>
+										<UML:TaggedValue tag="src_aggregation" value="0"/>
+										<UML:TaggedValue tag="src_isOrdered" value="false"/>
+										<UML:TaggedValue tag="src_isNavigable" value="false"/>
+										<UML:TaggedValue tag="src_containment" value="Unspecified"/>
+										<UML:TaggedValue tag="dst_visibility" value="Public"/>
+										<UML:TaggedValue tag="dst_aggregation" value="0"/>
+										<UML:TaggedValue tag="dst_isOrdered" value="false"/>
+										<UML:TaggedValue tag="dst_isNavigable" value="true"/>
+										<UML:TaggedValue tag="dst_containment" value="Unspecified"/>
+										<UML:TaggedValue tag="virtualInheritance" value="0"/>
+									</UML:ModelElement.taggedValue>
+								</UML:Dependency>
+								<UML:Comment name="Note" xmi.id="EAID_F34C5282_5B43_49b8_9245_084F49875C84" visibility="public" namespace="EAPK_4739BCC5_66C3_4562_80FD_12CB5DA61C5C">
+									<UML:ModelElement.taggedValue>
+										<UML:TaggedValue tag="documentation" value="TODO : Create additional PortTypes by dragging PortType elements from the WSDL toolbox. PortTypes must be defined for use by the Bindings package."/>
+										<UML:TaggedValue tag="isSpecification" value="false"/>
+										<UML:TaggedValue tag="ea_stype" value="Note"/>
+										<UML:TaggedValue tag="ea_ntype" value="0"/>
+										<UML:TaggedValue tag="version" value="1.0"/>
+										<UML:TaggedValue tag="package" value="EAPK_4739BCC5_66C3_4562_80FD_12CB5DA61C5C"/>
+										<UML:TaggedValue tag="date_created" value="2007-11-11 17:00:00"/>
+										<UML:TaggedValue tag="date_modified" value="2007-11-11 17:00:00"/>
+										<UML:TaggedValue tag="gentype" value="&lt;none&gt;"/>
+										<UML:TaggedValue tag="tagged" value="0"/>
+										<UML:TaggedValue tag="package_name" value="PortTypes"/>
+										<UML:TaggedValue tag="phase" value="1.0"/>
+										<UML:TaggedValue tag="complexity" value="1"/>
+										<UML:TaggedValue tag="status" value="Proposed"/>
+										<UML:TaggedValue tag="ea_localid" value="13286"/>
+										<UML:TaggedValue tag="style" value="BackColor=-1;BorderColor=-1;BorderWidth=-1;FontColor=-1;VSwimLanes=0;HSwimLanes=0;BorderStyle=0;"/>
+									</UML:ModelElement.taggedValue>
+								</UML:Comment>
+							</UML:Namespace.ownedElement>
+						</UML:Package>
+						<UML:Package name="Bindings" xmi.id="EAPK_C5488B0C_6003_4259_ACE5_C6F144BC90C3" isRoot="false" isLeaf="false" isAbstract="false" visibility="public">
+							<UML:ModelElement.taggedValue>
+								<UML:TaggedValue tag="created" value="2007-11-11 17:00:00"/>
+								<UML:TaggedValue tag="modified" value="2007-11-11 17:00:00"/>
+								<UML:TaggedValue tag="iscontrolled" value="FALSE"/>
+								<UML:TaggedValue tag="isprotected" value="FALSE"/>
+								<UML:TaggedValue tag="usedtd" value="FALSE"/>
+								<UML:TaggedValue tag="logxml" value="FALSE"/>
+								<UML:TaggedValue tag="tpos" value="4"/>
+								<UML:TaggedValue tag="phase" value="1.0"/>
+								<UML:TaggedValue tag="status" value="Proposed"/>
+								<UML:TaggedValue tag="complexity" value="1"/>
+								<UML:TaggedValue tag="ea_stype" value="Public"/>
+							</UML:ModelElement.taggedValue>
+							<UML:Namespace.ownedElement>
+								<UML:Class name="SampleBindingHTTP" xmi.id="EAID_A720E2E0_2510_4a19_BC05_DE81D4D8B9F0" visibility="public" namespace="EAPK_C5488B0C_6003_4259_ACE5_C6F144BC90C3" isRoot="false" isLeaf="false" isAbstract="false" isActive="false">
+									<UML:ModelElement.stereotype>
+										<UML:Stereotype name="WSDLbinding"/>
+									</UML:ModelElement.stereotype>
+									<UML:ModelElement.taggedValue>
+										<UML:TaggedValue tag="isSpecification" value="false"/>
+										<UML:TaggedValue tag="ea_stype" value="Class"/>
+										<UML:TaggedValue tag="ea_ntype" value="0"/>
+										<UML:TaggedValue tag="version" value="1.0"/>
+										<UML:TaggedValue tag="package" value="EAPK_C5488B0C_6003_4259_ACE5_C6F144BC90C3"/>
+										<UML:TaggedValue tag="date_created" value="2007-11-11 17:00:00"/>
+										<UML:TaggedValue tag="date_modified" value="2007-11-11 17:00:00"/>
+										<UML:TaggedValue tag="gentype" value="&lt;none&gt;"/>
+										<UML:TaggedValue tag="tagged" value="0"/>
+										<UML:TaggedValue tag="package_name" value="Bindings"/>
+										<UML:TaggedValue tag="phase" value="1.0"/>
+										<UML:TaggedValue tag="complexity" value="1"/>
+										<UML:TaggedValue tag="status" value="Proposed"/>
+										<UML:TaggedValue tag="stereotype" value="WSDLbinding"/>
+										<UML:TaggedValue tag="ea_localid" value="12365"/>
+										<UML:TaggedValue tag="eventflags" value="LNK=3a4c;"/>
+										<UML:TaggedValue tag="style" value="BackColor=-1;BorderColor=-1;BorderWidth=-1;FontColor=-1;VSwimLanes=0;HSwimLanes=0;BorderStyle=0;"/>
+										<UML:TaggedValue tag="$ea_xref_property" value="$XREFPROP=$XID={F59BA8CF-16B2-4b91-B4A4-B81930CEB0C3}$XID;$NAM=CustomProperties$NAM;$TYP=element property$TYP;$VIS=Public$VIS;$DES=@PROP=@NAME=isActive@ENDNAME;@TYPE=Boolean@ENDTYPE;@VALU=@ENDVALU;@PRMT=@ENDPRMT;@ENDPROP;$DES;$CLT={A720E2E0-2510-4a19-BC05-DE81D4D8B9F0}$CLT;$SUP=&lt;none&gt;$SUP;$ENDXREF;"/>
+									</UML:ModelElement.taggedValue>
+									<UML:Classifier.feature>
+										<UML:Operation name="GetSampleHTTP" visibility="public" ownerScope="instance" isQuery="false" concurrency="sequential">
+											<UML:ModelElement.taggedValue>
+												<UML:TaggedValue tag="const" value="false"/>
+												<UML:TaggedValue tag="synchronised" value="0"/>
+												<UML:TaggedValue tag="concurrency" value="Sequential"/>
+												<UML:TaggedValue tag="position" value="0"/>
+												<UML:TaggedValue tag="returnarray" value="0"/>
+												<UML:TaggedValue tag="pure" value="0"/>
+												<UML:TaggedValue tag="ea_guid" value="{3E7284FF-7B93-4a55-B461-7EF0C8B21BDE}"/>
+												<UML:TaggedValue tag="ea_localid" value="26698"/>
+												<UML:TaggedValue tag="location" value="/GetSampleHTTP" xmi.id="EAID_1FBF3A62_3C0B_4965_82BA_DD25B66001DA"/>
+											</UML:ModelElement.taggedValue>
+											<UML:BehavioralFeature.parameter>
+												<UML:Parameter kind="return" visibility="public">
+													<UML:Parameter.type>
+														<UML:Classifier xmi.idref="eaxmiid2"/>
+													</UML:Parameter.type>
+													<UML:ModelElement.taggedValue>
+														<UML:TaggedValue tag="pos" value="0"/>
+														<UML:TaggedValue tag="const" value="0"/>
+														<UML:TaggedValue tag="ea_guid" value="{RETURNID-7B93-4a55-B461-7EF0C8B21BDE}"/>
+													</UML:ModelElement.taggedValue>
+													<UML:Parameter.defaultValue>
+														<UML:Expression/>
+													</UML:Parameter.defaultValue>
+												</UML:Parameter>
+												<UML:Parameter name="Request" kind="in" visibility="public">
+													<UML:Parameter.type>
+														<UML:Classifier xmi.idref="eaxmiid3"/>
+													</UML:Parameter.type>
+													<UML:ModelElement.taggedValue>
+														<UML:TaggedValue tag="pos" value="0"/>
+														<UML:TaggedValue tag="type" value="SampleInput"/>
+														<UML:TaggedValue tag="const" value="0"/>
+														<UML:TaggedValue tag="ea_guid" value="{DAD26095-1742-4e62-83E8-92E211AE7ED5}"/>
+													</UML:ModelElement.taggedValue>
+													<UML:Parameter.defaultValue>
+														<UML:Expression/>
+													</UML:Parameter.defaultValue>
+												</UML:Parameter>
+												<UML:Parameter name="Response" kind="out" visibility="public">
+													<UML:Parameter.type>
+														<UML:Classifier xmi.idref="eaxmiid4"/>
+													</UML:Parameter.type>
+													<UML:ModelElement.taggedValue>
+														<UML:TaggedValue tag="pos" value="1"/>
+														<UML:TaggedValue tag="type" value="SampleOutput"/>
+														<UML:TaggedValue tag="const" value="0"/>
+														<UML:TaggedValue tag="ea_guid" value="{55C712B1-8584-4ce8-8866-A4FAA839A91A}"/>
+													</UML:ModelElement.taggedValue>
+													<UML:Parameter.defaultValue>
+														<UML:Expression/>
+													</UML:Parameter.defaultValue>
+												</UML:Parameter>
+											</UML:BehavioralFeature.parameter>
+										</UML:Operation>
+									</UML:Classifier.feature>
+								</UML:Class>
+								<UML:Association name="SamplePortHTTP" xmi.id="EAID_5AB9BE3D_38BB_4cd3_80F6_D0386E4E174E" visibility="public" isRoot="false" isLeaf="false" isAbstract="false">
+									<UML:ModelElement.taggedValue>
+										<UML:TaggedValue tag="style" value="2"/>
+										<UML:TaggedValue tag="ea_type" value="Association"/>
+										<UML:TaggedValue tag="direction" value="Unspecified"/>
+										<UML:TaggedValue tag="linemode" value="2"/>
+										<UML:TaggedValue tag="linecolor" value="-1"/>
+										<UML:TaggedValue tag="linewidth" value="0"/>
+										<UML:TaggedValue tag="seqno" value="0"/>
+										<UML:TaggedValue tag="headStyle" value="0"/>
+										<UML:TaggedValue tag="lineStyle" value="0"/>
+										<UML:TaggedValue tag="ea_localid" value="7938"/>
+										<UML:TaggedValue tag="ea_sourceName" value="SampleService"/>
+										<UML:TaggedValue tag="ea_targetName" value="SampleBindingHTTP"/>
+										<UML:TaggedValue tag="ea_sourceType" value="Interface"/>
+										<UML:TaggedValue tag="ea_targetType" value="Class"/>
+										<UML:TaggedValue tag="ea_sourceID" value="12255"/>
+										<UML:TaggedValue tag="ea_targetID" value="12365"/>
+										<UML:TaggedValue tag="$ea_xref_property" value="$XREFPROP=$XID={1567D489-D919-474f-A526-5CEDC0AA2481}$XID;$NAM=CustomProperties$NAM;$TYP=connector property$TYP;$VIS=Public$VIS;$DES=@PROP=@NAME=isDerived@ENDNAME;@TYPE=Boolean@ENDTYPE;@VALU=false@ENDVALU;@PRMT=@ENDPRMT;@ENDPROP;$DES;$CLT={5AB9BE3D-38BB-4cd3-80F6-D0386E4E174E}$CLT;$SUP=&lt;none&gt;$SUP;$ENDXREF;"/>
+										<UML:TaggedValue tag="virtualInheritance" value="0"/>
+										<UML:TaggedValue tag="mt" value="SamplePortHTTP"/>
+										<UML:TaggedValue tag="location" value="http://www.exampleURI.com/targetName/SamplePortHTTP" xmi.id="EAID_953DB6BD_0F97_4006_9C25_D2C9D7717637"/>
+									</UML:ModelElement.taggedValue>
+									<UML:Association.connection>
+										<UML:AssociationEnd visibility="public" aggregation="none" isOrdered="false" isNavigable="true" type="EAID_FD74761F_6E99_411a_BF37_627889A25CD1">
+											<UML:ModelElement.taggedValue>
+												<UML:TaggedValue tag="containment" value="Unspecified"/>
+												<UML:TaggedValue tag="ea_end" value="source"/>
+											</UML:ModelElement.taggedValue>
+										</UML:AssociationEnd>
+										<UML:AssociationEnd visibility="public" aggregation="none" isOrdered="false" isNavigable="true" type="EAID_A720E2E0_2510_4a19_BC05_DE81D4D8B9F0">
+											<UML:ModelElement.taggedValue>
+												<UML:TaggedValue tag="containment" value="Unspecified"/>
+												<UML:TaggedValue tag="ea_end" value="target"/>
+											</UML:ModelElement.taggedValue>
+										</UML:AssociationEnd>
+									</UML:Association.connection>
+								</UML:Association>
+								<UML:Class name="SampleBindingSOAP" xmi.id="EAID_BB03F51B_B981_4336_85E7_1911108BD084" visibility="public" namespace="EAPK_C5488B0C_6003_4259_ACE5_C6F144BC90C3" isRoot="false" isLeaf="false" isAbstract="false" isActive="false">
+									<UML:ModelElement.stereotype>
+										<UML:Stereotype name="WSDLbinding"/>
+									</UML:ModelElement.stereotype>
+									<UML:ModelElement.taggedValue>
+										<UML:TaggedValue tag="isSpecification" value="false"/>
+										<UML:TaggedValue tag="ea_stype" value="Class"/>
+										<UML:TaggedValue tag="ea_ntype" value="0"/>
+										<UML:TaggedValue tag="version" value="1.0"/>
+										<UML:TaggedValue tag="package" value="EAPK_C5488B0C_6003_4259_ACE5_C6F144BC90C3"/>
+										<UML:TaggedValue tag="date_created" value="2007-11-11 17:00:00"/>
+										<UML:TaggedValue tag="date_modified" value="2007-11-11 17:00:00"/>
+										<UML:TaggedValue tag="gentype" value="&lt;none&gt;"/>
+										<UML:TaggedValue tag="tagged" value="0"/>
+										<UML:TaggedValue tag="package_name" value="Bindings"/>
+										<UML:TaggedValue tag="phase" value="1.0"/>
+										<UML:TaggedValue tag="complexity" value="1"/>
+										<UML:TaggedValue tag="status" value="Proposed"/>
+										<UML:TaggedValue tag="stereotype" value="WSDLbinding"/>
+										<UML:TaggedValue tag="ea_localid" value="12368"/>
+										<UML:TaggedValue tag="eventflags" value="LNK=ff51;OPN=a736;"/>
+										<UML:TaggedValue tag="style" value="BackColor=-1;BorderColor=-1;BorderWidth=-1;FontColor=-1;VSwimLanes=0;HSwimLanes=0;BorderStyle=0;"/>
+										<UML:TaggedValue tag="$ea_xref_property" value="$XREFPROP=$XID={0FE32995-084C-4dd4-8AD5-955BBCC53BA5}$XID;$NAM=CustomProperties$NAM;$TYP=element property$TYP;$VIS=Public$VIS;$DES=@PROP=@NAME=isActive@ENDNAME;@TYPE=Boolean@ENDTYPE;@VALU=@ENDVALU;@PRMT=@ENDPRMT;@ENDPROP;$DES;$CLT={BB03F51B-B981-4336-85E7-1911108BD084}$CLT;$SUP=&lt;none&gt;$SUP;$ENDXREF;"/>
+									</UML:ModelElement.taggedValue>
+									<UML:Classifier.feature>
+										<UML:Operation name="GetSampleSOAP" visibility="public" ownerScope="instance" isQuery="false" concurrency="sequential">
+											<UML:ModelElement.taggedValue>
+												<UML:TaggedValue tag="const" value="false"/>
+												<UML:TaggedValue tag="synchronised" value="0"/>
+												<UML:TaggedValue tag="concurrency" value="Sequential"/>
+												<UML:TaggedValue tag="position" value="0"/>
+												<UML:TaggedValue tag="returnarray" value="0"/>
+												<UML:TaggedValue tag="pure" value="0"/>
+												<UML:TaggedValue tag="ea_guid" value="{755C81CD-4E45-4cbf-A985-2BA1A743DA21}"/>
+												<UML:TaggedValue tag="ea_localid" value="26699"/>
+												<UML:TaggedValue tag="soapAction" value="/GetSample" xmi.id="EAID_2A7B6552_01DE_4bb7_ABC3_62222EA2EEC9"/>
+												<UML:TaggedValue tag="style" value="document" xmi.id="EAID_EED9D197_32EF_42d8_A9BA_0838F979261D"/>
+											</UML:ModelElement.taggedValue>
+											<UML:BehavioralFeature.parameter>
+												<UML:Parameter kind="return" visibility="public">
+													<UML:Parameter.type>
+														<UML:Classifier xmi.idref="eaxmiid2"/>
+													</UML:Parameter.type>
+													<UML:ModelElement.taggedValue>
+														<UML:TaggedValue tag="pos" value="0"/>
+														<UML:TaggedValue tag="const" value="0"/>
+														<UML:TaggedValue tag="ea_guid" value="{RETURNID-4E45-4cbf-A985-2BA1A743DA21}"/>
+													</UML:ModelElement.taggedValue>
+													<UML:Parameter.defaultValue>
+														<UML:Expression/>
+													</UML:Parameter.defaultValue>
+												</UML:Parameter>
+												<UML:Parameter name="Request" kind="in" visibility="public">
+													<UML:Parameter.type>
+														<UML:Classifier xmi.idref="eaxmiid3"/>
+													</UML:Parameter.type>
+													<UML:ModelElement.taggedValue>
+														<UML:TaggedValue tag="pos" value="0"/>
+														<UML:TaggedValue tag="type" value="SampleInput"/>
+														<UML:TaggedValue tag="const" value="0"/>
+														<UML:TaggedValue tag="ea_guid" value="{6F162337-F746-43b0-9A33-2708FC17EEEB}"/>
+														<UML:TaggedValue tag="use" value="literal" xmi.id="EAID_58A17AD4_9EB1_49e5_93A4_CCF054B364F4"/>
+													</UML:ModelElement.taggedValue>
+													<UML:Parameter.defaultValue>
+														<UML:Expression/>
+													</UML:Parameter.defaultValue>
+												</UML:Parameter>
+												<UML:Parameter name="Response" kind="out" visibility="public">
+													<UML:Parameter.type>
+														<UML:Classifier xmi.idref="eaxmiid4"/>
+													</UML:Parameter.type>
+													<UML:ModelElement.taggedValue>
+														<UML:TaggedValue tag="pos" value="1"/>
+														<UML:TaggedValue tag="type" value="SampleOutput"/>
+														<UML:TaggedValue tag="const" value="0"/>
+														<UML:TaggedValue tag="ea_guid" value="{53EB2CBA-621B-4014-9D59-25E814E8653B}"/>
+														<UML:TaggedValue tag="use" value="literal" xmi.id="EAID_0B08D25A_9FDA_481f_9900_318F265C3A56"/>
+													</UML:ModelElement.taggedValue>
+													<UML:Parameter.defaultValue>
+														<UML:Expression/>
+													</UML:Parameter.defaultValue>
+												</UML:Parameter>
+											</UML:BehavioralFeature.parameter>
+										</UML:Operation>
+									</UML:Classifier.feature>
+								</UML:Class>
+								<UML:Association name="SamplePortSOAP" xmi.id="EAID_A1C0949C_DA08_4d77_8D51_BC45C5B9EF6B" visibility="public" isRoot="false" isLeaf="false" isAbstract="false">
+									<UML:ModelElement.taggedValue>
+										<UML:TaggedValue tag="style" value="2"/>
+										<UML:TaggedValue tag="ea_type" value="Association"/>
+										<UML:TaggedValue tag="direction" value="Unspecified"/>
+										<UML:TaggedValue tag="linemode" value="2"/>
+										<UML:TaggedValue tag="linecolor" value="-1"/>
+										<UML:TaggedValue tag="linewidth" value="0"/>
+										<UML:TaggedValue tag="seqno" value="0"/>
+										<UML:TaggedValue tag="headStyle" value="0"/>
+										<UML:TaggedValue tag="lineStyle" value="0"/>
+										<UML:TaggedValue tag="ea_localid" value="7847"/>
+										<UML:TaggedValue tag="ea_sourceName" value="SampleService"/>
+										<UML:TaggedValue tag="ea_targetName" value="SampleBindingSOAP"/>
+										<UML:TaggedValue tag="ea_sourceType" value="Interface"/>
+										<UML:TaggedValue tag="ea_targetType" value="Class"/>
+										<UML:TaggedValue tag="ea_sourceID" value="12255"/>
+										<UML:TaggedValue tag="ea_targetID" value="12368"/>
+										<UML:TaggedValue tag="$ea_xref_property" value="$XREFPROP=$XID={BC5D3D22-BB93-40cf-8A2F-21211914C0B0}$XID;$NAM=CustomProperties$NAM;$TYP=connector property$TYP;$VIS=Public$VIS;$DES=@PROP=@NAME=isDerived@ENDNAME;@TYPE=Boolean@ENDTYPE;@VALU=false@ENDVALU;@PRMT=@ENDPRMT;@ENDPROP;$DES;$CLT={A1C0949C-DA08-4d77-8D51-BC45C5B9EF6B}$CLT;$SUP=&lt;none&gt;$SUP;$ENDXREF;"/>
+										<UML:TaggedValue tag="privatedata5" value="SX=7;SY=3;EX=7;EY=3;EDGE=4;"/>
+										<UML:TaggedValue tag="virtualInheritance" value="0"/>
+										<UML:TaggedValue tag="mt" value="SamplePortSOAP"/>
+										<UML:TaggedValue tag="location" value="http://www.exampleURI.com/targetName/SamplePortSOAP" xmi.id="EAID_F2112602_A721_4476_9E0C_9E7EDBB5D0BF"/>
+									</UML:ModelElement.taggedValue>
+									<UML:Association.connection>
+										<UML:AssociationEnd visibility="public" aggregation="none" isOrdered="false" isNavigable="true" type="EAID_FD74761F_6E99_411a_BF37_627889A25CD1">
+											<UML:ModelElement.taggedValue>
+												<UML:TaggedValue tag="containment" value="Unspecified"/>
+												<UML:TaggedValue tag="ea_end" value="source"/>
+											</UML:ModelElement.taggedValue>
+										</UML:AssociationEnd>
+										<UML:AssociationEnd visibility="public" aggregation="none" isOrdered="false" isNavigable="true" type="EAID_BB03F51B_B981_4336_85E7_1911108BD084">
+											<UML:ModelElement.taggedValue>
+												<UML:TaggedValue tag="containment" value="Unspecified"/>
+												<UML:TaggedValue tag="ea_end" value="target"/>
+											</UML:ModelElement.taggedValue>
+										</UML:AssociationEnd>
+									</UML:Association.connection>
+								</UML:Association>
+								<UML:Comment name="Note" xmi.id="EAID_DFA555CB_EB52_41b7_88C4_29F338A8C3E2" visibility="public" namespace="EAPK_C5488B0C_6003_4259_ACE5_C6F144BC90C3">
+									<UML:ModelElement.taggedValue>
+										<UML:TaggedValue tag="documentation" value="TODO : Create additional Bindings by dragging Binding elements from the WSDL toolbox. Each Binding must realize one of the PortType interfaces defined in the PortTypes package."/>
+										<UML:TaggedValue tag="isSpecification" value="false"/>
+										<UML:TaggedValue tag="ea_stype" value="Note"/>
+										<UML:TaggedValue tag="ea_ntype" value="0"/>
+										<UML:TaggedValue tag="version" value="1.0"/>
+										<UML:TaggedValue tag="package" value="EAPK_C5488B0C_6003_4259_ACE5_C6F144BC90C3"/>
+										<UML:TaggedValue tag="date_created" value="2007-11-11 17:00:00"/>
+										<UML:TaggedValue tag="date_modified" value="2007-11-11 17:00:00"/>
+										<UML:TaggedValue tag="gentype" value="&lt;none&gt;"/>
+										<UML:TaggedValue tag="tagged" value="0"/>
+										<UML:TaggedValue tag="package_name" value="Bindings"/>
+										<UML:TaggedValue tag="phase" value="1.0"/>
+										<UML:TaggedValue tag="complexity" value="1"/>
+										<UML:TaggedValue tag="status" value="Proposed"/>
+										<UML:TaggedValue tag="ea_localid" value="13311"/>
+										<UML:TaggedValue tag="style" value="BackColor=-1;BorderColor=-1;BorderWidth=-1;FontColor=-1;VSwimLanes=0;HSwimLanes=0;BorderStyle=0;"/>
+									</UML:ModelElement.taggedValue>
+								</UML:Comment>
+							</UML:Namespace.ownedElement>
+						</UML:Package>
+						<UML:Package name="Services" xmi.id="EAPK_2B0A7C83_9000_497a_966D_E9F0D153F7FE" isRoot="false" isLeaf="false" isAbstract="false" visibility="public">
+							<UML:ModelElement.taggedValue>
+								<UML:TaggedValue tag="created" value="2007-11-11 17:00:00"/>
+								<UML:TaggedValue tag="modified" value="2007-11-11 17:00:00"/>
+								<UML:TaggedValue tag="iscontrolled" value="FALSE"/>
+								<UML:TaggedValue tag="isprotected" value="FALSE"/>
+								<UML:TaggedValue tag="usedtd" value="FALSE"/>
+								<UML:TaggedValue tag="logxml" value="FALSE"/>
+								<UML:TaggedValue tag="tpos" value="5"/>
+								<UML:TaggedValue tag="phase" value="1.0"/>
+								<UML:TaggedValue tag="status" value="Proposed"/>
+								<UML:TaggedValue tag="complexity" value="1"/>
+								<UML:TaggedValue tag="ea_stype" value="Public"/>
+							</UML:ModelElement.taggedValue>
+							<UML:Namespace.ownedElement>
+								<UML:Comment name="Note" xmi.id="EAID_C978C33D_028F_4e4a_94AF_22461CD15A27" visibility="public" namespace="EAPK_2B0A7C83_9000_497a_966D_E9F0D153F7FE">
+									<UML:ModelElement.taggedValue>
+										<UML:TaggedValue tag="documentation" value="TODO : Create additional services by dragging Service elements from the WSDL toolbox. You may specify Service Ports for each Binding defined in the Bindings package."/>
+										<UML:TaggedValue tag="isSpecification" value="false"/>
+										<UML:TaggedValue tag="ea_stype" value="Note"/>
+										<UML:TaggedValue tag="ea_ntype" value="0"/>
+										<UML:TaggedValue tag="version" value="1.0"/>
+										<UML:TaggedValue tag="package" value="EAPK_2B0A7C83_9000_497a_966D_E9F0D153F7FE"/>
+										<UML:TaggedValue tag="date_created" value="2007-11-11 17:00:00"/>
+										<UML:TaggedValue tag="date_modified" value="2007-11-11 17:00:00"/>
+										<UML:TaggedValue tag="gentype" value="&lt;none&gt;"/>
+										<UML:TaggedValue tag="tagged" value="0"/>
+										<UML:TaggedValue tag="package_name" value="Services"/>
+										<UML:TaggedValue tag="phase" value="1.0"/>
+										<UML:TaggedValue tag="complexity" value="1"/>
+										<UML:TaggedValue tag="status" value="Proposed"/>
+										<UML:TaggedValue tag="ea_localid" value="13287"/>
+										<UML:TaggedValue tag="style" value="BackColor=-1;BorderColor=-1;BorderWidth=-1;FontColor=-1;VSwimLanes=0;HSwimLanes=0;BorderStyle=0;"/>
+									</UML:ModelElement.taggedValue>
+								</UML:Comment>
+								<UML:Interface name="SampleService" xmi.id="EAID_FD74761F_6E99_411a_BF37_627889A25CD1" visibility="public" namespace="EAPK_2B0A7C83_9000_497a_966D_E9F0D153F7FE" isRoot="false" isLeaf="false" isAbstract="true">
+									<UML:ModelElement.stereotype>
+										<UML:Stereotype name="WSDLservice"/>
+									</UML:ModelElement.stereotype>
+									<UML:ModelElement.taggedValue>
+										<UML:TaggedValue tag="isSpecification" value="false"/>
+										<UML:TaggedValue tag="ea_stype" value="Interface"/>
+										<UML:TaggedValue tag="ea_ntype" value="0"/>
+										<UML:TaggedValue tag="version" value="1.0"/>
+										<UML:TaggedValue tag="package" value="EAPK_2B0A7C83_9000_497a_966D_E9F0D153F7FE"/>
+										<UML:TaggedValue tag="date_created" value="2007-11-11 17:00:00"/>
+										<UML:TaggedValue tag="date_modified" value="2007-11-11 17:00:00"/>
+										<UML:TaggedValue tag="gentype" value="&lt;none&gt;"/>
+										<UML:TaggedValue tag="tagged" value="0"/>
+										<UML:TaggedValue tag="package_name" value="Services"/>
+										<UML:TaggedValue tag="phase" value="1.0"/>
+										<UML:TaggedValue tag="complexity" value="1"/>
+										<UML:TaggedValue tag="status" value="Proposed"/>
+										<UML:TaggedValue tag="stereotype" value="WSDLservice"/>
+										<UML:TaggedValue tag="ea_localid" value="12255"/>
+										<UML:TaggedValue tag="eventflags" value="LNK=e524;"/>
+										<UML:TaggedValue tag="style" value="BackColor=-1;BorderColor=-1;BorderWidth=-1;FontColor=-1;VSwimLanes=0;HSwimLanes=0;BorderStyle=0;"/>
+									</UML:ModelElement.taggedValue>
+								</UML:Interface>
+							</UML:Namespace.ownedElement>
+						</UML:Package>
+					</UML:Namespace.ownedElement>
+				</UML:Package>
+				<UML:Stereotype xmi.id="EAID_3934D82F_E1C2_418c_A5A1_6F4FE653E076" name="WSDLnamespace" isRoot="false" isLeaf="false" isAbstract="false">
+					<UML:Stereotype.baseClass>Package</UML:Stereotype.baseClass>
+				</UML:Stereotype>
+				<UML:Stereotype xmi.id="EAID_FCB407B2_E0B9_45eb_B1FC_62434B4B2C24" name="XSDschema" isRoot="false" isLeaf="false" isAbstract="false">
+					<UML:Stereotype.baseClass>Package</UML:Stereotype.baseClass>
+				</UML:Stereotype>
+				<UML:DataType xmi.id="eaxmiid2" visibility="private" isRoot="false" isLeaf="false" isAbstract="false"/>
+				<UML:DataType xmi.id="eaxmiid3" name="SampleInput" visibility="private" isRoot="false" isLeaf="false" isAbstract="false"/>
+				<UML:DataType xmi.id="eaxmiid0" name="OutputParameters" visibility="private" isRoot="false" isLeaf="false" isAbstract="false"/>
+				<UML:DataType xmi.id="eaxmiid4" name="SampleOutput" visibility="private" isRoot="false" isLeaf="false" isAbstract="false"/>
+				<UML:DataType xmi.id="eaxmiid1" name="InputParameters" visibility="private" isRoot="false" isLeaf="false" isAbstract="false"/>
+			</UML:Namespace.ownedElement>
+		</UML:Model>
+		<UML:TaggedValue tag="targetNamespace" xmi.id="EAID_CFED03A6_A8E7_45b9_A52C_1D7D0156D817" value="http://www.exampleURI.com/targetName" modelElement="MX_EAID_4E4CEE97_BC2D_434c_844E_274B2D18792E"/>
+		<UML:TaggedValue tag="anonymousRole" xmi.id="EAID_45A88535_D567_4e2c_AAD4_F7C01DF7239C" value="false#NOTES#Values: true | false&#xA;Default: false&#xA;Description: Specifies if the role name is included in the element declaration for the UML attribute&#xA;" modelElement="EAID_B8B4809B_5393_431c_855D_C8A5D64429E4"/>
+		<UML:TaggedValue tag="anonymousType" xmi.id="EAID_E9384BAC_7BB6_4b45_9C91_316539754439" value="true#NOTES#Values: true | false&#xA;Default: true&#xA;Description: Specifies whether the class type is anonymous for attributes&#xA;" modelElement="EAID_B8B4809B_5393_431c_855D_C8A5D64429E4"/>
+		<UML:TaggedValue tag="attributeFormDefault" xmi.id="EAID_E5B3A5A9_A033_4b41_9622_9D823CAE1878" value="unqualified#NOTES#Values: qualified | unqualified&#xA;Default: unqualified&#xA;Description: Global default specifying whether instance attributes require namespace prefix&#xA;" modelElement="EAID_B8B4809B_5393_431c_855D_C8A5D64429E4"/>
+		<UML:TaggedValue tag="defaultNamespace" xmi.id="EAID_41197E0C_1E21_4313_9D24_09C4541DC014" value="#NOTES#Description: Specifies the default namespace attribute in the schema element&#xA;" modelElement="EAID_B8B4809B_5393_431c_855D_C8A5D64429E4"/>
+		<UML:TaggedValue tag="elementDerivation" xmi.id="EAID_15FA8E24_1932_4924_8643_A2BD41819106" value="true#NOTES#Values: true | false&#xA;Default: true&#xA;Description: Determines whether derived complexType definitions will be used or copy down inheritance&#xA;" modelElement="EAID_B8B4809B_5393_431c_855D_C8A5D64429E4"/>
+		<UML:TaggedValue tag="elementFormDefault" xmi.id="EAID_4C1F41A4_37AC_47de_B164_9E01890118CE" value="unqualified#NOTES#Values: qualified | unqualified&#xA;Default: unqualified&#xA;Description: Global default specifying whether instance elements require namespace prefix&#xA;" modelElement="EAID_B8B4809B_5393_431c_855D_C8A5D64429E4"/>
+		<UML:TaggedValue tag="memberNames" xmi.id="EAID_910A72A6_22CE_49b4_9C61_FC004C95A97F" value="unqualified#NOTES#Values: qualified | unqualified&#xA;Default: unqualified&#xA;Description: Determines whether the UML attribute and role names are qualified by the UML class name&#xA;" modelElement="EAID_B8B4809B_5393_431c_855D_C8A5D64429E4"/>
+		<UML:TaggedValue tag="modelGroup" xmi.id="EAID_D0D27CFF_EC32_463b_814D_E9E3DCBBCE13" value="sequence#NOTES#Values: all | sequence | choice&#xA;Default: sequence&#xA;Description: Default model group used when generating complexType definitions for this Schema&#xA;" modelElement="EAID_B8B4809B_5393_431c_855D_C8A5D64429E4"/>
+		<UML:TaggedValue tag="schemaLocation" xmi.id="EAID_56B07814_6486_4a8f_92AE_A658FE05C57F" value="#NOTES#Description: URI which identifies the location of the schema&#xA;" modelElement="EAID_B8B4809B_5393_431c_855D_C8A5D64429E4"/>
+		<UML:TaggedValue tag="targetNamespace" xmi.id="EAID_F9F37D43_69E0_4a51_9CE2_F8BDB17971EE" value="http://www.exampleURI.com/targetName#NOTES#Description: URI to unique target namespace&#xA;" modelElement="EAID_B8B4809B_5393_431c_855D_C8A5D64429E4"/>
+		<UML:TaggedValue tag="targetNamespacePrefix" xmi.id="EAID_6962E04D_E241_4512_8677_2C741C7895B7" value="s1#NOTES#Description: Prefix associated with namespace&#xA;" modelElement="EAID_B8B4809B_5393_431c_855D_C8A5D64429E4"/>
+		<UML:TaggedValue tag="version" xmi.id="EAID_0B49200C_4862_4fa3_9656_BDDEAB0B7E11" value="#NOTES#Description: Schema version&#xA;" modelElement="EAID_B8B4809B_5393_431c_855D_C8A5D64429E4"/>
+		<UML:TaggedValue tag="xmlns" xmi.id="EAID_5EF4B78D_0A2F_4ec5_B4E7_E4A89AFBB263" value="#NOTES#Values: &lt;memo&gt;Description: A comma separated list of referenced namespaces" modelElement="EAID_B8B4809B_5393_431c_855D_C8A5D64429E4"/>
+		<UML:TaggedValue tag="xmlns" xmi.id="EAID_AA864068_E2EC_4776_968C_346EB11B9501" value="&lt;memo&gt;#NOTES#xmlns:tns=http://www.exampleURI.com/targetName,&#xA;xmlns:wsdl=http://schemas.xmlsoap.org/wsdl/,&#xA;xmlns:soap=http://schemas.xmlsoap.org/wsdl/soap/,&#xA;xmlns:http=http://schemas.xmlsoap.org/wsdl/http/,&#xA;xmlns:xs=http://www.w3.org/2001/XMLSchema" modelElement="EAID_F180EE07_04B8_4344_9E4E_12479BB38AFD"/>
+		<UML:Diagram name="Overview" xmi.id="EAID_5C40BEC3_8251_40b7_85B8_170E46B1FEE2" diagramType="ClassDiagram" owner="EAPK_4E4CEE97_BC2D_434c_844E_274B2D18792E" toolName="Enterprise Architect 2.5">
+			<UML:ModelElement.taggedValue>
+				<UML:TaggedValue tag="version" value="1.0"/>
+				<UML:TaggedValue tag="created_date" value="2007-11-11 17:00:00"/>
+				<UML:TaggedValue tag="modified_date" value="2007-11-11 17:00:00"/>
+				<UML:TaggedValue tag="package" value="EAPK_4E4CEE97_BC2D_434c_844E_274B2D18792E"/>
+				<UML:TaggedValue tag="type" value="Logical"/>
+				<UML:TaggedValue tag="swimlanes" value="locked=false;orientation=0;width=0;inbar=false;names=false;color=0;bold=false;fcol=0;;cls=0;"/>
+				<UML:TaggedValue tag="ea_localid" value="1205"/>
+				<UML:TaggedValue tag="EAStyle" value="ShowPrivate=1;ShowProtected=1;ShowPublic=1;HideRelationships=0;Locked=0;Border=1;HighlightForeign=1;PackageContents=1;SequenceNotes=0;ScalePrintImage=0;PPgs.cx=0;PPgs.cy=0;DocSize.cx=827;DocSize.cy=1169;ShowDetails=0;Orientation=P;Zoom=100;ShowTags=0;OpParams=1;ShowIcons=1;CollabNums=0;HideProps=0;ShowReqs=0;ShowCons=0;PaperSize=9;HideParents=0;UseAlias=0;HideAtts=0;HideOps=0;HideStereo=0;HideElemStereo=0;ShowTests=0;ShowMaint=0;ConnectorNotation=UML 2.0;ExplicitNavigability=0;"/>
+				<UML:TaggedValue tag="styleex" value="ExcludeRTF=0;DocAll=0;HideQuals=0;AttPkg=1;ShowTests=0;ShowMaint=0;SuppressFOC=0;TDurLow=0;TDurHigh=100;TDurUnit=;TDurHide=0;TConnectorNotation=UML 2.0;TExplicitNavigability=0;MDGDgm=Extended::WSDL;"/>
+			</UML:ModelElement.taggedValue>
+			<UML:Diagram.element>
+				<UML:DiagramElement geometry="Left=210;Top=347;Right=250;Bottom=360;" subject="EAID_89F165DA_A27E_4873_93CE_D6B7FB52305E" seqno="1" style="DUID=5EF7168D;LBL=CX=82:CY=15:OX=0:OY=0:HDN=0:BLD=0:ITA=0:UND=0:CLR=-1:ALN=0:ALT=0:ROT=0;"/>
+				<UML:DiagramElement geometry="Left=620;Top=170;Right=760;Bottom=260;" subject="EAID_2B0A7C83_9000_497a_966D_E9F0D153F7FE" seqno="2" style="DUID=E65BF568;"/>
+				<UML:DiagramElement geometry="Left=470;Top=170;Right=612;Bottom=260;" subject="EAID_C5488B0C_6003_4259_ACE5_C6F144BC90C3" seqno="3" style="DUID=D2F23000;"/>
+				<UML:DiagramElement geometry="Left=310;Top=170;Right=458;Bottom=260;" subject="EAID_4739BCC5_66C3_4562_80FD_12CB5DA61C5C" seqno="4" style="DUID=E0121C23;"/>
+				<UML:DiagramElement geometry="Left=160;Top=170;Right=300;Bottom=260;" subject="EAID_E85BED91_D4BF_414f_8E27_85A2C3386D5B" seqno="5" style="DUID=3EE249FB;"/>
+				<UML:DiagramElement geometry="Left=10;Top=170;Right=150;Bottom=260;" subject="EAID_B8B4809B_5393_431c_855D_C8A5D64429E4" seqno="6" style="DUID=A00550BA;"/>
+				<UML:DiagramElement geometry="Left=430;Top=300;Right=590;Bottom=384;" subject="EAID_2D650BF4_55D1_4042_B522_E18E726777E0" seqno="7" style="DUID=B523B04B;"/>
+				<UML:DiagramElement geometry="Left=120;Top=30;Right=630;Bottom=126;" subject="EAID_D4BDE7D6_9686_4b03_865E_885F52037F72" seqno="8" style="DUID=CD85DEB0;"/>
+				<UML:DiagramElement geometry="Left=249;Top=310;Right=359;Bottom=370;" subject="EAID_F180EE07_04B8_4344_9E4E_12479BB38AFD" seqno="9" style="DUID=D47B8189;"/>
+				<UML:DiagramElement geometry="EDGE=4;SX=1;SY=4;EX=1;EY=4;$LLB=;LLT=;LMT=;LMB=;LRT=;LRB=;Path=;" subject="EAID_BBB52AAE_EF7B_4c15_80FF_69783CD837E0" style="Mode=3;EOID=D47B8189;SOID=B523B04B;Hidden=0;"/>
+			</UML:Diagram.element>
+		</UML:Diagram>
+		<UML:TaggedValue tag="abstract" xmi.id="EAID_B4E76837_0380_426b_96C7_8A0FF211E813" value="false" modelElement="EAID_31CA4400_0C57_4877_9E37_E6920A6E50CE"/>
+		<UML:TaggedValue tag="memberNames" xmi.id="EAID_DD950DCE_FD6A_4d4e_9B30_8CE65275771C" value="#NOTES#Values: qualified | unqualified&#xA;Description: Overrides the package-level default for naming complexType definitions&#xA;" modelElement="EAID_31CA4400_0C57_4877_9E37_E6920A6E50CE"/>
+		<UML:TaggedValue tag="mixed" xmi.id="EAID_D1ED2741_49DB_475e_8395_5E0810DF1DF7" value="false#NOTES#Values: true | false&#xA;Default: false&#xA;Description: Determines whether this element may contain mixed element and character content.  Refer to the W3C XML Schema recommendation&#xA;" modelElement="EAID_31CA4400_0C57_4877_9E37_E6920A6E50CE"/>
+		<UML:TaggedValue tag="modelGroup" xmi.id="EAID_9F13A4E2_BCDD_478a_8B5E_F64FD5F782C3" value="sequence#NOTES#Values: all | sequence | choice&#xA;Default: sequence&#xA;Description: Overrides the package-level default model group&#xA;" modelElement="EAID_31CA4400_0C57_4877_9E37_E6920A6E50CE"/>
+		<UML:TaggedValue tag="abstract" xmi.id="EAID_18CAA305_EA79_4931_96E7_2A3D2225F643" value="false" modelElement="EAID_D7418138_3935_40ce_900A_8DC40FAF99A0"/>
+		<UML:TaggedValue tag="memberNames" xmi.id="EAID_8E032F38_1487_499a_B629_65EE9E09EEF1" value="#NOTES#Values: qualified | unqualified&#xA;Description: Overrides the package-level default for naming complexType definitions&#xA;" modelElement="EAID_D7418138_3935_40ce_900A_8DC40FAF99A0"/>
+		<UML:TaggedValue tag="mixed" xmi.id="EAID_8CCA1935_07E7_4cd1_BE36_4A93DDCF5E89" value="false#NOTES#Values: true | false&#xA;Default: false&#xA;Description: Determines whether this element may contain mixed element and character content.  Refer to the W3C XML Schema recommendation&#xA;" modelElement="EAID_D7418138_3935_40ce_900A_8DC40FAF99A0"/>
+		<UML:TaggedValue tag="modelGroup" xmi.id="EAID_342F7094_4616_4729_8100_4649D8FE8933" value="sequence#NOTES#Values: all | sequence | choice&#xA;Default: sequence&#xA;Description: Overrides the package-level default model group&#xA;" modelElement="EAID_D7418138_3935_40ce_900A_8DC40FAF99A0"/>
+		<UML:Diagram name="Types" xmi.id="EAID_D24165CC_5F19_41db_B5BD_2FFEF4261375" diagramType="ClassDiagram" owner="EAPK_B8B4809B_5393_431c_855D_C8A5D64429E4" toolName="Enterprise Architect 2.5">
+			<UML:ModelElement.taggedValue>
+				<UML:TaggedValue tag="version" value="1.0"/>
+				<UML:TaggedValue tag="created_date" value="2007-11-11 17:00:00"/>
+				<UML:TaggedValue tag="modified_date" value="2007-11-11 17:00:00"/>
+				<UML:TaggedValue tag="package" value="EAPK_B8B4809B_5393_431c_855D_C8A5D64429E4"/>
+				<UML:TaggedValue tag="type" value="Logical"/>
+				<UML:TaggedValue tag="swimlanes" value="locked=false;orientation=0;width=0;inbar=false;names=false;color=0;bold=false;fcol=0;;cls=0;"/>
+				<UML:TaggedValue tag="ea_localid" value="1224"/>
+				<UML:TaggedValue tag="EAStyle" value="ShowPrivate=1;ShowProtected=1;ShowPublic=1;HideRelationships=0;Locked=0;Border=1;HighlightForeign=1;PackageContents=1;SequenceNotes=0;ScalePrintImage=0;PPgs.cx=0;PPgs.cy=0;DocSize.cx=795;DocSize.cy=1138;ShowDetails=0;Orientation=P;Zoom=100;ShowTags=0;OpParams=1;ShowIcons=1;CollabNums=0;HideProps=0;ShowReqs=0;ShowCons=0;PaperSize=9;HideParents=0;UseAlias=0;HideAtts=0;HideOps=0;HideStereo=0;HideElemStereo=0;ShowTests=0;ShowMaint=0;ConnectorNotation=UML 2.0;ExplicitNavigability=0;"/>
+				<UML:TaggedValue tag="styleex" value="ExcludeRTF=0;DocAll=0;HideQuals=0;AttPkg=1;ShowTests=0;ShowMaint=0;SuppressFOC=0;TDurLow=0;TDurHigh=100;TDurUnit=;TDurHide=0;TConnectorNotation=UML 2.0;TExplicitNavigability=0;"/>
+			</UML:ModelElement.taggedValue>
+			<UML:Diagram.element>
+				<UML:DiagramElement geometry="Left=200;Top=120;Right=490;Bottom=191;" subject="EAID_49A8F081_FDD6_4d02_9D97_55A1180A5403" seqno="1" style="DUID=58283A00;"/>
+				<UML:DiagramElement geometry="Left=240;Top=240;Right=340;Bottom=320;" subject="EAID_D7418138_3935_40ce_900A_8DC40FAF99A0" seqno="2" style="DUID=2FDDAD72;"/>
+				<UML:DiagramElement geometry="Left=360;Top=240;Right=460;Bottom=320;" subject="EAID_31CA4400_0C57_4877_9E37_E6920A6E50CE" seqno="3" style="DUID=07AA42EA;"/>
+			</UML:Diagram.element>
+		</UML:Diagram>
+		<UML:Diagram name="Messages" xmi.id="EAID_8DD851B8_4733_49b2_8205_585369D27FDB" diagramType="ClassDiagram" owner="EAPK_E85BED91_D4BF_414f_8E27_85A2C3386D5B" toolName="Enterprise Architect 2.5">
+			<UML:ModelElement.taggedValue>
+				<UML:TaggedValue tag="version" value="1.0"/>
+				<UML:TaggedValue tag="created_date" value="2007-11-11 17:00:00"/>
+				<UML:TaggedValue tag="modified_date" value="2007-11-11 17:00:00"/>
+				<UML:TaggedValue tag="package" value="EAPK_E85BED91_D4BF_414f_8E27_85A2C3386D5B"/>
+				<UML:TaggedValue tag="type" value="Logical"/>
+				<UML:TaggedValue tag="swimlanes" value="locked=false;orientation=0;width=0;inbar=false;names=false;color=0;bold=false;fcol=0;;cls=0;"/>
+				<UML:TaggedValue tag="ea_localid" value="1207"/>
+				<UML:TaggedValue tag="EAStyle" value="ShowPrivate=1;ShowProtected=1;ShowPublic=1;HideRelationships=0;Locked=0;Border=1;HighlightForeign=1;PackageContents=1;SequenceNotes=0;ScalePrintImage=0;PPgs.cx=0;PPgs.cy=0;DocSize.cx=827;DocSize.cy=1169;ShowDetails=0;Orientation=P;Zoom=100;ShowTags=1;OpParams=1;ShowIcons=1;CollabNums=0;HideProps=0;ShowReqs=0;ShowCons=0;PaperSize=9;HideParents=0;UseAlias=0;HideAtts=0;HideOps=0;HideStereo=0;HideElemStereo=0;ShowTests=0;ShowMaint=0;ConnectorNotation=UML 2.0;ExplicitNavigability=0;"/>
+				<UML:TaggedValue tag="styleex" value="ExcludeRTF=0;DocAll=0;HideQuals=0;AttPkg=1;ShowTests=0;ShowMaint=0;SuppressFOC=0;TDurLow=0;TDurHigh=100;TDurUnit=;TDurHide=0;TConnectorNotation=UML 2.0;TExplicitNavigability=0;MDGDgm=Extended::WSDL;"/>
+			</UML:ModelElement.taggedValue>
+			<UML:Diagram.element>
+				<UML:DiagramElement geometry="Left=244;Top=61;Right=484;Bottom=141;" subject="EAID_0A6BF489_D851_495b_B9A8_CFBA78A9E515" seqno="1" style="DUID=5550A69A;"/>
+				<UML:DiagramElement geometry="Left=376;Top=182;Right=573;Bottom=262;" subject="EAID_39AF9AC8_DA2C_4a16_B31C_31303664ABFF" seqno="2" style="DUID=82964EC0;"/>
+				<UML:DiagramElement geometry="Left=166;Top=182;Right=334;Bottom=262;" subject="EAID_7594841D_FD4F_4195_B8A4_D1D79952D24C" seqno="3" style="DUID=43BB38A1;"/>
+			</UML:Diagram.element>
+		</UML:Diagram>
+		<UML:Diagram name="PortTypes" xmi.id="EAID_268D1521_CDFC_4d95_947D_46EC139712AE" diagramType="ClassDiagram" owner="EAPK_4739BCC5_66C3_4562_80FD_12CB5DA61C5C" toolName="Enterprise Architect 2.5">
+			<UML:ModelElement.taggedValue>
+				<UML:TaggedValue tag="version" value="1.0"/>
+				<UML:TaggedValue tag="created_date" value="2007-11-11 17:00:00"/>
+				<UML:TaggedValue tag="modified_date" value="2007-11-11 17:00:00"/>
+				<UML:TaggedValue tag="package" value="EAPK_4739BCC5_66C3_4562_80FD_12CB5DA61C5C"/>
+				<UML:TaggedValue tag="type" value="Logical"/>
+				<UML:TaggedValue tag="swimlanes" value="locked=false;orientation=0;width=0;inbar=false;names=false;color=0;bold=false;fcol=0;;cls=0;"/>
+				<UML:TaggedValue tag="ea_localid" value="1208"/>
+				<UML:TaggedValue tag="EAStyle" value="ShowPrivate=1;ShowProtected=1;ShowPublic=1;HideRelationships=0;Locked=0;Border=1;HighlightForeign=1;PackageContents=1;SequenceNotes=0;ScalePrintImage=0;PPgs.cx=0;PPgs.cy=0;DocSize.cx=827;DocSize.cy=1169;ShowDetails=0;Orientation=P;Zoom=100;ShowTags=0;OpParams=1;ShowIcons=1;CollabNums=0;HideProps=0;ShowReqs=0;ShowCons=0;PaperSize=9;HideParents=0;UseAlias=0;HideAtts=0;HideOps=0;HideStereo=0;HideElemStereo=0;ShowTests=0;ShowMaint=0;ConnectorNotation=UML 2.0;ExplicitNavigability=0;"/>
+				<UML:TaggedValue tag="styleex" value="ExcludeRTF=0;DocAll=0;HideQuals=0;AttPkg=1;ShowTests=0;ShowMaint=0;SuppressFOC=0;TDurLow=0;TDurHigh=100;TDurUnit=;TDurHide=0;TConnectorNotation=UML 2.0;TExplicitNavigability=0;MDGDgm=Extended::WSDL;"/>
+			</UML:ModelElement.taggedValue>
+			<UML:Diagram.element>
+				<UML:DiagramElement geometry="Left=205;Top=64;Right=502;Bottom=132;" subject="EAID_F34C5282_5B43_49b8_9245_084F49875C84" seqno="1" style="DUID=EBFEB30A;"/>
+				<UML:DiagramElement geometry="Left=72;Top=173;Right=318;Bottom=273;" subject="EAID_5BBE5F42_9170_473f_9264_4E4216F96AD0" seqno="2" style="DUID=7C4A7827;"/>
+				<UML:DiagramElement geometry="Left=382;Top=173;Right=631;Bottom=273;" subject="EAID_3797FF4E_BA05_47b8_B5E8_DFACDF29458F" seqno="3" style="DUID=4C4ED471;"/>
+			</UML:Diagram.element>
+		</UML:Diagram>
+		<UML:TaggedValue tag="protocol" xmi.id="EAID_E7503B51_BFC9_4d04_9688_749ED68CF2A1" value="http" modelElement="EAID_A720E2E0_2510_4a19_BC05_DE81D4D8B9F0"/>
+		<UML:TaggedValue tag="verb" xmi.id="EAID_8817DC66_3CC0_4bad_824A_B062EE7ADCCC" value="GET" modelElement="EAID_A720E2E0_2510_4a19_BC05_DE81D4D8B9F0"/>
+		<UML:TaggedValue tag="protocol" xmi.id="EAID_DB17772B_9ECF_4825_8B97_2D56E766DDEC" value="soap" modelElement="EAID_BB03F51B_B981_4336_85E7_1911108BD084"/>
+		<UML:TaggedValue tag="style" xmi.id="EAID_AAD8EFEC_A8B4_4656_A69C_B26F038EE1F6" value="document" modelElement="EAID_BB03F51B_B981_4336_85E7_1911108BD084"/>
+		<UML:TaggedValue tag="transport" xmi.id="EAID_EC2833D6_F13D_483d_8EB4_98C7E886E75B" value="http://schemas.xmlsoap.org/soap/http" modelElement="EAID_BB03F51B_B981_4336_85E7_1911108BD084"/>
+		<UML:Diagram name="Bindings" xmi.id="EAID_597F4796_0582_4b87_96E1_5883A95A34DD" diagramType="ClassDiagram" owner="EAPK_C5488B0C_6003_4259_ACE5_C6F144BC90C3" toolName="Enterprise Architect 2.5">
+			<UML:ModelElement.taggedValue>
+				<UML:TaggedValue tag="version" value="1.0"/>
+				<UML:TaggedValue tag="created_date" value="2007-11-11 17:00:00"/>
+				<UML:TaggedValue tag="modified_date" value="2007-11-11 17:00:00"/>
+				<UML:TaggedValue tag="package" value="EAPK_C5488B0C_6003_4259_ACE5_C6F144BC90C3"/>
+				<UML:TaggedValue tag="type" value="Logical"/>
+				<UML:TaggedValue tag="swimlanes" value="locked=false;orientation=0;width=0;inbar=false;names=false;color=0;bold=false;fcol=0;;cls=0;"/>
+				<UML:TaggedValue tag="ea_localid" value="1209"/>
+				<UML:TaggedValue tag="EAStyle" value="ShowPrivate=1;ShowProtected=1;ShowPublic=1;HideRelationships=0;Locked=0;Border=1;HighlightForeign=1;PackageContents=1;SequenceNotes=0;ScalePrintImage=0;PPgs.cx=0;PPgs.cy=0;DocSize.cx=827;DocSize.cy=1169;ShowDetails=0;Orientation=P;Zoom=100;ShowTags=1;OpParams=1;ShowIcons=1;CollabNums=0;HideProps=0;ShowReqs=0;ShowCons=0;PaperSize=9;HideParents=0;UseAlias=0;HideAtts=0;HideOps=0;HideStereo=0;HideElemStereo=0;ShowTests=0;ShowMaint=0;ConnectorNotation=UML 2.0;ExplicitNavigability=0;"/>
+				<UML:TaggedValue tag="styleex" value="ExcludeRTF=0;DocAll=0;HideQuals=0;AttPkg=1;ShowTests=0;ShowMaint=0;SuppressFOC=0;TDurLow=0;TDurHigh=100;TDurUnit=;TDurHide=0;TConnectorNotation=UML 2.0;TExplicitNavigability=0;MDGDgm=Extended::WSDL;"/>
+			</UML:ModelElement.taggedValue>
+			<UML:Diagram.element>
+				<UML:DiagramElement geometry="Left=212;Top=102;Right=538;Bottom=172;" subject="EAID_DFA555CB_EB52_41b7_88C4_29F338A8C3E2" seqno="1" style="DUID=2465B210;"/>
+				<UML:DiagramElement geometry="Left=398;Top=366;Right=654;Bottom=491;" subject="EAID_BB03F51B_B981_4336_85E7_1911108BD084" seqno="2" style="DUID=DD4BA745;"/>
+				<UML:DiagramElement geometry="Left=402;Top=217;Right=651;Bottom=317;" subject="EAID_3797FF4E_BA05_47b8_B5E8_DFACDF29458F" seqno="3" style="DUID=1150B6E2;"/>
+				<UML:DiagramElement geometry="Left=102;Top=216;Right=348;Bottom=316;" subject="EAID_5BBE5F42_9170_473f_9264_4E4216F96AD0" seqno="4" style="DUID=43EB49A1;"/>
+				<UML:DiagramElement geometry="Left=98;Top=366;Right=353;Bottom=478;" subject="EAID_A720E2E0_2510_4a19_BC05_DE81D4D8B9F0" seqno="5" style="DUID=55B2DA8C;"/>
+				<UML:DiagramElement geometry="SX=0;SY=0;EX=0;EY=0;Path=;" subject="EAID_61CAD65B_BE3D_4090_8B59_252FC04B6C88" style=";Hidden=0;"/>
+				<UML:DiagramElement geometry="SX=0;SY=0;EX=0;EY=0;Path=;" subject="EAID_58C9433C_0F10_4d0e_BE8C_DA18E2FF2C28" style=";Hidden=0;"/>
+			</UML:Diagram.element>
+		</UML:Diagram>
+		<UML:Diagram name="SampleService" xmi.id="EAID_BBE0D26E_71C5_4af8_848E_7B0B54B56EEC" diagramType="ClassDiagram" owner="EAPK_2B0A7C83_9000_497a_966D_E9F0D153F7FE" toolName="Enterprise Architect 2.5">
+			<UML:ModelElement.taggedValue>
+				<UML:TaggedValue tag="version" value="1.0"/>
+				<UML:TaggedValue tag="created_date" value="2007-11-11 17:00:00"/>
+				<UML:TaggedValue tag="modified_date" value="2007-11-11 17:00:00"/>
+				<UML:TaggedValue tag="package" value="EAPK_2B0A7C83_9000_497a_966D_E9F0D153F7FE"/>
+				<UML:TaggedValue tag="type" value="Logical"/>
+				<UML:TaggedValue tag="swimlanes" value="locked=false;orientation=0;width=0;inbar=false;names=false;color=0;bold=false;fcol=0;;cls=0;"/>
+				<UML:TaggedValue tag="ea_localid" value="1210"/>
+				<UML:TaggedValue tag="EAStyle" value="ShowPrivate=1;ShowProtected=1;ShowPublic=1;HideRelationships=0;Locked=0;Border=1;HighlightForeign=1;PackageContents=1;SequenceNotes=0;ScalePrintImage=0;PPgs.cx=0;PPgs.cy=0;DocSize.cx=1260;DocSize.cy=1169;ShowDetails=0;Orientation=P;Zoom=100;ShowTags=0;OpParams=1;ShowIcons=1;CollabNums=0;HideProps=0;ShowReqs=0;ShowCons=0;PaperSize=9;HideParents=0;UseAlias=0;HideAtts=0;HideOps=0;HideStereo=0;HideElemStereo=0;ShowTests=0;ShowMaint=0;ConnectorNotation=UML 2.0;ExplicitNavigability=0;"/>
+				<UML:TaggedValue tag="styleex" value="ExcludeRTF=0;DocAll=0;HideQuals=0;AttPkg=1;ShowTests=0;ShowMaint=0;SuppressFOC=0;TDurLow=0;TDurHigh=100;TDurUnit=;TDurHide=0;TConnectorNotation=UML 2.0;TExplicitNavigability=0;MDGDgm=Extended::WSDL;"/>
+			</UML:ModelElement.taggedValue>
+			<UML:Diagram.element>
+				<UML:DiagramElement geometry="Left=161;Top=95;Right=600;Bottom=163;" subject="EAID_C978C33D_028F_4e4a_94AF_22461CD15A27" seqno="1" style="DUID=857C9CC6;"/>
+				<UML:DiagramElement geometry="Left=448;Top=187;Right=703;Bottom=263;" subject="EAID_A720E2E0_2510_4a19_BC05_DE81D4D8B9F0" seqno="2" style="DUID=A80522FE;"/>
+				<UML:DiagramElement geometry="Left=40;Top=191;Right=296;Bottom=267;" subject="EAID_BB03F51B_B981_4336_85E7_1911108BD084" seqno="3" style="DUID=124E3AF6;"/>
+				<UML:DiagramElement geometry="Left=341;Top=387;Right=425;Bottom=437;" subject="EAID_FD74761F_6E99_411a_BF37_627889A25CD1" seqno="4" style="DUID=9CB62236;Lollipop=0;"/>
+				<UML:DiagramElement geometry="SX=-16;SY=-13;EX=-16;EY=-34;EDGE=4;$LLB=;LLT=;LMT=CX=95:CY=15:OX=43:OY=7:HDN=0:BLD=0:ITA=0:UND=0:CLR=-1:ALN=0:DIR=0:ROT=0;LMB=;LRT=;LRB=;Path=;" subject="EAID_A1C0949C_DA08_4d77_8D51_BC45C5B9EF6B" style="Mode=2;EOID=124E3AF6;SOID=9CB62236;Hidden=0;"/>
+				<UML:DiagramElement geometry="SX=25;SY=-10;EX=37;EY=-23;EDGE=2;$LLB=;LLT=;LMT=CX=94:CY=15:OX=46:OY=2:HDN=0:BLD=0:ITA=0:UND=0:CLR=-1:ALN=0:DIR=0:ROT=0;LMB=;LRT=;LRB=;Path=;" subject="EAID_5AB9BE3D_38BB_4cd3_80F6_D0386E4E174E" style="Mode=2;EOID=A80522FE;SOID=9CB62236;Hidden=0;"/>
+			</UML:Diagram.element>
+		</UML:Diagram>
+	</XMI.content>
+	<XMI.difference/>
+	<XMI.extensions xmi.extender="Enterprise Architect 2.5">
+		<EANoteLink xmi.id="EAID_BBB52AAE_EF7B_4c15_80FF_69783CD837E0" source="EAID_2D650BF4_55D1_4042_B522_E18E726777E0" target="EAID_F180EE07_04B8_4344_9E4E_12479BB38AFD"/>
+	</XMI.extensions>
+</XMI>
+  

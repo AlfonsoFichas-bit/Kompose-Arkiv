@@ -1,0 +1,891 @@
+#case sensitive
+
+#delimiter "\n"
+#delimiter "\r"
+#delimiter "\t"
+#delimiter " "
+#delimiter "~"
+#delimiter "`"
+#delimiter "!"
+#delimiter "@"
+#delimiter "#"
+// SZ C13061975. Allow $ in identifiers.
+//#delimiter "$"
+#delimiter "%"
+#delimiter "^"
+#delimiter "&"
+#delimiter "*"
+#delimiter "("
+#delimiter ")"
+#delimiter "-"
+#delimiter "+"
+#delimiter "="
+#delimiter "{"
+#delimiter "["
+#delimiter "}"
+#delimiter "]"
+#delimiter ";"
+#delimiter ":"
+#delimiter "\\"
+#delimiter "\'"
+#delimiter "\""
+#delimiter ","
+#delimiter "<"
+#delimiter ">"
+#delimiter "/"
+#delimiter "?"
+#delimiter "|"
+#delimiter "."
+
+#whitespace " "
+#whitespace "\r"
+#whitespace "\n"
+#whitespace "\t"
+
+<noskip>				::= <string>;
+<preskip>				::= 
+						<comment:COMMENT> 
+            |<elsePragma> 
+            // Un-comment following <pragma:pragma> line before embed into EA
+            | <pragma:pragma> 
+            | <preprocessorDirective> // SZ Added
+						| "\\\n" | "\\\r\n"
+						| <builtInMacro:MACRO>;
+						// Built in to grammar instead of forcing users to add it.
+<builtInMacro>			::= <declspec>
+						| "_stdcall" | "__stdcall" | "THIS_"
+						| <vcFileMacro>
+						| <vcClassMacro>
+						| <atlMacro>
+						// standard template library.
+						| "__STL_BEGIN_NAMESPACE" | "__STL_TEMPLATE_NULL" | "__STL_END_NAMESPACE"
+						// Managed C++ extensions.
+						| "__delegate" | "__event"
+						| "__pin"
+						| "__typeof"
+						| "Q_OBJECT"
+            ;
+
+<comment>				::= <blockComment> | <lineCommentBlock>;
+<blockComment>			::= "/*" <*> "*/";
+<lineCommentBlock>		::= <lineComment>+;
+<lineComment>			::= "//" <*> <"\n":KEEP>;
+<pragma>				::= "#" <*lineEscape> "\n";
+<declspec>				::= "__declspec" "(" <**codeEscape> ")";
+<typeExport>  ::= "_export" | "__export"
+                  ;
+
+// SJM 810:C07051015. Also need to skip over comments in this context.
+<ifpragma>				::= "#" ("if" | "ifdef" | "ifndef") <*ifpragma> ("#" "endif" <*lineEscape:pragma> "\n")
+						| <comment>;
+// SJM 825:C08012679. Skip over preprocessor conditions known to be false.
+<elsePragma>			::= "#" ("else" | "elif") <*ifpragma> ("#" "endif" <*lineEscape:pragma> "\n")
+                        | "#" <ifFalse> <*ifpragma> ("#" ("else" | "elif" | "endif") <*lineEscape:pragma> "\n");
+<ifFalse>               ::= "ifdef" <undefinedMacro>
+                        | "if defined" "(" <undefinedMacro> ")"
+						| "if" <falseValue>;
+<undefinedMacro>        ::= "__cplusplus";
+<falseValue>            ::= "0";
+
+<codeEscape>			::= <string>;
+<stringEscape>			::= "\\\"" | "\\\'" | "\\\\";
+<lineEscape>			::= "\\\n" | "\\\r\n" | <blockComment>;
+
+<string>				::= (["L"] "\"" <*stringEscape> "\"")+
+						| ["L"] "\'" <*stringEscape> "\'";
+<stringValue>           ::= <string>;
+
+<identifier>			::= "__identifier" "(" <> ")"
+						| "struct" <fail>
+						// SZ Added
+						| "union" <fail>
+						| "enum" <fail>
+						| <simpleTypeModifier> <fail>
+						| <simpleTypeName> <fail>
+						| "void" <fail>
+						| <>
+            ;
+					
+<qualifiedName>			::= <classOrNamespaceName:NAME>;
+<qualifiedName2:IGNORE>	::= <classOrNamespaceName>;
+
+// SZ
+//<classOrNamespaceName>	::= <> ;
+<classOrNamespaceName>	::= <identifier> ;
+
+
+<qualifiedNameList>		::= <qualifiedName2> ("," <qualifiedName2>)*;
+
+
+<root>					::= <rootEx>;
+<rootEx:CLASS>          ::= <rootDeclaration> <fileBody> <"":INSERT_POSITION>;
+<rootDeclaration:DECLARATION> ::= <"":NAME="#FILENAME#">;
+
+
+// SZ : remove class scope
+// SJM 796. Added insert positions.
+// SZ 801 : C06120350 - Resolve extern problem
+// SZ 825 : C07092098 - Moved the "extern" to <extern>
+<fileBody:BODY>	::= <"":OPEN_POSITION> <fileScope>* <"":INSERT_POSITION>;
+<fileScope>	::= <typeDefinition>
+						// SZ C15105274. The rule for 'enum' need to be within <typeDefinition> just before <typeDef> for greedy parser.
+						//| <typeDefinitionEnum>	// YW C13112435. Added Enumeration type.
+						| <forwardDeclaration>
+						| <functionPointer> ";"
+						| <method>
+						| <field>
+						| <extern>
+            | <defineDirective>   // SZ Added
+            | <body>
+            | <string>  // SZ 797:C06090022. Fixed up string in filescope parsing
+           	;
+
+// SZ C15105274. Moved the 'CLASS' context to <structDefinition> rule since enum is no longer a CLASS
+<typeDefinition>		::= 
+						<structDefinition>
+						// YW C13112435. Removed enumDefinition and added typeDefinitionEnum.
+						// SZ C15105274. Restored <enumDefinition> since it need to be before <typeDef> otherwise the "typedef enum..." would be parsed by <typeDef> instead.
+						| <enumDefinition>
+						| <typeDef>;
+					
+// YW C13112435. Added Enumeration type.
+// SZ C15105274. The 'ENUMERATION' can go to <enumDefinition> so this rule is no longer needed.
+//<typeDefinitionEnum:ENUMERATION>	::=	<enumDefinition>;
+
+// SJM 795. NO_INSERT won't work unless it has a value.
+<implicitPublicScope:SCOPE>		::= <"":NAME="public"> <"":NO_INSERT="true"> <classMemberDetail>+;
+
+<classExt:TAG>					::= <"":NAME="typeSynonyms"> <classExtRest:VALUE>;
+<classExtRest>					::= <declaratorList>;
+
+
+// SZ
+//<classBegin>					::= [<typedefTag>] ;
+//<classBeginT>					::= <typedefTag> ;
+<classBegin>					::= [<classPrefix>] [<typedefTag>] ;
+<classBeginT>					::= [<classPrefix>] <typedefTag> ;
+<classPrefix>         			::= "typedef" <fail> | <identifier>;
+
+
+// SZ C15105274. Added context 'ENUMERATION'
+<enumDefinition:ENUMERATION>	::= <EnumDeclT> <enumBody> <identifier:NAME> ["," <classExt>] ";"
+								| <EnumDecl> <enumBody> [<classExt>] ";";
+						
+// SZ 825 : C07092097 Added support of "volatile"
+<classModifier>    ::= <"const":CONST> | <"static":STATIC> | <"volatile":VOLATILE>;
+
+// SZ						
+//<enumDecl:DECLARATION>			::= [<typedefTag>] <enum_key> [<qualifiedName>] ;
+//<EnumDeclT:DECLARATION>			::= <typedefTag> <enum_key> <anonymous> ;
+<enumDecl:DECLARATION>			::= [<typedefTag>] <classModifier>* <enum_key> [<qualifiedName>] ;
+<EnumDeclT:DECLARATION>			::= <typedefTag> <classModifier>* <enum_key> <anonymous> ;
+
+// SJM 817:C07092045. Force the body context of the enumeration to be created.  We need it for synchronisation.
+<enumBody:BODY>					::= "{" (<enumMember> ",")* (<enumMember>|<"":SHOW_BODY>) "}";
+
+// SZ : exclude "," from enum default value
+//<enumMember:ATTRIBUTE>			::= <identifier:name> [<default>];
+// SJM 831:C08063189. Mark as enum literal for mapper.
+<enumMember:ATTRIBUTE>			::= <"":ENUMERATIONLITERAL="True"> <identifier:name> ["=" <expr2:DEFAULT>];
+
+// SZ : remove managedType
+//<enum_key>                  	::= <"enum":STEREOTYPE="enumeration"> [<managedType>];
+// YW C13112435. Removed stereotype for enum_key since it is now it's own type.
+<enum_key>                  	::= <"enum"> ;
+
+<default>						::= "=" <expr1:DEFAULT>; // this is expr1 because expression includes commas.
+
+// SZ C15105274. Moved the 'CLASS' context here from <typeDefinition>.
+<structDefinition:CLASS>		::= <structDeclT> <structBody> <identifier:NAME> ["," <classExt>] ";"
+								| <StructDecl> <structBody> [<classExt>] ";";
+
+// SZ
+//<structDecl:DECLARATION>		::= <classBegin> <struct_key> [<qualifiedName>] ;
+//<StructDeclT:DECLARATION>		::= <classBeginT> <struct_key> <anonymous>;
+<structDecl:DECLARATION>		::= <classBegin> <classModifier>* <struct_key> [<qualifiedName>] ;
+<StructDeclT:DECLARATION>		::= <classBeginT> <classModifier>* <struct_key> <anonymous>;
+
+// SZ : remove ManagedType
+<struct_key>					::= <"struct":STEREOTYPE>
+								| <"union":STEREOTYPE>
+                ;
+
+<structBody:BODY>				::= "{" <"":OPEN_POSITION> [<implicitPublicScope>] <"":INSERT_POSITION> "}";
+<anonymous:TAG>					::= <"":NAME="anonymous">;
+
+// SZ C17097181. In change 'C15105274' the context 'CLASS' is moved down to each definition of <typeDefinition>,
+//					so it is needed to add context 'CLASS' for typedef as well so that EA can pickup it up correctly.  
+<typeDef>						::= <typeDefClass>
+								| "typedef" <*> ";";
+<typeDefClass:CLASS>			::= <typedefDecl>;
+
+// SZ 798:C06090066. Changed <typedefParent> to improve typedef specifier definition
+<typedefDecl:DECLARATION>		::= <"typedef":STEREOTYPE> [<typedefForwardDeclare>] <typedefParent> <identifier:NAME> ";";
+<typedefParent:PARENT>			::= <type:NAME>;
+
+<typedefForwardDeclare:TAG>		::= <"":NAME="type"> <typeKeyword:VALUE>;
+
+<typeKeyword>					::= "struct" | "enum" | "union" | "typename" | "__interface";
+
+<typedefTag:TAG>				::= <"typedef":NAME>;
+
+// SZ
+//<field:FIELD>					::= <fieldPreType> <fieldRest> | <fieldRest>;
+<field>					::= <fieldDecl> | <fieldCall>;
+<fieldCall>        ::= <declaratorList> ";" ;
+//<fieldDecl:FIELD>  ::= [<fieldPreType>] <fieldRest>;
+/*
+<fieldDecl:FIELD>  ::= <fieldPrefix> <fieldModifier>* <type:TYPE> <fieldRest> 
+                    | <fieldModifier>* <type:TYPE> <fieldRest>
+                    ;
+*/
+<fieldDecl:FIELD>  ::= <fieldModifier>* <fieldType> <fieldRest> 
+					| <unnamedBitfield> ";" // SZ C13011404. To support unnamed bitfield declaration within C/C++ union/struct/class.
+                    | <fieldPrefix> <fieldModifier>* <fieldType> <fieldRest>
+                    ;
+// SZ C13011404. To support unnamed bitfield declaration within union/struct/class.
+<unnamedBitfield>					::= <"":STEREOTYPE="alignment"> <fieldType> <unnamedBitfieldRest>;
+<unnamedBitfieldRest:DECLARATOR>	::= <bitfield>;
+
+<fieldPrefix> ::= <fieldModifier> <fail> | <identifier> ;
+<fieldType> ::= <stereoTypeDecl:TYPE> | <fieldTypeEx:TYPE> ;
+<stereoTypeDecl>  ::= <stereoTypeKeyword> <stereoTypeDeclRest>;
+<stereoTypeDeclRest:TYPE>  ::= <qualifiedName2:NAME> <fieldFar>* <optReferenceType> ["const"] [<funcPtrExt>];
+<stereoTypeKeyword> ::= <"enum":STEREOTYPE="enumeration">
+                      | <"struct":STEREOTYPE>
+                      | <"union":STEREOTYPE>
+                      ;
+<fieldTypeEx:TYPE>   ::= ["const"] <nonEmptyType> <fieldFar>* <optReferenceType> ["const"] [<funcPtrExt>];
+<fieldFar>            ::= <farExL2> | "(" <farExL2> ")" ;
+
+// SZ 825 : C07092098 - Rolled back the <externKW> for <fieldModifier>
+//<fieldModifier>					::= <"static":STATIC> | <"const":CONST> | <"volatile":VOLATILE> | <externKW> [<string>] | "AFX_DATA" | <fieldTag> | <vcFieldExt>;
+<fieldModifier>		::= <"static":STATIC> | <"const":CONST> | <"volatile":VOLATILE> | <externKW> [<string>]
+                  | "AFX_DATA" | <fieldTag> | <vcFieldExt>
+                  | <typeExport>
+                  ;
+
+// SZ
+//<fieldTag:TAG>					::= <"mutable":NAME> | <"literal":NAME> | <"initonly":NAME>;
+<fieldTag:TAG>					::= <"mutable":NAME> | <"literal":NAME> | <"initonly":NAME> | <externKW:NAME> [<string>];
+ 
+<vcFieldExt>					::= "NEAR" | "BASED_CODE";
+
+// SZ
+//<fieldPreType>					::= <fieldModifier>*;
+
+// SZ
+//<fieldRest>						::= <type:TYPE> <fieldModifier>* <declaratorList> ";"
+//								| <"":TYPE="int"> <fieldModifier>* <declaratorList> ";";
+//<fieldRest>		::= 
+//              <type:TYPE> <fieldModifier>* <declaratorList> ";"
+//							| <fieldModifier>* <declaratorList> ";"
+//              ;
+<fieldRest>		::= 
+              <fieldModifier>* <declaratorList> ";"
+              ;
+
+<declaratorList>				::= <fieldDeclarator> ("," <fieldDeclarator>)*;
+<fieldDeclarator:DECLARATOR>	::= <far> <declarator>;
+
+// SZ
+//<declarator>					::= ([<declaratorPointer:REFERENCE>] <identifier:NAME>
+//								| "(" "&" <methodName> <paramList> ")") [<declaratorRest>];
+<declarator>		::= [<declaratorPointer:REFERENCE>] <identifier:NAME> [<declaratorRest>]
+                	| "(" "&" <methodName> <paramList> ")" [<declaratorRest>]
+                	| "(" [<far>] <identifier:NAME> ")"
+                	;
+								
+// Not all of these can be used in all contexts, but they are allowed for the sake of simplicity.
+<declaratorRest>	::= <bitfield>
+								  | <default>
+								  | <array:CONTAINER> [<default>]
+/***************************************************************************************\
+|******* This has HUGE potential to fail, but it seems like it needs to be done. *******|
+\***************************************************************************************/
+								//| <arguments>
+                ;
+// Attempt to do 2 or more first then if that fails do a single one.
+<array>							::= <complexArray:ARRAY> | <simpleArray:ARRAY>;
+<simpleArray>					::= "[" <digits:HIGHBOUND> "]";
+<complexArray>					::= ("[" <**codeEscape> "]")+;
+<declaratorPointer>				::= (["__gc" | "__nogc"] "*" | "&")+;
+// SZ 825 : C07102185 - this is expr1 because expression includes commas
+<bitfield:TAG>					::= <":":NAME="bitfield"> <expr1:VALUE>;
+
+// I think this essentially needs to correspond to any valid class/enum/struct/union declaration.
+// 
+<forwardDeclaration:FORWARD>	::= ["friend"] <typeKeyword> <qualifiedName> ";"
+								| "friend" <qualifiedName> ";";
+
+
+<classMemberDetail>				::= 
+								<typeDefinition>
+								// SZ C15105274. Rule to parse 'enum' is moved back to <typeDefinition>.
+								//| <typeDefinitionEnum>	// YW C13112435. Added type for Enumeration.
+								// SZ : remove <STDMETHOD> : COM related stuff
+				        //| <STDMETHOD> 
+                // SZ : remove <dialogID> : MFC stuff 
+				        //| <dialogID>
+								| <functionPointer> ";"
+								| <method>
+								| <field>
+								| <forwardDeclaration>
+								| <defineDirective>
+								| ";";
+
+// SZ
+//<far>					 ::= (("FAR" | "far" | "__RPC_FAR") [<pointer> | <reference>])*;
+<far>			::= (<farEx> | "(" <farEx> ")")*;
+<farEx>	  ::= ("FAR" | "far" | "__RPC_FAR" | "huge") [<pointer> | <reference>];
+<farExL1>	  ::= (<"FAR":TYPE=" FAR"> | <"far":TYPE=" far"> | <"__RPC_FAR":TYPE=" __RPC_FAR"> | <"huge":TYPE=" huge">) [<pointer:TYPE> | <reference:TYPE>];
+<farExL2>	  ::= (<"FAR":REFERENCE=" FAR"> | <"far":REFERENCE=" far"> | <"__RPC_FAR":REFERENCE=" __RPC_FAR"> | <"huge":REFERENCE=" huge">) [<pointer:REFERENCE> | <reference:REFERENCE>];
+
+
+<handle>                        ::= "^" ["%"] | "%";
+<pointer>						::= (["__gc" | "__nogc"] ["const"] "*")+;
+<reference>						::= ["const"] "&";
+<optReferenceType>              ::= [<pointer:REFERENCE>] [<reference:REFERENCE>] [<handle:REFERENCE>];
+
+// SZ
+//<functionPointer:IGNORE>		::= <methodDecBeforeType> <nonEmptyType> <far> <optReferenceType> ["const"] <funcPtrExt> ["=" <expression>];
+<functionPointer:IGNORE>		::= 
+            <methodPrefix> <methodModifiers> <nonEmptyType> <far> <optReferenceType> ["const"] <funcPtrExt> ["=" <expression>]
+            | <methodModifiers> <nonEmptyType> <far> <optReferenceType> ["const"] <funcPtrExt> ["=" <expression>]
+            ;
+
+//MMA C12109817. added "volatile" keyword support 
+<fullType>						::= (<constOrVolatile>)* <nonEmptyType> <far> <optReferenceType> (<constOrVolatile>)* [<funcPtrExt>];
+<constOrVolatile>               ::= "const" | "volatile";
+// SZ
+//<paramType>						::= <paramTypeName:TYPE> <far> [<paramTag>] <parampointer> <paramreference> [<handle:TYPE>] <optFixed> [<funcPtrExt>] ;
+<paramType>						::= <paramTypeName:TYPE> <paramFar:TYPE>* [<paramTag>] <parampointer> <paramreference> (<arrayBracket:TYPE>)* [<handle:TYPE>] <optFixed> [<funcPtrExt>] ;
+<paramFar>            ::= <farExL1> | "(" <farExL1> ")" ;
+<arrayBracket>        ::= "[" "]" ;
+
+<typePrefix>					::= <typeKeyword>;
+
+<nodetailsType:IGNORE>			::= <fullType>;
+
+// SZ
+/*
+<type:TYPE>			::= <fullType>
+								| <"":NAME="int">
+                ;
+*/
+<type:TYPE>			::= <fullType> ;
+
+<compulsaryType:TYPE>			::= <fullType>;
+<compulsaryType2>				::= <fullType>;
+<nonEmptyType>					::= <simpleType:NAME>
+								| [<typePrefix>] <qualifiedName2:NAME>;
+
+// SZ 831 : C08053073 : 20080428 Modified for legacy "long int" and "int long" definition
+<simpleType>					::= "void"
+								| <simpleTypeModifier>+ <simpleTypeName>
+								| <simpleTypeName> <simpleTypeModifier>+ // for legacy C definition 
+								| <simpleTypeModifier>+ // "long" means "long int"
+								| <simpleTypeName>;
+<simpleTypeModifier>			::= "signed" | "unsigned" | "long" | "short";
+<simpleTypeName>				::= "char" | "bool" | "int" | "float" | "double" /* MS Specific */ | "__int64" | "__int32" | "__int8";
+
+<method>					          ::= <methodFull> | <methodForwardDecl>;
+// SZ 798 : C06090104 - Forged a qualifier, to help included method bodies in model when reverse engineering C code 
+// SZ 800 : C06100451 - make the ";" and <defineDirective> part of the DECLARATION context
+<methodFull:METHOD>         ::= <methodDecl1> <methodBody> ;
+<methodForwardDecl:METHOD>  ::= <methodDecl2> ;
+
+// SZ 798 : C06090104 - Forged a qualifier, to help included method bodies in model when reverse engineering C code 
+// SZ 800 : C06100451 - make the ";" and <defineDirective> part of the DECLARATION context
+<methodDecl1:DECLARATION> ::= <"":QUALIFIER="#QUALIFIER#"> <methodDeclaration> [<defineDirective>];
+<methodDecl2:DECLARATION> ::= <methodDeclaration> [";"] ;
+<methodDeclaration> ::= 
+                  <methodModifiers> <methodDecAfterType>
+                | <methodModifiers> <nodetailsType:TYPE> <methodDecAfterType>
+                | <methodPrefix> <methodModifiers> <nodetailsType:TYPE> <methodDecAfterType>
+                | <methodModifiers> <nodetailsType:TYPE> <methodPrefix> <methodDecAfterType>
+                | <methodPrefix> <methodModifiers> <nodetailsType:TYPE> <methodPrefix> <methodDecAfterType>
+                | <methodModifiers> <methodPrefix> <methodModifiers> <nodetailsType:TYPE> <methodDecAfterType>
+                | <methodModifiers> <methodPrefix> <methodModifiers> <nodetailsType:TYPE> <methodPrefix> <methodDecAfterType>
+                ;
+
+<methodName>					::= <methodNamePart:NAME>;
+
+<methodNamePart>				::= "~" <identifier>
+                | "!" <identifier>
+                | "operator" <operator> 
+                | <identifier>
+                ;
+
+<methodDecBeforeType>			::= <methodModifiers>;
+<methodPrefix> ::= "static" <fail> 
+                | "virtual" <fail>
+                | "const" <fail>
+                | "pascal" <fail>
+                | <methodTag> <fail>
+                | "__property" <fail>
+                | "delegate" <fail>
+                | "friend" <fail>
+                | <borlandMethExt> <fail>
+                | <typeExport> <fail>
+                | <identifier>
+                ;
+
+<methodDecAfterType>			::= [<callback>] <methodModifiers> <methodName> <paramList> <methodAfterParams>;
+<methodAfterParams>             ::= <methodModifier2>* [<constructorInit>] [<methodPure:PURE>] [<overridesTag>];
+<methodModifiers>				::= (<"static":STATIC>
+								| <"virtual":ABSTRACT>
+								| <"const":CONST>
+								| "pascal"
+								| <methodTag>
+								| <"__property":STEREOTYPE="property">
+								| <"delegate":STEREOTYPE="delegate">
+								// SZ : remove <STDMETHODIMP> : COM related stuff
+								//| <STDMETHODIMP:STEREOTYPE="STDMETHOD">
+								// SJM 790. Use friend stereotype.
+								| <"friend":STEREOTYPE>
+								| <borlandMethExt:MACRO>
+                | <typeExport>)*
+                ;
+<methodModifier2>              ::= <"const":ISQUERY>
+								| <methodTag2>
+								| <"abstract":PURE>
+								// SJM 790. Use friend stereotype.
+								| <"friend":STEREOTYPE>;
+<methodTag:TAG>					::= <"afx_msg":NAME> | <"inline":NAME> | <"explicit":NAME>
+								| <externKW:NAME> [<string>];
+<methodTag2:TAG>				::= <"throw":NAME="throws"> <throwsValue:VALUE>
+								| <"override":NAME> | <"sealed":NAME> | <"new":NAME>;
+<overridesTag:TAG>              ::= <"=":NAME="overrides"> <qualifiedNameList:VALUE>;
+<methodPure>					::= "=" "0";
+<throwsValue>					::= "(" <**codeEscape> ")";
+<borlandMethExt>				::= "__fastcall";
+<callback:TAG>					::= <"CALLBACK":NAME>;
+
+<constructorInit:TAG>			::= <":":NAME="initializer"> <constructorInitTerm:VALUE> (<",":VALUE> <constructorInitTerm:VALUE>)*;
+
+<constructorInitTerm:IGNORE>	::= <classOrNamespaceName> "(" <**codeEscape> ")";
+
+// SZ 798 : C06090104 - Changed back the <methodBody> definition 
+// to included method bodies in model when reverse engineering C code 
+<methodBody>					::= "{" <**codeEscape:CODE> "}";
+
+
+<operator>						::= "new" "[]" | "new" | "delete" "[]" | "delete"
+								| "||" | "|=" | "|"
+								| ">>=" | ">>" | ">=" | ">" | "==" | "<=" | "<<=" | "<<" | "<"
+								| "+=" | "++" | "+" | "%=" | "%" | "&=" | "&&" | "&"
+								| "="
+								| "/=" | "/" | "*=" | "*" | "[]"
+								| "!=" | "!" | "," | "->*" | "->"
+								| "-=" | "--" | "-" | "^=" | "^" | "~"
+								| ".*" | "." | "->*" | "->"
+								| "(" ")"
+								| <fullType>;
+
+<paramList>						::= ("(" "void" ")") | ("(" [<parameter> ("," <parameter>)*] ")");
+
+// SZ
+//<parameter:PARAMETER>			::=  <paramModifiers> <paramType> <paramModifiers> <paramName:NAME> [<default>]
+//								| [<paramType>] <"...":TYPE>;
+/*
+<parameter:PARAMETER>			::=  
+                <parameterPrefix> <paramModifiers> <paramType> <parameterPrefix> <paramModifiers> <paramName:NAME> [<default>]
+                | <parameterPrefix> <paramModifiers> <paramType> <paramModifiers> <paramName:NAME> [<default>]
+                | <paramModifiers> <paramType> <paramModifiers> <paramName:NAME> [<default>]
+                | <parameterPrefix> <paramModifiers> <paramType> <paramModifiers> 
+                | <paramModifiers> <paramType> <paramModifiers> 
+				        | [<paramType>] <"...":TYPE>
+                ;
+*/
+// SZ 825 : C07092098 Modified
+<parameter:PARAMETER>			::=  
+                <parameterPrefix> <paramModifiers> <paramType> <parameterPrefix> <paramModifiers> <paramName:NAME> [<default>]
+                | <parameterPrefix> <paramModifiers> <paramType> <paramModifiers> <paramName:NAME> [<default>]
+                | <paramModifiers> <paramType> <paramModifiers> <paramName:NAME> [<default>]
+                | <parameterPrefix> <paramModifiers> <paramType> <paramModifiers> <paramName:NAME> [<default>]
+                | <paramModifiers> <paramType> <paramModifiers> 
+                | <parameterPrefix> <paramModifiers> <paramType> <paramModifiers> 
+				        | [<paramType>] <"...":TYPE>
+                ;
+<parameterPrefix> ::= "volatile" <fail>
+                  | "register" <fail>
+                  | "const" <fail>
+                  | "CONST" <fail>
+                  | "..." <fail>
+                  | <identifier>
+                  ;
+										
+<paramTypeName:IGNORE>			::= <nonEmptyType>;
+<optFixed>						::= [<fixedModifier>];
+// CONST required to import MFC from VS2003.
+<fixedModifier>                 ::= <"const":FIXED> | <"CONST":FIXED>;
+
+// SZ
+//<parampointer>					::= (<constInType> [<paramTag>] <"*":TYPE>)*;
+// SZ : the <parameterPrefix> below is to match some parameter to avoid error msg,  i.e. "OLECHAR FAR* FAR*", the 2nd FAR would match the <parameterPrefix>
+<parampointer>					::= (<constInType> [<paramTag>] [<parameterPrefix>] <"*":TYPE>)*;
+
+<paramreference>				::= [<constInType> [<paramTag>] <"&":TYPE>];
+<constInType>					::= [<"const":TYPE=" const">];
+
+// SZ
+//<paramName>						::= [<identifier>] ("[" <**codeEscape> "]")* [<paramList>];
+<paramName>						::= <identifier> ("[" <**codeEscape> "]")* [<paramList>] | "(" <*> ")";
+<paramModifiers>				::= (<paramTag> | <fixedModifier>)* ["..."];
+<paramTag:TAG>					::= <"volatile":NAME> | <"register":NAME>;
+
+								
+<genericConstraints:TAG>		::= <"":NAME="genericConstraints"> <multipleContstraints:VALUE>;
+<multipleContstraints>			::= <genericParameterConstraint>+;
+<genericParameterConstraint>	::= "where" <identifier> ":" <genericConstraintList>;
+<genericConstraintList>			::= <genericConstraint> ("," <genericConstraint>)*;
+<genericConstraint>				::= "new" "(" ")"
+								| <qualifiedName>;
+<defaultType:IGNORE>			::= <compulsaryType2>;
+
+<funcPtrExt:IGNORE>				::= 
+                          //"(" ["AFX_MSG_CALL"] ["::"] (<classOrNamespaceName:QUALIFIER> "::")* "*" [<identifier:NAME>] ")" <paramList>;
+                          "(" <**codeEscape> ")" "(" <**codeEscape> ")";
+
+
+/************************************** Literals ****************************************/
+<Literal>		::= <FloatingPointLiteral>
+			| <IntegerLiteral>
+			//| <CharacterLiteral>
+			| <StringLiteral>
+			| <BooleanLiteral>
+			| <NullLiteral>
+			| <ArrayLiteral>;
+
+<IntegerLiteral>	::= {{ "0" {"X","x"} <hexDigits>+ [<longTypeChar>]}}
+					| <digits>;
+<FloatingPointLiteral>	::= <digits> "." [<floatAfterPoint>]
+						| "." <floatAfterPoint2>
+						| <floatWithoutPoint>;
+// This rule can't parse nothing being after the decimal point, but it does allow
+// for any or all of it to be there.
+<floatAfterPoint>   ::= {{ <digits>* [<exponentChar> <digits>+] [<floatTypeChar>]}}
+					| {{ <digits>* <exponentChar> }} <sign> {{ <digits>+ [<floatTypeChar>]}};
+// This rule is the same as the previous one, except that the initial number is
+// not optional because no number was specified before the decimal point.
+<floatAfterPoint2>  ::= {{ <digits>+ [<exponentChar> <digits>+] [<floatTypeChar>]}}
+					| {{ <digits>+ <exponentChar> }} <sign> {{ <digits>+ [<floatTypeChar>]}};
+// This rule is the same as the previous one, except that not only is the initial
+// number not optional, but an exponent or float char is also required.
+<floatWithoutPoint>  ::= {{ <digits>+ <exponentChar> <digits>+ [<floatTypeChar>]}}
+					| {{ <digits>+ <exponentChar> }} <sign> {{ <digits>+ [<floatTypeChar>]}}
+					| {{ <digits>+ <floatTypeChar>}};
+<exponentChar>      ::= {"E", "e"};
+<floatTypeChar>     ::= {"F", "f"};
+<longTypeChar>      ::= {"L", "l"};
+<sign>              ::= {"+", "-"};
+// No longer needed.
+// <CharacterLiteral>	::= <string>;
+<StringLiteral>		::= <string>;
+<BooleanLiteral>	::= "true" | "false" | "TRUE" | "FALSE";
+<NullLiteral>		::= "NULL";
+<ArrayLiteral>		::= "{" <**codeEscape> "}";//"{" (<Literal> ",")* [<Literal>]"}";
+<digits>			::= {"0" .. "9"};
+<hexDigits>         ::= {"0" .. "9", "A" .. "F", "a" .. "f"};
+
+
+/************************************** Operators ***************************************/
+<InfixOperator>		::= "||" | "&&" | "|" | "^" | "&" | "==" | "!=" | "<<" | "<=" | "<"
+					| ">>" | ">=" | ">" | "+" | "-" | "*" | "/" | "%";
+<InfixExceptGT>		::= "||" | "&&" | "|" | "^" | "&" | "==" | "!=" | "<<" | "<=" | "<"
+					| ">>" | ">=" | "+" | "-" | "*" | "/" | "%";
+<AssignmentOperator>	::= "=" | "+=" | "-=" | "*=" | "/=" | "&=" | "|=" | "^=" | "%="
+					| "<<=" | ">>=";
+<PrefixOperator>	::= "++" | "--" | "!" | "~" | "+" | "-" | "&" | "*"
+					| "delete" | "sizeof";
+<PostfixOperator>	::= "++" | "--" | <Arguments> | "[" <expression> "]" | "." <identifier> | "->" <identifier>;
+
+<ptrToMember>		::= ".*" | "->*";
+
+// SZ C13051912. Changed to use <nodetailsType> instead of <fullType> for <casting> in order to avoid wrongly pickup context.
+//
+<casting>           ::= "(" <nodetailsType> ")";  
+
+<specialcasting>	::= ("static_cast" | "reinterpret_cast" | "dynamic_cast" | "const_cast" | "safe_cast")
+						"<" <fullType> ">"
+					| "__box" | "__try_cast";
+
+/************************************* Expressions **************************************/
+<expression>		::= <expr0> ("," <expr0>)*;
+<expr0>				::= ["throw"] <expr1>;
+<expr1>				::= <expr2> (<AssignmentOperator> <expr2>)*;
+<expr2>				::= <expr3> ["?" <expr3> ":" <expr3>];
+<expr3>				::= <expr4> (<InfixOperator> <expr2>)*;
+<expr3a>			::= <expr4> (<InfixExceptGT> <expr4>)*;
+<expr4>				::= <expr5> (<ptrToMember> <expr5>)*;
+// Because "sizeof" and casting are both prefix operators, a sizeof() needs
+// to be checked for before them.
+<expr5>				::= "sizeof" "(" <**codeEscape> ")"
+// Separated casting from prefix operators because a bracketed identifier
+// is always mistaken for a casting.
+					| (<PrefixOperator>* <casting>+)+ [<expr6>]
+					| (<PrefixOperator> | <casting>)* <expr6>;
+// SZ 825 : C07092098. C does not need special casting
+//<expr6>				::= <specialcasting> "(" <expr7> ")"
+//					| <expr7>;
+<expr6>				::= <expr7>;
+<expr7>				::= <expr8> <postfixOperator>*;
+<expr8>				::= "(" <expression> ")"
+					| <expr9>;
+					
+<expr9>				::= <Literal>
+					| <creator>
+					| <ident> 
+					;
+					
+					
+<ident>				::= <identifier> ;
+
+<creator>           ::= ["__gc" | "__nogc"] "new" | "gcnew" <fulltype> [<arguments>] [<ArrayLiteral>];
+
+/************************************* Misc Stuff ***************************************/
+<Arguments>	::= "(" [<expressionList>] ")";
+<expressionList>	::= <expr1> ("," <expr1>)*;
+
+// SZ 825 : C07092098 Modified
+//<extern:EXTERN>		::= <externKW> (<declarator> | <string> <namedExtern>);
+//<namedExtern>       ::= "{" <root> "}"
+//					| "{" <**codeEscape> "}"
+//					| <functionPointer> ";";
+<externKW>          ::= "extern" | "EXTERN_C";
+<extern>			::= <extern1> | <extern2>;
+<extern1>			::= <externKW> <string> "{" <fileScope>* "}";
+<extern2:EXTERN>	::= <externKW> (<declarator> | <string> <functionPointer> ";");
+
+
+/********************************* Visual C++ Support ***********************************/
+<vcClassMacro>	::= "DECLARE_DYNAMIC"				"(" <**> ")"
+				| "DECLARE_DYNCREATE"				"(" <**> ")"
+				| "DECLARE_MESSAGE_MAP"				"(" <**> ")"
+				| "DECLARE_OLECREATE"				"(" <**> ")"
+				| "DECLARE_DISPATCH_MAP"			"(" <**> ")"
+				| "DECLARE_INTERFACE_MAP"			"(" <**> ")"
+				| "DECLARE_DUAL_ERRORINFO"			"(" <**> ")"
+				| "DECLARE_SERIAL"					"(" <**> ")"
+				| "BEGIN_INTERFACE_PART"			"(" <**> ")"
+				| "END_INTERFACE_PART"				"(" <**> ")"
+				| "BEGIN_DUAL_INTERFACE_PART"		"(" <**> ")"
+				| "END_DUAL_INTERFACE_PART"			"(" <**> ")"
+				| "DECLARE_EVENTSINK_MAP"			"(" <**> ")"
+				;
+<vcFileMacro>	::= ("BEGIN_COLUMN_MAP"				"(" <**> ")") <*> ("END_COLUMN_MAP"				"(" <**> ")")
+				| ("BEGIN_COM_MAP"					"(" <**> ")") <*> ("END_COM_MAP"				"(" <**> ")")
+				| ("BEGIN_COUNTER_MAP"				"(" <**> ")") <*> ("END_COUNTER_MAP"			"(" <**> ")")
+				| ("BEGIN_EVENTSINK_MAP"			"(" <**> ")") <*> ("END_EVENTSINK_MAP"			"(" <**> ")")
+				| ("BEGIN_MESSAGE_MAP"				"(" <**> ")") <*> ("END_MESSAGE_MAP"			"(" <**> ")")
+				| ("BEGIN_MSG_MAP"					"(" <**> ")") <*> ("END_MSG_MAP"				"(" <**> ")")
+				| ("BEGIN_PARAM_MAP"				"(" <**> ")") <*> ("END_PARAM_MAP"				"(" <**> ")")
+				| ("BEGIN_PERF_MAP"					"(" <**> ")") <*> ("END_PERF_MAP"				"(" <**> ")")
+				| ("BEGIN_PROVIDER_COLUMN_MAP"		"(" <**> ")") <*> ("END_PROVIDER_COLUMN_MAP"	"(" <**> ")")
+				| ("BEGIN_REPLACEMENT_METHOD_MAP"	"(" <**> ")") <*> ("END_REPLACEMENT_METHOD_MAP"	"(" <**> ")")
+				| "IMPLEMENT_DYNCREATE"				"(" <**> ")"
+				| "BEGIN_DISPATCH_MAP"				"(" <**> ")"
+				| "BEGIN_INTERFACE_MAP"				"(" <**> ")"
+				| "END_DISPATCH_MAP"				"(" <**> ")"
+				| "END_INTERFACE_MAP"				"(" <**> ")"
+				| "DISP_PROPERTY_EX"				"(" <**> ")"
+				| "DISP_PROPERTY_EX_ID"				"(" <**> ")"
+				| "DISP_FUNCTION"					"(" <**> ")"
+				| "DISP_FUNCTION_ID"				"(" <**> ")"
+				| "INTERFACE_PART"					"(" <**> ")"
+				| "DUAL_ERRORINFO_PART"				"(" <**> ")"
+				| "IMPLEMENT_OLECREATE"				"(" <**> ")"
+				| "SINGLE_USE_IMPLEMENT_OLECREATE"	"(" <**> ")"
+				| "IMPLEMENT_DUAL_ERRORINFO"		"(" <**> ")"
+				| "IMPLEMENT_DYNAMIC"				"(" <**> ")"
+				| "IMPLEMENT_SERIAL"				"(" <**> ")"
+				| "DELEGATE_DUAL_INTERFACE"			"(" <**> ")"
+				| "EXTERN_PROCESS_LOCAL"			"(" <**> ")"
+				| "DECLARE_PERF_OBJECT"				"(" <**> ")"
+				| "DECLARE_PERF_OBJECT_EX"			"(" <**> ")"
+				| "DEFINE_OLEDB_TYPE_FUNCTION"		"(" <**> ")"
+				| "DECLARE_WND_CLASS_EX"			"(" <**> ")"
+				| "AFX_DATA"
+				| "AFX_INLINE"
+				| "AFX_EXPORT"
+				| "AFX_NOVTABLE"
+				| "AFX_EXT_CLASS"
+				| "__pascal"
+				| "_inline" | "__inline" | "__forceinline"
+				| "_cdecl" | "__cdecl" | "CDECL"
+				| "FASTCALL"
+				| "STDAPICALLTYPE"
+				| "STDMETHODCALLTYPE"
+				| "APIENTRY"
+				| "AFX_DEPRECATED"
+				| "AFXAPI" | "AFX_CDECL" | "WINAPI" | "PASCAL" | "__RPC_USER"
+				| "OUT_OF_LINE"
+				| "WINBASEAPI"
+				| "BEGIN_INTERFACE" |  "END_INTERFACE"
+				;
+<atlMacro>      ::= "ATL_NO_VTABLE"
+				| "ATLINLINE" | "ATL_NOINLINE" | "ATL_FORCEINLINE"
+				| "ATLAPI"
+				| "ATL_NO_VTABLE"
+				| "ATL_DEPRECATED"
+				| "VARIANT::*" | "C::*"
+				;
+
+
+/************************************ Method Bodies *************************************/
+
+// SZ
+/*
+<statement>			::= "return" <expression> ";"
+					| <ifStatement> ("else" <ifStatement>)* ["else" <body>]
+					| "while" "(" <expression> ")" <body>
+					| "for" "(" <**codeEscape> ")" <body>
+					| "try" <body> <catch>+ [<finally>]
+					| "switch" "(" <expression> ")" "{" <**codeEscape> "}"
+					| <field>
+					| [<expression>] ";"
+					;
+*/					
+<statement>			::= "return" <expression> ";"
+					| <ifStatement> ("else" <ifStatement>)* ["else" <body>]
+					| "while" "(" <expression> ")" <body>
+					| "do" <statement> "while" "(" <expression> ")" ";"        // SZ Added the do...while statement
+					// SZ changed : parsing the iteration condition
+					| "for" "(" [<expression>|<field>] ";" [<expression>] ";" [<expression>] ")" <body>  
+					| "try" <body> <catch>+ [<finally>]
+					| "switch" "(" <expression> ")" <statement>                // SZ : changed : for parsing the statement inside switch
+					| <field>
+					| [<expression>] ";"
+					// SZ Added the following statement
+					| <identifier> ":" <statement>
+					| "case" <expr3> ":" [<statement>]
+					| "default" ":" [<statement>]
+					| "goto" <identifier> ";"
+					| "continue" ";"
+					| "break" ";"
+					| <blockStatement> 
+          | <blockSkip>
+					;
+					
+// SZ : copy from Java_MBNF
+//<blockStatement>	::= "{" <**codeEscape> "}"; //"{" <statement>* "}";
+//<body>				::= <blockStatement>
+//					     | <statement>;
+<blockStatement>		::= "{" <statement>* "}";
+<body>          ::= <blockStatement> | <statement> | <blockSkip>;
+<blockSkip>		  ::= "{" <**codeEscape> "}" <dump_fail>;
+					
+					
+
+<ifStatement>		::= "if" "(" <expression> ")" <body>;
+<catch:CATCH>		::= "catch" <paramList> <body>;
+<finally:FINALLY>   ::= "finally" <body>;
+
+// SZ Added : define directive
+//
+// SZ 810 : C07051059 Modified to allow import #define method and complex attributes
+//
+// SJM 901:C11037540. Don't allow numbers as ids.
+<defineId> ::= {"0" .. "9"} <fail> | <>;
+<defineDirective>  ::= 
+		  "#" "define" [<defineId>] [";"] "\n"
+          | <defineMethod>  
+          | <defineField> 
+          ;
+<defineMethod:METHOD> ::= <defineMethodDecl> <*:CODE> "\n"
+		  ;
+// SZ C12111155. Modified to separate #define into Attribute(Object-like)/Opeartion(Function-like) correctly.
+//		According to ISO-ANSI-C-FDIS.1999 (and Wikipedia http://en.wikipedia.org/wiki/C_preprocessor):
+//		  The function-like macro declaration must not have any whitespace between the identifier and the first, opening, parenthesis
+//
+<defineMethodDecl:DECLARATION> ::= <"":QUALIFIER="#QUALIFIER#"> <"":STATIC="static"> <"":CONST="const"> 
+		  <defineLiteral> <defineMethodSignagure>
+		  ;
+// SZ C12111155. Modified to fully support function-like macro accorging to ANSI C Specification 'ISO-ANSI-C-FDIS.1999'
+<defineMethodSignagure>	::= <defineId> <" "> <fail> | <defineId> <"\t"> <fail>
+		  | <defineId:NAME> "(" [<defineMethodParamList>] ")"
+		  | <defineId:NAME> "(" <ellipsisParam> ")"
+		  | <defineId:NAME> "(" <defineMethodParamList> "," <ellipsisParam> ")"
+		  ;
+<defineMethodParamList> ::= <defineMethodParam> ("," <defineMethodParam>)*
+		  ;
+<ellipsisParam:PARAMETER>	::= <"...":TYPE>;	// SZ C12111155. Added.
+
+<defineMethodParam:PARAMETER> ::= <"":TYPE="void"> <defineId:NAME>
+		  ;
+<defineField>     ::=
+          <defineCharField>
+          | <defineStringField>
+          | <defineFloatField>
+          | <defineIntField>
+          | <defineGeneralField>
+          ;
+<defineLiteral:TAG> ::= "#" <"define":NAME>;
+
+// Define a General Field (no type)
+<defineGeneralField:FIELD> ::= 
+		  <"":STATIC="static"> <"":CONST="const"> <defineLiteral> <defineGeneralFieldEx>  
+		  ;
+<defineGeneralFieldEx:DECLARATOR> ::=
+		  <defineId:NAME> <defineGeneralFieldDef:DEFAULT> [";"] "\n"
+		  | <defineId:NAME> <*:DEFAULT> "\n"
+		  ;
+<defineGeneralFieldDef:IGNORE> ::= 
+		  <forwardDeclaration>
+		  | <functionPointer> 
+		  | <fullType> 
+		  | <operator> 
+		  | <expr1> 
+		  ;
+// Define string
+<defineStringField:FIELD>     ::=
+          <defineStringType> <"":STATIC="static"> <"":CONST="const"> <defineLiteral> 
+          <defineStringFieldEx:TYPE="char*"> [";"] "\n"
+          ;
+<defineStringType:TYPE> ::=
+          <"":NAME="char"> <"":REFERENCE="*">
+          ;
+<defineStringFieldEx:DECLARATOR>     ::=
+          <defineId:NAME> <StringLiteral:DEFAULT>
+          ;
+<defineStringLiteral> ::= (["L"] "\"" <*stringEscape> "\"")+ ;          
+
+// Define char
+<defineCharField:FIELD> ::=
+          <"":STATIC="static"> <"":CONST="const"> <defineLiteral> <defineCharFieldEx:TYPE="char"> [";"] "\n"
+          ;
+<defineCharFieldEx:DECLARATOR>     ::=
+          <defineId:NAME> <defineCharLiteral:DEFAULT>
+          ;
+<defineCharLiteral> ::= ["L"] "\'" <*stringEscape> "\'";
+                    
+// Define float
+<defineFloatField:FIELD>     ::=
+          <"":STATIC="static"> <"":CONST="const"> <defineLiteral> <defineFloatFieldEx:TYPE="float"> [";"] "\n"
+          ;
+<defineFloatFieldEx:DECLARATOR>     ::=
+          <defineId:NAME> <FloatingPointLiteral:DEFAULT>
+          ;
+          
+          
+// Define integer
+<defineIntField:FIELD>     ::= 
+          <"":STATIC="static"> <"":CONST="const"> <defineLiteral> <defineIntFieldEx:TYPE="int"> [";"] "\n"
+          ;
+<defineIntFieldEx:DECLARATOR>     ::=
+          <defineId:NAME> <IntegerLiteral:DEFAULT>
+          ;
+
+<defineIdList> ::= 
+          <defineId> ("," <defineId>)*
+          ;
+          
+// SZ Added : preprocessor Directive (except "#define ..." which would be <defineDirective>)
+<preprocessorDirective> ::= 
+          "#" <preprocessorLiteral> <*lineEscape> "\n" 
+          ;
+<preprocessorLiteral> ::= "if" | "ifdef" | "ifndef" | "elif" | "else" | "endif" | "undef"
+          | "include" | "error" | "line" | "import" | "pragma" | "using"
+          ;
+  

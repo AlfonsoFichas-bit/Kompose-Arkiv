@@ -1,0 +1,1093 @@
+#case sensitive
+
+#delimiter "\n"
+#delimiter "\r"
+#delimiter "\t"
+#delimiter " "
+#delimiter "~"
+#delimiter "!"
+#delimiter "%"
+#delimiter "^"
+#delimiter "&"
+#delimiter "*"
+#delimiter "("
+#delimiter ")"
+#delimiter "-"
+#delimiter "+"
+#delimiter "="
+#delimiter "{"
+#delimiter "["
+#delimiter "}"
+#delimiter "]"
+#delimiter ";"
+#delimiter ":"
+#delimiter "\\"
+#delimiter "\'"
+#delimiter "\""
+#delimiter ","
+// SJM 6.0 These are required as delimiters for .net 2.0 il.
+#delimiter "<"
+#delimiter ">"
+#delimiter "/"
+#delimiter "|"
+#delimiter "."
+
+// Valid in identifiers
+//#delimiter "_"
+//#delimiter "$"
+//#delimiter "@"
+//#delimiter "?"
+// Keep this as a delimiter anyway to remove the extensions from class names.
+#delimiter "`"
+
+#whitespace "\n"
+#whitespace "\r"
+#whitespace "\t"
+#whitespace " "
+
+<root>	::= <decls>;
+
+// Exclude rules
+<skip>	::= <comment:COMMENT>;
+	
+// Comment rules	 
+<comment>	::= "/*" <*> "*/" | ("//" <*> "\n")+;
+
+// General Rules - in alphabetical order
+
+<asmAttr>	::= "noappdomain" 
+	| "noprocess" 
+	| "nomachine" 
+	| "retargetable" 
+	;
+
+<assembly>	::= <assemblyHead> "{" <assemblyDecl>* "}"
+	;
+	
+<assemblyHead>	::= ".assembly" <asmAttr>* <ignoredName> 
+	;
+    
+<assemblyDecl>	::= ".hash" "algorithm" <int32> 
+	| <secDecl>
+	| <asmOrRefDecl>
+	;
+
+<assemblyRefDecl>	::= ".hash" "=" "(" <bytes> ")" 
+	| <asmOrRefDecl>
+	| ".publickeytoken" "=" "(" <bytes> ")" 
+	;
+
+<assemblyRefHead>	::= ".assembly" "extern" <asmAttr>* <ignoredName> ["as" <ignoredName>] 
+	;
+
+<asmOrRefDecl>	::= ".publickey" "=" "(" <bytes> ")" 
+	| ".ver" <int32> ":" <int32> ":" <int32> ":" <int32> 
+	| ".locale" <compQstring> 
+	| ".locale" "=" "(" <bytes> ")" 
+	| <customAttrDecls>
+	;
+
+/*EMPTY*/
+<atOpt>	::= "at" <id>
+	;
+
+<attributeValue:IGNORE>	::= <customType> ["=" "(" <bytes> ")"]
+	| <customType> ["=" <compQstring>]
+	;
+
+<bounds1>	::= <bounds1prime>* <bound> 
+	;
+	
+<bounds1prime>	::= <bound> ","
+	;   
+                            
+<bound>	::= "..." 
+	| <int32> ["..." [<int32>]]    
+	;
+	
+<bytearrayhead>	::= "bytearray" "(" 
+	;
+
+<bytes>	::= <HEXBYTE>*
+	;
+
+<caValue>	::= <truefalse> 
+	| <int32> 
+	| "int32" "(" <int32> ")" 
+	| <compQstring> 
+	| <className> "(" "int8" ":" <int32> ")" 
+	| <className> "(" "int16" ":" <int32> ")" 
+	| <className> "(" "int32" ":" <int32> ")" 
+	| <className> "(" <int32> ")" 
+	;
+
+//AJK_2005_03_22: Disabled mapping of custom attributes.  To re-enable, add the TAG attribute to the rule<customAttrDecls:TAG>	
+<customAttrDecls>	::= <"":NAME="Attribute"> <customAttrDecl>+  
+	;
+	
+<catchClause>	::= "catch" <className> 
+	;
+
+<callConv>	::= <callConvHead>* [<callKind>]
+	| [<callKind>] 
+	;
+	
+<callConvHead>	::= "instance" 
+	|   "explicit" 
+	;
+
+<callKind>	::= "default"
+	|   "vararg" 
+	|   "unmanaged" "cdecl" 
+	|   "unmanaged" "stdcall" 
+	|   "unmanaged" "thiscall" 
+	|   "unmanaged" "fastcall" 
+	;
+                        
+<classAttr>	::= <"public":SCOPE>
+	| <"private":SCOPE>
+	// SJM. Not sure what this nested is for, but I'll just ignore it for now.
+	| "nested" <"public":SCOPE>
+	| "nested" <"private":SCOPE>
+	| "nested" <"family":SCOPE="Protected">
+	| "nested" <"assembly":SCOPE="Package">
+	| "nested" "famandassem" // No UML term for this scope.
+	| "nested" "famorassem" // No UML term for this scope.
+	| "value"
+	| "enum"
+	//| <"interface":INTERFACE>  //AJK Moved to <interfaceDecl>
+	| <"sealed":CONST>
+	| <"abstract":ABSTRACT>
+	| "auto"
+	| "sequential"
+	| "explicit"
+	| "ansi"
+	| "unicode"
+	| "autochar"
+	| "import"
+	| "serializable"
+	| "beforefieldinit"
+	| "specialname"
+	| "rtspecialname"
+	| "extern"
+	| "forwarder" 		//MNM_900_F10071134 - Added for 4.0 support
+	;
+
+<classDecl:CLASS>	::= <classHead> "{" [<classScopeDecls>] "}"
+	;
+
+<classHead:DECLARATION>	::=  ".class" <classAttr>* <classNameDecl> [<classgenericReference>] [<extendsClause>] [<implClause>]
+	;
+	
+<classImplement:PARENT>	::= <"":TYPE="Implements"> ["class"] <className>
+	;
+	
+<className>	::= "["  [".module"] <moduleName> "]" <slashedName:NAME> [<classgenericReference>]
+	| <slashedName:NAME> [<classgenericReference>]
+	;
+
+<classGenericReference>	::= [<classNameExt>] <genericReference>
+	;
+
+<classNameExt>	::= "`" {"0" .. "9"}
+	;
+
+<genericReference:TEMPLATE>	::= "<" <genericParms>  ">"
+	| "<" <genericArgs>  ">"
+	| "<" <**codeEscape> ">"
+	;
+
+<genericParms>	::= <genericParam> ("," <genericparam>)*
+	;
+
+<genericArgs>	::= [<genericArgument> ("," <genericArgument>)*]
+	;
+
+<genericParam:PARAMETER>	::= <genericParamType:TYPE> <genericParamName:NAME>
+	;
+
+<genericParamName>	::= <id>
+	;
+
+<genericArgument:IGNORE>	::= <parameterType>
+	;
+
+<genericParamType:IGNORE>	::= ["class"] [".ctor"] ["(" ["class"] <classname> ")"]
+	;
+
+<genericType>		::= ("!")+ <id> <type_containers> <reftype_modifiers>*
+	;
+
+<classNameDecl:NAME>	::=  <SlashedNameDecl:NAME>
+	| <qualifiedName2>
+	| <id:NAME>
+	;
+	
+<classNames>	::= <classNamesPrime>* <className>
+	;
+	
+<classNamesPrime>	::= <className> ","
+	;
+
+<classParent:PARENT>	::= ["class"] <className>
+	;
+	
+<classScopeDecl>	::= <interfaceDecl>
+	|   <methodDecl>
+	|   <classDecl>
+	|   <fieldDecl>
+	|   <event>
+	|   <propertyDecl>
+	|   <dataDecl>
+	|   <secDecl>
+	|   <extSourceSpec>
+	|   <customAttrDecls>
+	|   ".size" <int32> 
+	|   ".pack" <int32> 
+	|   ".export" <comtAttr>* <ignoredName> "{" <comtypeDecl>* "}" 
+	|   ".override" <typeSpec> "::" <methodName> [<genericReference>] "with" <callConv> <type> <typeSpec> "::" <methodName> [<genericReference>] "(" [<sigArgs0>] ")" 
+	| 	<assemblyRefHead>	//MNM_900_F10071134 - Added for 4.0 support
+	;
+	
+<classScopeDecls:BODY>	::=  <classScopeDecl>*
+	;
+
+<comtAttr>	::= "private" 
+	| "public" 
+	| "nested" "public" 
+	| "nested" "private" 
+	| "nested" "family" 
+	| "nested" "assembly" 
+	| "nested" "famandassem" 
+	| "nested" "famorassem" 
+	;
+
+<comtypeDecl>	::= ".file" <fileName> 
+	| ".class" "extern" <fileName> 
+	| ".class"  <int32> 
+	| <customAttrDecls>
+	;
+
+<compQstring>	::= <stringLiteral> ("+" <stringLiteral>)*
+	;
+	
+<constructorHead>	::= <"":STEREOTYPE="CONSTRUCTOR"> ".method" <methAttr>* [<callConv>] <paramAttr>* <type> ["marshal" "(" [<nativeType>] ")"] ".ctor" "(" [<sigArgs0>] ")" <implAttr>*
+	;
+	
+<customAttrDecl>	::= ".custom" ["(" <ownerType> ")"] <attributeValue:VALUE>
+	; 
+	
+<customType>	::= <callConv> <type> [<typeSpec> "::"] ".ctor" "(" [<sigArgs0>] ")" 
+	;
+	
+<dataDecl>	::= <ddHead> <ddBody>
+	;
+
+<ddBody>	::= "{" (<ddItem> ",")* <ddItem>* "}"
+	| <ddItem>
+	;
+	
+<ddHead>	::= ".data" ["tls" | "cil"] [<id> "="] 
+	;
+
+<ddItem>	 ::= "char" "*" "(" <compQstring> ")" 
+	| "&" "(" <id> ")" 
+	| <bytearrayhead> <bytes> ")" 
+	| "float32" "(" <float64> ")" [<ddItemCount>]
+	| "float64" "(" <float64> ")" [<ddItemCount>] 
+	| "int64" "(" <int64> ")" [<ddItemCount>]  
+	| "int32" "(" <int32> ")" [<ddItemCount>]  
+	| "int16" "(" <int32> ")" [<ddItemCount>] 
+	| "int8" "(" <int32> ")" [<ddItemCount>] 
+	| "float32" [<ddItemCount>] 
+	| "float64" [<ddItemCount>] 
+	| "int64" [<ddItemCount>]  
+	| "int32" [<ddItemCount>]  
+	| "int16" [<ddItemCount>] 
+	| "int8" [<ddItemCount>] 
+	;
+
+/*empty*/
+<ddItemCount>	::= "[" <int32> "]" 
+	;
+	
+<decls>	::= <decl>*
+	;	 
+
+<decl>	::= <forwardDecl>
+	|   <interfaceDecl>
+	|   <nameSpaceDecl>
+	|   <garbageClassDecl>
+	|   <classDecl>
+	|   <methodDecl>
+	|   <fieldDecl>
+	|   <dataDecl>
+	|   <vtableDecl>
+	|   <moduleDecl>
+	|   <fileDecl>
+	|   <assembly>
+	|   <assemblyRefHead> "{" <assemblyRefDecl>* "}" 
+	|   <vtfixupDecl>
+	|   <extSourceSpec>
+	|   ".class" "extern" <comtAttr>* <ignoredName> "{" <comtypeDecl>* "}" 
+	|   ".mresource" <manresAttr>* <ignoredName> "{" <manifestResDecl>* "}" 
+	|   <secDecl>
+	|   <customAttrDecls>
+	|   <languageDecl>
+	|   ".mscorlib"
+	|   ".subsystem" <int32>	
+	|   ".corflags" <int32>	
+	|   ".imagebase" <int64>
+	|   ".stackreserve" <int64>	// SJM. Added for decompilations by 2.0 framework.
+	;
+	
+<destructorHead>	::= <"":STEREOTYPE="DESTRUCTOR"> ".method" <methAttr>* [<callConv>] <paramAttr>* <type> ["marshal" "(" [<nativeType>] ")"] ".dtor" "(" [<sigArgs0>] ")" <implAttr>*; 
+	
+<event:DECLARATION>	::= //<eventHead> "{" [<eventScopeDecls>] "}"
+	<eventHead> "{" <**methodSkip> "}"
+	;
+
+<eventAttr>	::=  "rtspecialname" 
+	|    "specialname"
+	;
+
+<eventDecl:EVENT>	::= ".addon" <callConv> <type> [<typeSpec>] ["::"] <methodName> [<genericReference>] "(" [<sigArgs0>] ")" 
+	| ".removeon" <callConv> <type> [<typeSpec>] ["::"] <methodName> [<genericReference>] "(" [<sigArgs0>] ")" 
+	| ".fire" <callConv> <type> [<typeSpec>] ["::"] <methodName> [<genericReference>] "(" [<sigArgs0>] ")" 
+	| ".other" <callConv> <type> [<typeSpec>] "::" <methodName> [<genericReference>] "(" [<sigArgs0>] ")" 
+	| <extSourceSpec>
+	| <customAttrDecls>
+	;
+  
+<eventHead>	::= ".event" <eventAttr>* [<typeSpec>] <qualifiedName2>
+	;
+
+<eventScopeDecls>	::= <eventDecl>*
+	;
+	
+<extendsClause>	::= "extends" <classParent>
+	;
+
+//<extendsEnumClause> ::= "extends" "System.Enum"
+//	;
+
+<extSourceSpec>	::= ".line" <int32> <SQSTRING> 
+	| ".line" <int32> 
+	| ".line" <int32> ":" <int32> <SQSTRING> 
+	| ".line" <int32> ":" <int32> 
+	//| <P_LINE> <int32> <QSTRING> //AJK: Unable to find what P_LINE refers to.  Will leave it out for now.
+	;
+	
+<faultClause>	::= "fault" 
+	;
+	
+<fieldAttr>	::= <"static":STATIC> 
+	| <"public":SCOPE> 
+	| <"private":SCOPE> 
+	| <"family":SCOPE="Protected">
+	| <"assembly":SCOPE="Package">
+	| "famandassem" // No UML term for this scope.
+	| "famorassem" // No UML term for this scope.
+	| "initonly" 
+	| "rtspecialname"  
+	| "specialname" 
+	| "marshal" "(" [<nativeType>] ")" 
+	| "privatescope" 
+	| "literal" 
+	| "notserialized"
+	;
+
+<fieldDecl:FIELD>	::= ".field" [<repeatOpt>] <fieldAttr>* <type>
+						(
+						    // SJM 789. Created this separation in order to prevent regression
+						    // bugs where allowing a qualified name as the field
+						    // name would chew the start of a following token.
+							<qualifiedName> (<atOpt> [<initOpt>] | <initOpt>)
+							| <fieldName:NAME> [<atOpt>] [<initOpt>]
+						)
+	;
+
+	
+<fieldName>	::= <qstring>
+	| <id>
+	;
+
+<fieldInit>	::= "float32" "(" <float64> ")" 
+	| "float64" "(" <float64> ")" 
+	| "float32" "(" <int64> ")" 
+	| "float64" "(" <int64> ")" 
+	| "int64" "(" <int64> ")"  
+	| "int32" "(" <int64> ")" 
+	| "int16" "(" <int64> ")" 
+	| "char" "(" <int64> ")" 
+	| "int8" "(" <int64> ")" 
+	| "uint64" "(" <int64> ")"  
+	| "uint32" "(" <int64> ")" 
+	| "uint16" "(" <int64> ")" 
+	| "uint8" "(" <int64> ")" 
+	| "bool" "(" <truefalse> ")" 
+	| <compQstring> 
+	| <bytearrayhead> <bytes> ")"
+	;
+	
+<fileAttr>	::= "nometadata" 
+	;
+
+<fileEntry>	::= ".entrypoint" 
+	;
+
+<fileDecl>	::= ".file" "alignment" <int32>
+	|   ".file" <fileAttr>* <fileName> [<fileEntry>] [".hash" "=" "("  <bytes> ")" [<fileEntry>]] 
+	;
+
+<fileName>	::= <id> (".hash" <fail> | "." <id>)*
+	; 
+	
+<filterClause>	::= <filterHead> <scopeBlock> 
+	| <filterHead> <int32> 
+	| <filterHead> <id> 
+	;
+
+<filterHead>	::= "filter"  
+	;
+
+<finallyClause>	::= "finally" 
+	;
+	
+<forwardDecl>	::= <interfaceHead> "{" <forwardDecl>* "}"
+	| <classHead> "{" <forwardDecl>* "}"
+	;
+
+<garbageClassDecl:IGNORE>	::= <garbageClassHead> "{" [<classScopeDecls>] "}"
+	;
+	
+//Ignore class names that are wrapped in apostraphes.
+<garbageClassHead>	::=  ".class" <classAttr>* <QSTRING> [<extendsClause>] [<implClause>]
+	;
+	
+<handlerBlock>	::= <scopeBlock>                  
+	| "handler" <id> "to" <id> 
+	| "handler" <int32> "to" <int32> 
+	;
+
+<id>	::= <>
+	| <SQSTRING>;
+	
+<ignoredName>	::= <name_part> ("." <name_part>)* [<classNameExt>]
+	;
+
+<ignored_type_modifiers:IGNORE>	::= "pinned" ["*"]
+	| "modreq" "(" <className> ")" ["*"]
+	| "modopt" "(" <className> ")" ["*"]
+	;  
+	
+<implAttr>	::= "native" 
+	| "cil" 
+	| "optil" 
+	| "managed" 
+	| "unmanaged" 
+	| "forwardref" 
+	| "preservesig" 
+	| "runtime" 
+	| "internalcall" 
+	| "synchronized" 
+	| "noinlining"
+	;
+	
+<implClause>	::= "implements" <classImplement> ("," <classImplement>)*
+	;
+
+
+/*EMPTY*/
+<initOpt>	::= "=" <fieldInit>
+	;
+
+/* Instructions are skipped at this stage - AJK
+<instr>	::= <instrHead> <*> "\n"
+	/*<instrHead> [<callConv>] <type> <typeSpec> "::" <methodName> [<genericReference>] "(" [<sigArgs0>] ")" 
+	| <instrHead> [<callConv>] <type> <methodName> [<genericReference>] "(" [<sigArgs0>] ")" 
+	| <instrHead> [<callConv>] <type> "(" [<sigArgs0>] ")" 
+	| <instrHead> <ownerType> 
+	| <instrHead> [<type> <typeSpec> "::"] [<id>] 
+	| <instrHead> <int32> 
+	| <instrHead> <int64> 
+	| <instrHead> <float64> 
+	| <instrHead> <int16s>
+	| <instrHead> "(" <bytes> ")" 
+	| <instrHead> <compQstring> 
+	| <instrHead> <bytearrayhead> <bytes> ")" 
+	| <instrHead> "(" [<labels>] ")" 
+	| <instrHead> <id> 
+	| <instrHead>  
+	;
+	
+<instrHead>	::= {{"I" "L" "_" ({"a" .. "z", "A" .. "Z", "0" .. "9", "_"})+ }} ":"  <instrOp>
+	;
+	
+<instrOp>	::= (<> ".")* <>
+	;	
+*/
+
+
+	
+
+<interfaceDecl:INTERFACE>	::= <interfaceHead> "{" <classScopeDecls> "}"
+	;	
+
+<interfaceHead:DECLARATION>	::= ".class" <classAttr>* <"interface":STEREOTYPE> <classAttr>* <classNameDecl> [<classGenericReference>] [<extendsClause>] [<implClause>]
+	;
+	
+/* EMPTY */
+<labels>	::= <labelsPrime>* <labelsPart>
+	;
+	
+<labelsPrime>	::= <labelsPart> ","
+	;
+
+<labelsPart>	::= <id>
+	| <int32>
+	;
+	
+<languageDecl>	::= ".language" [[<SQSTRING> ","] <SQSTRING> ","] <SQSTRING>
+	; 
+
+<localsHead>	::= ".locals"
+	;
+
+<manifestResDecl>	::= ".file" <fileName> "at" <int32> 
+	| ".assembly" "extern" <fileName> 
+	| <customAttrDecls>
+	;
+
+<manresAttr>	::= "public" 
+	| "private" 
+	;
+
+<marshalClause>	::= "marshal" "(" [<nativeType>] ")"
+	;
+
+<memberRef>	::= "method" <callConv> <type> <typeSpec> "::" <methodName:NAME> [<genericReference>] "(" [<sigArgs0>] ")" 
+	| "method" <callConv> <type> <methodName:NAME> [<genericReference>] "(" [<sigArgs0>] ")" 
+	| "field" <type> <typeSpec> "::" <id:NAME> 
+	| "field" <type> <id:NAME> 
+	;
+	
+<methAttr>	::= <"static":STATIC> 
+	| <"public":SCOPE> 
+	| <"private":SCOPE>
+	| <"family":SCOPE="Protected">
+	| <"assembly":SCOPE="Package">
+	| "famandassem" // No UML term for this scope.
+	| "famorassem" // No UML term for this scope.
+	| <"final":CONST> 
+	// SJM 810:C06120323. Special handling in the mapper to ignore methods exposed by a property.
+	| <"specialname":ILSPECIALNAME>
+	| <"virtual":VIRTUAL> 
+	| <"abstract":ABSTRACT>
+	| <"private":SCOPE> 
+	| "hidebysig" 
+	| "newslot" 
+	| "strict" 
+	| "rtspecialname" 
+	| "unmanagedexp" 
+	| "reqsecobj" 
+	| "pinvokeimpl" "(" [<compQstring> ["as" <compQstring>]] <pinvAttr>* ")" 
+	;
+
+<methodDecl:METHOD>	::= //<methodHead> "{" <methodScopeDecl>* "}" [";"]
+	<normalmethodHead> "{" <**methodSkip> "}" [";"]
+	;
+<methodSkip>	::= <comment> | <string>;
+	
+<methodDecls>	::= <methodScopeDecl>*
+	;
+
+<specialMethodName> ::= <".ctor":STEREOTYPE="CONSTRUCTOR">
+					| <".cctor":STEREOTYPE="CONSTRUCTOR">
+					| <".ccstor":STEREOTYPE="CONSTRUCTOR"> <"":STATIC>
+					| <qualifiedName:NAME>;
+
+<methodName>	::= ".ctor" 
+	| ".cctor" 
+	| <qualifiedName>
+	;
+
+<moduleDecl>	::= ".module" <*> "\n"  //["extern"] <fileName>
+	;
+
+<moduleName:IGNORE>	::= <className>
+	;	
+	
+<methodScopeDecl>	::= <customAttrDecls> //Attribute Declaration
+	|  <sehBlock>
+	|  "." <*> "\n"
+	|  "+" <*> "\n"
+	|  <sigArgs0> <*> "\n"
+	|  <> <*> "\n"
+	//| ".param" "[" <int32> "]" <initOpt>  //May need this one for initial values
+	//| ".emitbyte" <int32> 
+	//| <sehBlock> 
+	//| ".maxstack" <int32> 
+	//| <localsHead> "(" <sigArgs0> ")" 
+	//| <localsHead> "init" "(" <sigArgs0> ")" 
+	//| ".entrypoint" 
+	//| ".zeroinit" 
+	//| <dataDecl>
+	//| <instr>
+	//| <id> ":" 
+	//| <secDecl>
+	//| <extSourceSpec>
+	//| <languageDecl>
+	//| ".export" "[" <int32> "]"	
+	//| ".export" "[" <int32> "]" "as" <id>	
+	//| ".vtentry" <int32> ":" <int32> 
+	//| ".override" <typeSpec> "::" <methodName> 
+	;
+	
+<name_part>	::= <id>
+		| <QSTRING>;
+	
+<nameSpaceDecl:PACKAGE>	::= ".namespace" <nameSpaceName> "{" <decls> "}"
+	;
+
+<nameSpaceName:NAME>	::= <nameSpacePart:NAMEPART> ("." <nameSpacePart:NAMEPART>)*
+	;
+
+<nameSpacePart>	::= <>
+	;
+
+<nameValPairs>	::= (<nameValPair> ",")* <nameValPair>
+	;
+
+<nameValPair>	::= <compQstring> "=" <caValue> 
+	;
+	
+/* EMPTY */ 
+<nativeType>	::= [<nativeTypeHead>] <nativeTypeTail>*
+ 	;
+
+<nativeTypeHead>	::= "custom" "(" <compQstring> "," <compQstring> "," <compQstring> "," <compQstring> ")" 
+	| "custom" "(" <compQstring> "," <compQstring> ")" 
+	| "fixed" "sysstring" "[" <int32> "]" 
+	| "fixed" "array" "[" <int32> "]" 
+	| "currency" 
+	| "syschar" 
+	| "void" 
+	| "bool" 
+	| "int8" 
+	| "int16" 
+	| "int32" 
+	| "int64" 
+	| "float32" 
+	| "float64" 
+	| "error" 
+	| "unsigned" "int8" 
+	| "unsigned" "int16" 
+	| "unsigned" "int32" 
+	| "unsigned" "int64" 
+	| "decimal" 
+	| "date" 
+	| "bstr" 
+	| "lpstr" 
+	| "lpwstr" 
+	| "lptstr" 
+	| "objectref" 
+	| "iunknown" ["(" <**codeEscape> ")"]	//MNM_900_F10071134
+	| "idispatch" 
+	| "struct" 
+	| "interface" ["(" <**codeEscape> ")"]
+	| "safearray" [<variantType> ["," <compQstring>]] 
+	| "int" 
+	| "unsigned" "int" 
+	| "nested" "struct" 
+	| "byvalstr" 
+	| "ansi" "bstr" 
+	| "tbstr" 
+	| "variant" "bool"
+	| "variant"
+	| "method" 
+	| "as" "any" 
+	| "lpstruct"
+	| "uint"
+	;
+	
+
+<nativeTypeTail>	::= "\*" 
+	| "[" "]" 
+	| "[" <int32> "]" 
+	| "[" <int32> "+" <int32> "]" 
+	| "[" "+" <int32> "]"
+	;
+
+<normalMethodHead:DECLARATION>	::= ".method" <methAttr>* [<callConv>] <paramAttr>* <type> ["marshal" "(" [<nativeType>] ")"] <specialmethodname> [<genericReference>] "(" [<sigArgs0>] ")" <implAttr>*;
+
+<ownerType:IGNORE>	::= <typeSpec> 
+	| <memberRef>
+	;
+	
+<paramAttr>	::= "[" "in" "]" 
+	| "[" "out" "]" 
+	| "[" "opt" "]" 
+	| "[" <int32> "]"
+	;
+
+// SJM 802:C06120310. Corrected definition of strings.
+<parameterName>	::= <id>
+	;
+
+<parametertype:TYPE>	::= "method" <callConv> <type_def> /*"*"*/ "(" [<sigArgs0:SIGNATURE_ARGS>] ")" [<type_def>] (<reftype_modifiers>|<ignored_type_modifiers>)*
+	| <parameter_type_def> (<reftype_modifiers>|<ignored_type_modifiers>)*
+	;
+
+<parameter_type_def>	::=  <type_head_without_classes_but_with_redefines> [<type_containers:ARRAY>]
+	|	<type_head_without_classes:NAME> [<type_containers:ARRAY>]
+	|	<type_head_with_classes> [<type_containers:ARRAY>]
+	|	<genericType>
+	;
+
+<pinvAttr>	::= "nomangle" 
+	| "ansi" 
+	| "unicode" 
+	| "autochar" 
+	| "lasterr" 
+	| "winapi" 
+	| "cdecl" 
+	| "stdcall" 
+	| "thiscall" 
+	| "fastcall" 
+	| "bestfit" ":" "on" 
+	| "bestfit" ":" "off" 
+	| "charmaperror" ":" "on" 
+	| "charmaperror" ":" "off"
+	;
+
+<propAtts>  ::= <propAttr>* <propStatic> <propAttr>*;
+<propAttr>	::= "rtspecialname" 
+	|   "specialname"
+	;
+
+<propertyDecl:METHOD>	::=  <propHead> "{" <**methodSkip> "}"
+	; 
+
+<propHead:DECLARATION>	::= <".property":STEREOTYPE="property"> <propAtts> <callConv> <type> <methodName:NAME> [<genericReference>] "(" [<sigArgs0>] ")" [<initOpt>]
+	;
+
+<propStatic>    ::= "instance" | <"":STATIC>;
+	
+<propGetter:IGNORE>	::= ".get" <callConv> <type> <typeSpec> "::" <methodName> [<genericReference>] "(" [<sigArgs0>] ")" 
+	| ".get" <callConv> <type> <methodName> [<genericReference>] "(" <sigArgs0> ")" 
+	;
+	
+<propNotGetter>	::= <propOther> | <propSetter> | <customAttrDecls>
+	;
+	
+<propNotSetter>	::= <propOther> | <propGetter> | <customAttrDecls>
+	;
+	
+<propOther:IGNORE>	::= ".other" <callConv> <type> <typeSpec> "::" <methodName> [<genericReference>] "(" [<sigArgs0>] ")" 
+	| ".other" <callConv> <type> <methodName> [<genericReference>] "(" [<sigArgs0>] ")"
+	| <extSourceSpec>
+	| <languageDecl>
+	//| <customAttrDecls>
+	; 
+
+<propScopeDecl>	::=  <customAttrDecls>
+	|  <propOther>
+	|  <propReadWrite>  //Consumes all <propScopeDecls> if both propGetter and propSetter are present
+	|  <propReadOnly>
+	|  <propWriteOnly>
+	;
+
+<propReadOnly:TAG>	::= <propGetter>+ <"":NAME="readonly">
+	;
+	
+<propReadWrite:IGNORE>  ::= <propSetter> <propNotGetter>* <propGetter>+ <propScopeDecl>*
+	| <propGetter> <propNotSetter>* <propSetter>+ <propScopeDecl>*
+	;
+
+<propScopeDecls>	::= <propScopeDecl>*
+	;
+
+<propSetter:IGNORE>	::= ".set" <callConv> <type> <typeSpec> "::" <methodName> [<genericReference>] "(" [<sigArgs0>] ")" 
+	| ".set" <callConv> <type> <methodName> [<genericReference>] "(" [<sigArgs0>] ")"
+	; 
+
+<propWriteOnly:TAG>	::= <propSetter>+ <"":NAME="writeonly">
+	;
+	
+<qualifiedName>	::= <hiddenWorkingsOfQualifiedName:NAME>
+	;
+
+//MNM_900_F10071134 - Added classNameExt
+<qualifiedName2>	::= <name_part:NAMEPART> ("." <name_part:NAMEPART>)*[<classNameExt>]
+	;
+
+<hiddenWorkingsOfQualifiedName> ::= <name_part> ("." <name_part>)*
+	; 
+
+<reftype_modifiers> ::= <"&":CONTAINMENT="reference"> 
+	| <"*":CONTAINMENT="reference">
+	;
+
+/*EMPTY*/
+<repeatOpt>	::= "[" <int32> "]"
+	;
+
+<scopeBlock>	::= "{" <**codeEscape> "}" //"{" <methodScopeDecl>* "}"
+	;
+
+<secDecl>	::= ".permission" <secAction> <typeSpec> ["(" <nameValPairs> ")"] 
+	|   ".permissionset" <secAction> "=" <permissionsetval>
+	// SJM 829:C08032881. Added this syntax for support of Mono.
+	|   ".permissionset" <secAction> <string> ("+" <string>)*
+	;
+	
+<permissionsetval> ::= "(" <bytes> ")" 
+	| "{" <**codeEscape> "}"
+	;
+
+<secAction>	::= "request" 
+	| "demand" 
+	| "assert" 
+	| "deny" 
+	| "permitonly" 
+	| "linkcheck" 
+	| "inheritcheck" 
+	| "reqmin" 
+	| "reqopt" 
+	| "reqrefuse" 
+	| "prejitgrant" 
+	| "prejitdeny" 
+	| "noncasdemand" 
+	| "noncaslinkdemand" 
+	| "noncasinheritance" 
+	;
+	
+<sehBlock>	::= <tryBlock> <sehClauses>
+	;
+
+<sehClause>	::= <catchClause> <handlerBlock> 
+	| <filterClause> <handlerBlock> 
+	| <finallyClause> <handlerBlock> 
+	| <faultClause> <handlerBlock>
+	;
+	
+<sehClauses>	::= <sehClause>+
+	;
+	
+//AJK: Added optional to <nativetype> & <id>
+<sigArg:PARAMETER>	::= <"..."> 
+	| <paramAttr>* <parametertype> [<marshalClause>] [<parameterName>]
+	;
+
+//May be empty
+<sigArgs0>	::= (<sigArg> ",")* <sigArg>
+	;
+	
+<slashedNameDecl>	 ::= <slashedName_prime>+ <ignoredName>
+	;
+	
+<slashedName>	 ::= <slashedName_prime>* <ignoredName>
+	;
+
+<slashedName_prime>	::= <ignoredName> "/"
+	;
+
+<tryBlock>	::= ".try" <scopeBlock> 
+	| ".try" <int32> "to" <int32>
+	| ".try" <id> "to" <id>
+	;
+
+// SJM Removed looking for * because type_def rule always consumed it.
+<type:TYPE>	::= "method" <callConv> <type_def> /*"*"*/ "(" [<sigArgs0:SIGNATURE_ARGS>] ")" [<type_def>] (<reftype_modifiers>|<ignored_type_modifiers>)*
+	|<type_def> 
+	;
+
+//MNM_900_F10071134 - facilitate genericTypes to have type modifiers	
+<type_def>	::=  (<type_head_without_classes_but_with_redefines> 
+	|	<type_head_without_classes:NAME> 
+	|	<type_head_with_classes> 
+	|	<genericType>)[<type_containers:CONTAINER>] (<reftype_modifiers>|<ignored_type_modifiers>)*
+	;
+	
+<type_head_with_classes> ::= "class" <className>
+	| "value" "class" <className>  
+	| "valuetype" <className>
+	;  
+	 
+<type_head_without_classes:IGNORE>	::=  <type_head_prime> 
+	;
+	
+<type_head_without_classes_but_with_redefines>	::= <type_head_prime_redefines> <reftype_modifiers>*
+	;
+
+<type_head_prime>	::=	"object" 
+	| "string"  
+	/* uncomment when and if this type is supported by the Runtime
+	| type "value" "[" int32 "]" 
+	*/
+	| "!" <int32> 
+	| "typedref" 
+	| "char" 
+	| "void" 
+	| "bool" 
+	//| "int8"
+	//| "int16" 
+	//| "int32" 
+	//| "int64" 
+	//| "float32"
+	//| "float64" 
+	| "uint8"
+	| "uint16"
+	| "uint32"
+	| "uint64"
+	| "native" "int"
+	| "native" "unsigned" "int"
+	| "native" "uint"
+	| "native" "float"
+	;
+	
+<type_head_prime_redefines>	::= <"int8":NAME = "int">
+	| <"int16":NAME = "int"> 
+	| <"int32":NAME = "int"> 
+	| <"int64":NAME = "int"> 
+	| <"float32":NAME = "float"> 
+	| <"float64":NAME = "float"> 
+	| "unsigned" <"int8":NAME = "unsigned int"> 
+	| "unsigned" <"int16":NAME = "unsigned int"> 
+	| "unsigned" <"int32":NAME = "unsigned int"> 
+	| "unsigned" <"int64":NAME = "unsigned int">
+	;
+
+<type_containers>	::= <type_container>*
+	;
+	
+<type_container>	::= "[" [<bounds1>] "]"  
+	;
+
+<typeSpec>	::= <type> 
+	| <className>
+	;
+
+
+<variantType>	::= <variantTypeHead> <variantTypeTail>*
+	;
+
+
+<variantTypeHead>	::= "null" 
+	| "variant" 
+	| "currency" 
+	| "void" 
+	| "bool" 
+	| "int8" 
+	| "int16" 
+	| "int32" 
+	| "int64" 
+	| "float32"
+	| "float64" 
+	| "unsigned" "int8" 
+	| "unsigned" "int16" 
+	| "unsigned" "int32" 
+	| "unsigned" "int64" 
+	| "*" 
+	| "decimal" 
+	| "date" 
+	| "bstr" 
+	| "lpstr" 
+	| "lpwstr" 
+	| "iunknown" 
+	| "idispatch" 
+	| "safearray" 
+	| "int" 
+	| "unsigned" "int" 
+	| "error" 
+	| "hresult" 
+	| "carray" 
+	| "userdefined" 
+	| "record" 
+	| "filetime" 
+	| "blob" 
+	| "stream" 
+	| "storage" 
+	| "streamed_object" 
+	| "stored_object" 
+	| "blob_object" 
+	| "cf" 
+	| "clsid"
+	| "uint"
+	;
+	
+<variantTypeTail>	::= "[" "]" 
+	| "vector" 
+	| "&" 
+	;
+
+<vtableDecl>	::= ".vtable" "=" "(" <bytes> ")"
+	;
+
+<vtfixupDecl>	::= ".vtfixup" "[" <int32> "]" <vtfixupAttr>* "at" <id>
+	;
+
+<vtfixupAttr>	::= "int32" 
+	| "int64" 
+	| "fromunmanaged" 
+	| "retainappdomain" 
+	| "callmostderived"
+	;
+
+/************************************** .Net Lexical Tokens **************************/
+<float32>	::= <FloatingPointLiteral>;
+<float64>	::= <FloatingPointLiteral>;
+<int32>	::= <IntegerLiteral>;
+<int64>	::= <IntegerLiteral>;
+<int16s>	::= <IntegerLiteral>+;
+// SJM 802:C06120310. Corrected definition of strings.
+// Note: To include a double quote character in a QSTRING, use an octal escape sequence.
+// This means that including escape sequences is incorrect.
+<QSTRING>	::= "\"" <*> "\"" ( "+" "\"" <*> "\"")*;
+// Note: To include a single quote character in an SQSTRING, use an octal escape sequence.
+// This means that including escape sequences is incorrect.
+<SQSTRING>	::= "\'" <*> "\'" ( "+" "\'" <*> "\'")*;
+<TRUEFALSE>	::= <BooleanLiteral>;
+<HEXBYTE>	::= <IntegerLiteral>;  
+	
+/*	
+    ID - C style alphaNumeric identifier (e.g. Hello_There2)
+    QSTRING  - C style quoted string (e.g.  "hi\n")
+    SQSTRING - C style singlely quoted string(e.g.  'hi')
+    INT32    - C style 32 bit integer (e.g.  235,  03423, 0x34FFF)
+    INT64    - C style 64 bit integer (e.g.  -2353453636235234,  0x34FFFFFFFFFF)
+    FLOAT64  - C style floating point number (e.g.  -0.2323, 354.3423, 3435.34E-5)
+    INSTR_*  - IL instructions of a particular class (see opcode.def).
+*/
+	
+/************************************** Literals ****************************************/
+<string>	::= "\"" <*stringEscape> "\""
+	|   "\'" <*stringEscape> "\'"
+	| "nullref"
+	;
+	
+<stringEscape>	::= "\\\\" | "\\\"" | "\\\"";
+
+<codeEscape>	::= <comment> | <string>;
+
+<Literal>	::= <FloatingPointLiteral>
+	| <IntegerLiteral>
+	| <CharacterLiteral>
+	| <StringLiteral>
+	| <BooleanLiteral>
+	| <NullLiteral>;
+
+<IntegerLiteral>	::= ["-"] ["+"] {"0" .. "9", "a".."f", "A".."F", "x", "X", "e", "E" };
+<FloatingPointLiteral>	::= [<IntegerLiteral>] "." <IntegerLiteral> [<fpExponent>]  
+			|    <IntegerLiteral> "." [<IntegerLiteral> [<fpExponent>]]
+			;
+
+<fpExponent>	::= "+" <IntegerLiteral>
+		|   "-" <IntegerLiteral>
+		;
+
+<CharacterLiteral>	::= "\'" <*stringEscape> "\'";
+<StringLiteral>	::= "\"" <*stringEscape> "\"" | "nullref";
+<BooleanLiteral>	::= "true" | "false";
+<NullLiteral>	::= "null";  

@@ -1,0 +1,512 @@
+#case sensitive
+
+#delimiter "\n"
+#delimiter "\r"
+#delimiter "\t"
+#delimiter " "
+#delimiter "~"
+#delimiter "`"
+#delimiter "!"
+#delimiter "@"
+#delimiter "#"
+//#delimiter "$" can be in identifiers.
+#delimiter "%"
+#delimiter "^"
+#delimiter "&"
+#delimiter "*"
+#delimiter "("
+#delimiter ")"
+#delimiter "-"
+#delimiter "+"
+#delimiter "="
+#delimiter "{"
+#delimiter "["
+#delimiter "}"
+#delimiter "]"
+#delimiter ";"
+#delimiter ":"
+#delimiter "\\"
+#delimiter "\'"
+#delimiter "\""
+#delimiter ","
+#delimiter "<"
+#delimiter ">"
+#delimiter "/"
+#delimiter "?"
+#delimiter "|"
+#delimiter "."
+
+#whitespace " "
+#whitespace "\r"
+#whitespace "\n"
+#whitespace "\t"
+
+// Comment rules
+<preskip>							::= <comment:COMMENT> | <compilerDirective>;
+<noskip>							::= <string>;
+<comment>							::= "/*" <*> "*/" | ("//" <*> "\n")+;
+
+// Not really part of the language but here to stop bug reports.
+// SJM 825:C08012679. Else directive includes a special case of #if, so it needs to come first..
+<compilerDirective>					::= <elseDirective>
+									| "#if" <*> "\n"
+									| <endDirective>
+									| "#warn" <*> "\n"
+									| "#begin"
+									| "{#if" <*codeEscape> "}"
+			                        // SJM 780. Added for support of J#.
+			                        | "#" <*> "\n";
+<endDirective>						::= "#" ("endif"|"end") <*> "\n";
+// SJM 810:C07051015. Also need to skip over comments in this context.
+<ifDirective>						::= "#" "if" <*ifDirective> <endDirective>
+									| <comment>;
+// SJM 825:C08012679. Skip over preprocessor conditions known to be false.
+<elseDirective>						::= "#" ("else" | "elseif") <*ifDirective> <endDirective>
+                        			| "#" <ifFalse> <*ifDirective> ("#" ("else" | "elseif" | "endif" | "end") <*> "\n");
+<ifFalse>							::= "if" <falseValue>;
+<falseValue>						::= "0";
+
+<stringEscape>						::= "\\\\" | "\\\"" | "\\\'";
+<codeEscape>						::= <string>;
+
+<string>							::= "\"" <*stringEscape> "\""
+									| "\'" <*stringEscape> "\'";
+
+<keyword>       					::= "new" | "class";
+
+<identifier>						::= <keyword> <fail> | <>;
+<qualifiedName>						::= <identifier:NAMEPART> ("." <identifier:NAMEPART>)*;
+
+<root>								::= <fileScope>* <"":INSERT_POSITION>; // This could be packageStatement, import statements, class statements.
+
+<fileScope>							::= <packageStatement>
+									| <packageScope>;
+
+<packageScope>						::= <importStatement>
+									| <typeDef>
+									| ";";
+
+<classMember>						::= ";"
+									| <field>
+									| <method>
+									| <typeDef>
+									| <staticBlock>
+									// SJM 775. Pointcuts can appear inside any class.
+									| <pointcut>;
+
+<typeDef>							::= <class>
+									| <interface>
+									| <enum>
+									// SJM 775. Aspects are now imported.
+									| <aspect>;
+
+// The SUPRESS here stops a level of namespace indenting from being generated.
+<packageStatement:PACKAGE>			::= [<annotationTag>] "package" <packageName> <"":SUPRESS="true"> ";" <"":OPEN_POSITION> <packageScope>* <"":INSERT_POSITION>;
+<packageName:NAME>					::= <qualifiedName>;
+<importStatement:IMPORT>			::= "import" ["static"] <qualifiedName> ["." "*"] ";";
+
+/************************************** Classes *****************************************/
+<class:CLASS>						::= <classDeclaration> <classBody> [";"];
+<classDeclaration:DECLARATION>		::= <classModifiers> "class" <identifier:NAME> [<templateSpec>] ["extends" <classParent>] ["implements" <classImplementsList>];
+<classBody:BODY>					::= "{" <"":OPEN_POSITION> <classMember>* <"":INSERT_POSITION> "}"
+									/*| <dump_fail>"{" <**codeEscape> "}"*/;
+
+//MNM_900: C10066701 -- Template Parameter Enhancements
+<classParent>				        ::= <templParent>|<genParent>;
+<templParent:TEMPL_PARENT>          ::= <qualifiedName:NAME> <templateInstantiation>;
+<genParent:PARENT>                  ::= <parentName>;
+<classParentList>					::= <classParent> ("," <classParent>)*;
+<classImplementsList>				::= <classImplementTypes> ("," <classImplementTypes>)*;
+<classImplementTypes>               ::= <classTemplImplements>|<classImplements>;
+<classTemplImplements:TEMPL_PARENT>	::= <"":TYPE="Implements"> <qualifiedName:NAME> <templateInstantiation>;
+<classImplements:PARENT>			::= <"":TYPE="Implements"> <parentName>;
+
+<classModifier>						::= <"static":STEREOTYPE>
+									| <"final":ISLEAF>
+									| <"abstract":ABSTRACT>
+									| <strictfp>
+									| <annotationTag>;
+
+<classModifiers>					::= <classModifier>* <scope> <classModifier>*;
+<parentName>                		::= <qualifiedName:NAME> [<templateInstantiation>];
+
+/************************************** Templates ***************************************/
+//MMA C11118746. Java 7 support: Type Inference for Generic Instance Creation
+<templateSpec:TEMPLATE>				::= "<" <templateArg> ("," <templateArg>)* ">"
+									| "<" ">";
+<templateArg:PARAMETER>				::= <"?":NAME> [<templParamConstraintExpr>|<templateBound:TYPE>]
+									| <identifier:NAME> <templParamConstraintExpr>|<templateBound:TYPE>
+									| <qualifiedName:NAME> [<templateSpec>] [<multipleArray>];
+
+<templParamConstraintExpr>          ::= "extends" <templParamConstraint:CONSTRAINT> ("&" <templParamConstraint:CONSTRAINT>)*;
+<templParamConstraint>   ::= "?" ("extends"|"super") <constraint>
+                                        | <constraint>;
+<constraint>                        ::= <hiddenWorkingsOfClassName>[<multipleArray>];
+                                        
+<templateBound:BOUND>				::= "extends" <type> ("&" <type>)*
+									| "super" <type>;
+<templateInstantiation> 			::= "<" <**codeEscape:INSTANTIATION> ">";
+
+/************************************* Interfaces ***************************************/
+<interface:INTERFACE>				::= <interfaceDeclaration> <classBody> [";"];
+//RXU C16015443: Ensure only one INTERFACE definition for each annotation
+<interfaceDeclaration:DECLARATION>	::= <classModifiers> <interfaceWord> <identifier:NAME> [<templateSpec>] ["extends" <classParentList>] ["implements" <classImplementsList>];
+<interfaceWord>						::= <"interface":STEREOTYPE="interface"> | <"@interface":STEREOTYPE="annotation">;
+
+// This is derived from http://www.jcp.org/aboutJava/communityprocess/jsr/tiger/enum.html.
+// YW C13112435. Changed type of enum to ENUMERATION.
+<enum:ENUMERATION>					::= <enumDeclaration> <enumBody>;
+// YW C13112435. Removed stereotype for enumDeclaration since it is now it's own type.
+<enumDeclaration:DECLARATION>		::= <classModifiers> <"enum"> <identifier:NAME> [<templateSpec>] ["implements" <classImplementsList>];
+<enumBody:BODY>						::= "{" [<enumConstants>] [<enumBodyDeclarations>] "}";
+// Added insert positions in here because insert can't know to insert a semi-colon.
+// It doesn't matter becuase we don't support synchronising enum bodies anyway.
+<enumBodyDeclarations>              ::= ";" <"":OPEN_POSITION> <classMember>* <"":INSERT_POSITION>;
+<enumConstants>                     ::= <enumField> ("," <enumField>)* [","];
+// Apparently a default value on an enum constant is invalid according to the Java grammar.
+// Leaving it in for now because it's probably allowed in J#.
+// SJM 831:C08063189. Mark as enum literal for mapper.
+<enumField:FIELD>					::= <"":STEREOTYPE="enum"> <"":ENUMERATIONLITERAL="True"> [<annotationTag>] <identifier:NAME> [<enumArguments>] [<defaultValue>] [<enumFieldBody>];
+<enumArguments:TAG>					::= <"":NAME="arguments"> ("(" [<expressionList:VALUE>] ")" | "(" <**codeEscape:VALUE> ")" <dump_fail>);
+// Not currently handling this because I have no idea what to do with it.
+// Search google for "public enum Operation" for an example.
+<enumFieldBody:IGNORE>              ::= <classBody>;
+
+<annotationTag:TAG>					::= <"":NAME="annotations"> <annotation:VALUE>+;
+
+<field:FIELD>						::= <modifiers> <type> [<fieldContainer:CONTAINER>] <fieldDeclarator> ("," <fieldDeclarator>)* ";";
+<fieldDeclarator:DECLARATOR>		::= <identifier:NAME> [<fieldContainer:CONTAINER>] [<defaultValue>];
+<defaultValue>						::= "=" <expressionAsDefault:DEFAULT>;
+<expressionAsDefault:DEFAULT>		::= <expression>;
+<fieldContainer>					::= "[" <"":LOWER="0"> <expression:UPPER> <"":CONTAINER> "]" | <multipleArray>;
+<modifiers>							::= <modifier>* <scope> <modifier>*;
+
+<method:METHOD>						::= (<constructor> | <methodDeclaration>) <methodBody>;
+// SJM.  Explicitly using the value of optionalArray instead of using optionalArray to avoid a bug.
+// SJM. The [<templateSpec>] in these rules is to replace the way EA was badly generating the generic, and isn't valid
+// as far as I know.
+// SZ C15044642. Added support to 'default method' for interface body
+<methodDeclaration:DECLARATION>		::= <methodModifier> [<methodGeneric>] <type> <identifier:NAME> [<templateSpec>] <parameters> [<multipleArray:ARRAY>] [<throws>] [<annotationDefault:TAG>];
+<constructor:DECLARATION>			::= <modifiers> [<methodGeneric>] <identifier:NAME> [<templateSpec>] <parameters> [<throws>];
+<annotationDefault:TAG>				::= <"default":NAME> (<expression:VALUE> | <annotation:VALUE>);
+
+// SZ C15044642. Added support to 'default method' for interface body.
+<methodModifier>					::= (<modifier> | <methodDefault>)* <scope> (<modifier> | <methodDefault>)*;
+<methodDefault>						::= <"default":STEREOTYPE>;
+
+<methodBody>						::= /*"{" <statements:CODE> "}"
+									|*/ "{" <**codeEscape:CODE> "}"
+									| ";";
+
+// SJM. Don't allow this to be a memo tag because the note field because the notes
+// field is used by the @throws javadoc tag.
+// SJM 850:C09105610. Prefer to lose javadoc for throws than the throws clause itself.
+<throws:TAG>						::= <"throws":NAME> <qualifiedName:VALUE> (<",":VALUE> <qualifiedName:VALUE>)*;
+<methodGeneric:TAG>					::= <"":NAME="generic"> <templateSpec:VALUE>;
+
+<parameters>						::= "(" <parameterList> ")";
+<parameter:PARAMETER>				::= (<"final":FIXED> | <annotationTag>)* <paramType> [<paramList>] <identifier:NAME> [<multipleArray:ARRAY>];
+<parameterList>						::= [<parameter> ("," <parameter>)*];
+<arrayTag:TAG>						::= <"":NAME="array"> <multipleArray:VALUE>;
+<paramList:TAG>						::= <"":NAME="parameterList"> "...";
+<paramType>							::= <className:TYPE> [<multipleArray:ARRAY>];
+
+<scope>								::= <"public":SCOPE> 
+									| <"private":SCOPE> 
+									| <"protected":SCOPE> 
+									| <"":SCOPE="Package">;
+
+<modifier>							::= <"static":STATIC> 
+									| <"abstract":ABSTRACT> 
+									| <"final":CONST> 
+									| <nativeTag> 
+									| <"synchronized":SYNCHRONIZED> 
+									| <transientTag> // SJM 846:C09065131. Added handling of transient.
+									| <"volatile":VOLATILE> 
+									| <strictfp>
+									| <annotationTag>;
+
+
+<annotation:IGNORE>					::= "@interface" <fail>
+									| "@" <qualifiedName> ["(" <**codeEscape> ")"];
+<nativeTag:TAG>						::= <"native":NAME>;
+// SJM 846:C09065131. Added handling of transient.
+<transientTag:TAG>        ::= <"transient":NAME>;
+
+<type>								::= <typeName:TYPE> [<multipleArray:ARRAY>];
+<typeName:TYPE>						::= <className>;
+<className>							::= <hiddenWorkingsOfClassName:NAME>;
+<hiddenWorkingsOfClassName:IGNORE>	::= <qualifiedName> [<templateSpec>];
+
+<array>								::= "[" [<expressionList>] "]"
+									| <failArray>;
+<failArray>							::= "[" <**codeEscape> "]" <dump_fail>;
+<multipleArray>						::= <array>+;
+<optionalArray>						::= [<multipleArray:ARRAY>];
+
+/************************************** Literals ****************************************/
+//MMA C11118746. Java 7 support: Binary Literals & Underscores in Numeric Literals
+<Literal>							::= <FloatingPointLiteral>
+									| <IntegerLiteral>
+									| <CharacterLiteral>
+									| <StringLiteral>
+									| <BooleanLiteral>
+									| <NullLiteral>
+									| <BinaryLiterals>;
+//MMA C11118746. Java 7 support: Binary Literals									
+<BinaryLiterals>	::=	{{"0" {"b", "B"} <BinaryCharacters>}};
+<BinaryCharacters>	::=	(<BinaryChar>)+ ("_" (<BinaryChar>)+)*;
+<BinaryChar>		::= {"0", "1"};
+
+
+//MMA C11118746. Java 7 support: Underscore Integer Literal support
+// 1. support "1234567890123456L", add "[<intTypeChar>]" to both hex and decimal (octal included in decimal)
+// 2. cannot put underscores at the beginning of a number -- the definition with "<fail>" term
+// 3. cannot put underscores at the end of a mumber -- CURRENTLY REVERSE ENGINE CAN NOT DO THIS
+// 4. support underscore in Integer Literal
+<IntegerLiteral>	::={{ "0" {"X","x"} <hexDigitsCharacters> [<intTypeChar>]}}
+					|  {{ <digitsCharacters> [<intTypeChar>]}};
+
+//This rule parse a token list, each token has a single character
+<hexDigitsCharacters>	::=	 (<hexDigits>)+ ("_" (<hexDigits>)+)*;
+<digitsCharacters>		::=	 (<digits>)+ ("_" (<digits>)+)*;
+// This rule is the same as the previous one, except that the initial number is optional
+<digitsCharactersOptional>	::=	"_" <fail>
+							|	(<digits>)* ("_" (<digits>)+)*;	
+
+//MMA. Java 7: Underscore float Literal support
+<FloatingPointLiteral>	::= {{<digitsCharacters>}} "." [<floatAfterPoint>]
+						| "." <floatAfterPoint2>
+						| <floatWithoutPoint>;
+						
+// This rule can't parse nothing being after the decimal point, but it does allow
+// for any or all of it to be there.
+<floatAfterPoint>   ::= {{ <digitsCharactersOptional> [<exponentChar> <digitsCharacters>] [<floatTypeChar>]}}
+					| {{ <digitsCharactersOptional> <exponentChar> }} <sign> {{ <digitsCharacters> [<floatTypeChar>]}};
+// This rule is the same as the previous one, except that the initial number is
+// not optional because no number was specified before the decimal point.
+<floatAfterPoint2>  ::= {{ <digitsCharacters> [<exponentChar> <digitsCharacters>] [<floatTypeChar>]}}
+					| {{ <digitsCharacters> <exponentChar> }} <sign> {{ <digitsCharacters> [<floatTypeChar>]}};
+// This rule is the same as the previous one, except that not only is the initial
+// number not optional, but an exponent or float char is also required.
+<floatWithoutPoint>  ::= {{ <digitsCharacters> <exponentChar> <digitsCharacters> [<floatTypeChar>]}}
+					| {{ <digitsCharacters> <exponentChar> }} <sign> {{ <digitsCharacters> [<floatTypeChar>]}}
+					| {{ <digitsCharacters> <floatTypeChar>}};
+<exponentChar>      ::= {"E", "e"};
+<floatTypeChar>     ::= {"F", "f", "D", "d"};
+<intTypeChar>       ::= {"L", "l"};
+<sign>              ::= {"+", "-"};
+<digits>			::= {"0" .. "9"};
+<hexDigits>         ::= {"0" .. "9", "A" .. "F", "a" .. "f"};
+
+<CharacterLiteral>					::= "\'" <*stringEscape> "\'";
+<StringLiteral>						::= "\"" <*stringEscape> "\"";
+<BooleanLiteral>					::= "true" | "false";
+<NullLiteral>						::= "null";
+
+/************************************** Operators ***************************************/
+<InfixOperator>		::= "||" | "&&" | "|" | "^" | "&" | "==" | "!=" | "<<" | "<=" | "<"
+			| ">>>" | ">>" | ">=" | ">" | "+" | "-" | "*" | "/" | "%";
+<AssignmentOperator>	::= "=" | "+=" | "-=" | "*=" | "/=" | "&=" | "|=" | "^=" | "%="
+			| "<<=" | ">>=" | ">>>=";
+<PrefixOperator>	::= "++" | "--" | "!" | "~" | "+" | "-";
+<PostfixOperator>	::= "++" | "--";
+
+/************************************* Expressions **************************************/
+<Expression>						::= <Expression1> (<AssignmentOperator> <Expression1>)*;
+<Expression1>						::= <Expression2> [<Expression1Rest>];
+<Expression1Rest>					::= "?" <Expression> ":" <Expression1>;
+<Expression2>						::= <Expression3> <Expression2Rest>*;
+<Expression2Rest>					::= <InfixOperator> <Expression3> | "instanceof" <Type>;
+<Expression3>						::= <PrefixOperator> <Expression3>
+									| "(" <Type> <AdditionalBound>* ")" <Expression3>	// SZ C16065885. Added <AdditionalBound> - refer to Java 8 Specification section 15.15
+									| <Primary> <Selector>* <PostfixOperator>*;
+
+// SZ C16065885. To support 'AdditionalBound' as in Java 8 Specification section 4.4
+<AdditionalBound>					::= "&" <hiddenWorkingsOfClassName>;
+
+// SZ C16065885. Made <LambdaExpression> before <ParExpression> to work for greedy parser
+<Primary>							::= <LambdaExpression>	// SZ C15105207. Added to support 'Lambda Expression'
+									| <ParExpression> 
+									| <NonWildcardTypeArguments> (<ExplicitGenericInvocationSuffix> | "this" <Arguments>)
+									| "this" [<Arguments>]
+									| <super>
+									| <Literal>
+									//MMA C11118746. added optional "<templateSpec>" to suppor: MyClass<Integer> myObject2 = new <String> MyClass<>("");
+									| "new" [<templateSpec>] <Creator>
+									| <qualifiedName> [<IdentifierSuffix>]
+									| <BasicType> <BracketsOpt> "." "class"/*".class"*/
+									| "void" "." "class"/*"void.class"*/
+									| "{" <**codeEscape> "}"
+									| <failPar>;
+
+// SZ C15105207. Added to support 'Lambda Expression'
+<LambdaExpression>					::= <LambdaParameters> "->" <LambdaBody>;
+<LambdaParameters>					::= <Identifier> |
+										"(" <parameterList> ")" |
+										"(" <InferredFormalParameterList> ")";
+<InferredFormalParameterList>		::= <Identifier> ("," <Identifier>)*;
+<LambdaBody>						::= <Expression> | <block>;
+
+// SZ C15105207. Added "::" to <Selector> definition to support 'Method Reference'
+<Selector>							::= ("::" | ".") <Identifier> [<Arguments>]
+									| "." "this"
+									| ("::" | ".") <ExplicitGenericInvocation>
+									| <super>
+									| "." "new" <InnerCreator>
+									| "[" [<Expression>] "]"
+									| <failArray>;
+
+<failPar>       					::= "(" <**codeEscape> ")" <dump_fail>;
+<ParExpression> 					::= "(" <Expression> ")";
+<OptExpression> 					::= [<Expression>];
+
+
+/************************************* Misc Stuff ***************************************/
+<staticBlock>						::= ["static"] <body>;
+<body>          					::= <block> | <block2>;
+<block>								::= "{" <statement>* "}";
+<block2>							::= "{" <**codeEscape> "}" <dump_fail>;
+
+
+/************************************* Arguments ****************************************/
+<Arguments:ARGUMENTS>	::= "(" [<expressionList>] ")";
+<BasicType>		::= "boolean" | "byte" | "char" | "double" | "float" | "int"
+			| "long" | "short";
+
+<BracketsOpt>						::= <optionalArray>;
+<ClassCreatorRest>					::= <Arguments> [<classBody>];
+<ArrayCreatorRest>					::= ["{" [<expressionList>] [","] "}" | <block2>];
+<Creator>							::= <type> (<ClassCreatorRest> | <ArrayCreatorRest>);
+<IdentifierSuffix>					::= "(" <BracketsOpt> "." ("class" | <Expression>) ")"
+									| <BracketsOpt> "." ("class" | <Expression>)
+									| <Arguments>
+									| "." ( "class" | "this" | "super" <Arguments> | "new" <InnerCreator>);
+
+<InnerCreator>						::= <identifier> <ClassCreatorRest>;
+<expressionList>					::= <Expression> ("," <Expression>)*;
+<super>								::= "super" (<Arguments> | "." <identifier> [<Arguments>]);
+<strictfp:TAG>						::= <"strictfp":NAME>;
+
+<ExplicitGenericInvocation>			::= <NonWildcardTypeArguments> <ExplicitGenericInvocationSuffix>;
+<NonWildcardTypeArguments>			::= "<" <TypeList> ">";
+<ExplicitGenericInvocationSuffix>	::= <super>
+									| <Identifier> <Arguments>;
+<TypeList>                          ::= <Type> ("," <Type>)*;
+
+/************************************* Method Bodies ***************************************/
+<statements>        				::= <statement>*;
+
+<statement>       					::= <body>
+									| <ifStatement> (<elseIf>)* [<elseStatement>]
+									| <forStatement>
+									| <whileStatement>
+									| <doStatement>
+									| <tryBlock> (<catchClause>+ [<finally>] | <finally>)
+									| <returnStatement>
+									| <break>
+									| <continue>
+									| <foreach>
+									| <synchronized>
+									| <switch>
+									| <throw>
+									| "assert" <expression> [":" <expression>] ";"
+									| [<expressionStatement>] ";"
+									| <identifier> ":" <statement>
+									| <field>
+									| <typedef>;
+
+<ifStatement:IF>					::= "if" <ifCondition> <ifBody>;
+<ifCondition:CONDITION>				::= <ParExpression>;
+<elseStatement:ELSE>				::= "else" <ifBody>;
+<elseif:ELSEIF>						::= "else" "if" <ifCondition> <ifBody>;
+<ifBody:BODY>						::= <statement>;
+<whileStatement:WHILE>				::= "while" <whileCondition> <statement>;
+<whileCondition:CONDITION>			::= <ParExpression>;
+
+<forStatement:FOR>					::= "for" "(" <forInit> <forCondition> ";" [<forNext>] ")" <statement>;
+<forInit:FORINIT>					::= <field>
+									| [<expressionStatement>] ";";
+<forNext:FORNEXT>      				::= <expressionStatement>;
+<forCondition:CONDITION>			::= [<Expression>];
+
+<doStatement:DOWHILE>				::= "do" <statement> "while" <ParExpression:CONDITION> ";";
+<returnStatement:RETURN>			::= "return" <OptExpression> ";";
+<break:BREAK>						::= <"break":BREAK> [<identifier:LABEL>] ";";
+<continue:CONTINUE>					::= <"continue":CONTINUE> [<identifier:LABEL>] ";";
+<throw:THROW>						::= "throw" <expression> ";";
+<tryBlock:TRY>						::= "try" <body>;
+<catchClause:CATCH> 				::= "catch" "(" <parameter> ")" <body>;
+<finally:CATCH>						::= <"finally":TYPE="Everything"> <body>;
+<foreach:FOREACH>					::= "for" "(" <parameter> ":" <expression:COLLECTION> ")" <statement>;
+<synchronized:SYNCH>    			::= "synchronized" <ParExpression:CONDITION> <body>;
+<switch:SWITCH>						::= "switch" <ParExpression:EXPRESSION> ("{" <switchBlock>* "}" | <block2>);
+<switchBlock:CASE>					::= <switchLabel>+ ":" <statements>;
+<switchLabel>						::= "case" <expression:CONDITION> | <"default":DEFAULT>;
+<expressionStatement:STATEMENT>		::= <expressionList>;
+
+/************************************* AspectJ ***************************************/
+<aspect:CLASS>		::= <aspectDecl> <aspectBody>;
+<aspectDecl:DECLARATION> ::= 
+						[<annotationTag>] [<privileged>] <classModifiers>
+						<"aspect":STEREOTYPE> <identifier:NAME>
+						["extends" <classParent>] ["implements" <classImplementsList>]
+						[<perClause>];
+
+<aspectBody:BODY>	::= "{" <aspectMember>* "}";
+<aspectMember>		::= <advice> | <itfield> | <itmethod> | <declare> | <classMember>;
+
+<advice:METHOD>		::= <adviceDecl> <methodBody>;
+<adviceDecl:DECLARATION> ::=
+						[<annotationTag>] [<strictfp>] <adviceDeclPart> [<throws>]
+						":" <"":STEREOTYPE="advice">
+						<pointcutUse:BEHAVIOR> <"":SHOWBEHAVIOR="true">;
+<adviceDeclPart>	::= <"before":NAME> <parameters>
+					| [<strictfp>] <"after":NAME> <parameters> [<returning> | <throwing>]
+					| <type> <"around":NAME> <parameters>;
+
+<pointCutUse>		::= (<anonPointCut> | <identifier> <parenthisedStuff>);
+<pointcut>			::= <namedPointcut> | <anonPointcut>;
+<namedPointcut:METHOD> ::=
+						<pointCutDecl>;
+<pointCutDecl:DECLARATION> ::=
+						<modifiers> <"pointcut":STEREOTYPE> <identifier:NAME>
+						<parameters> ":" <anonPointcut:BEHAVIOR> <"":SHOWBEHAVIOR="true"> ";";
+						
+<anonPointcut>		::= <pointcut0> [("&&" | "||") <anonPointcut>];
+<pointCut0>			::= "!" <anonPointcut>
+					| <parenthisedStuff>
+					| ("call"|"execution"|"get"|"set"|"handler"|"adviceexecution"
+						|"staticinitialization"|"initialization"|"preinitialization"
+						|"within"|"withincode"|"this"|"target"|"args"|"cflow"
+						|"cflowbelow"|"if"|<qualifiedName>) <parenthisedStuff>;
+<parenthisedStuff>	::= "(" <**codeEscape> ")";
+
+
+<itfield:FIELD>		::= <modifiers> <type> [<fieldContainer:CONTAINER>] <itfieldDeclarator> ("," <itfieldDeclarator>)* ";";
+<itfieldDeclarator:DECLARATOR> ::=
+						<interTypeClass> <identifier:NAME> [<fieldContainer:CONTAINER>] [<defaultValue>];
+
+<itmethod:METHOD>		::= (<itconstructor> | <itmethodDeclaration>) <methodBody>;
+// SJM.  Explicitly using the value of optionalArray instead of using optionalArray to avoid a bug.
+<itmethodDeclaration:DECLARATION> ::=
+						<modifiers> [<templateSpec>] <type> <interTypeClass> <identifier:NAME> [<methodGeneric>] <parameters> [<multipleArray:ARRAY>] [<throws>];
+<itconstructor:DECLARATION> ::=
+						<modifiers> <interTypeClass> <"new":NAME> [<methodGeneric>] <parameters> [<throws>];
+
+<declare>			::= "declare"
+						(	"parents" ":" <> ("extends"|"implements") <type>
+						|	("warning"|"error") <pointcutUse> ":" <string>
+						|	"soft" ":" <type> ":" <pointcutuse>
+						|	"precedence" ":" <typePatternList>
+						) ";";
+<typePatternList>	::= <typePattern> ("," <typePattern>)*;
+<typePattern>		::= <> | "*";
+
+<privileged:TAG>	::= <"privileged":NAME>;
+<perClause:TAG>		::= <"":NAME="PerClause"> <perClauseValue:VALUE>;
+<perClauseValue>	::= ("issingleton" | "perthis" | "pertarget" | "percflow" | "percflowbelow") <parenthisedStuff>;
+<returning:TAG>		::= <"returning":NAME> [ "(" [<parameter:VALUE>] ")" ];
+<throwing:TAG>		::= <"throwing":NAME> [ "(" [<parameter:VALUE>] ")" ];
+<interTypeClass:TAG>::= <"":NAME="className"> <identifier:VALUE> ".";
+  

@@ -1,0 +1,1484 @@
+// C++ Grammar
+//
+// Derived from:
+// - http://www.nongnu.org/hcb/
+// - http://www.csci.csusb.edu/dick/c++std/cd2/gram.html
+// - http://www.open-std.org/jtc1/sc22/wg21/docs/papers/2008/n2798.pdf
+//
+// Considering:
+// - http://www.open-std.org/jtc1/sc22/wg21/docs/cwg_toc.html
+// - http://www.ecma-international.org/publications/standards/Ecma-372.htm
+
+caseSensitive();
+
+delimiters(<DELIMITER>);
+lex(<TOKENS>);
+
+
+parse(<translationUnit>, <languageEscape>);
+
+// Lexer rules
+// SZ C13061975. Removed "$" from list since it is allowed in identifiers for both C & C++.
+<DELIMITER>								::= "\n" | "\r" | "\t" |  " " |
+											"~"  | "`"  | "!"  |  "@" |
+											"#"  | "%"  |  "^" |
+											"&"  | "*"  | "("  | ")"  |
+											"-"  | "+"  | "="  | "{"  |
+											"["  | "}"  | "]"  | ";"  |
+											":"  | "\\" | "\'" | "\"" |
+											","  | "<"  | ">"  | "/"  |
+											"?"  | "|"  | ".";
+
+<TOKENS>								::= <WHITESPACE> |
+											<EOL> |
+											<PP_TOKENS> |
+											token(<COMMENT>) |
+											token(<NUMBER>) |
+											[token("L")] token("\"") token(<STRING_BODY>) token("\"") |
+											[token("L")] token("\'") token(<CHAR_BODY>) token("\'") |
+											token(keywords()) |
+											token(<IDENTIFIER>);
+
+<PP_TOKENS>								::= token("#") <WHITESPACE>* token("ifdef") <PP_TOKEN_LIST> |
+											token("#") <WHITESPACE>* token("ifndef") <PP_TOKEN_LIST> |
+											token("#") <WHITESPACE>* token("if") <PP_TOKEN_LIST> |
+											token("#") <WHITESPACE>* token("elif") <PP_TOKEN_LIST> |
+											token("#") <WHITESPACE>* token("else") <PP_TOKEN_LIST> |
+											token("#") <WHITESPACE>* token("endif") <PP_TOKEN_LIST> |
+											token("#") <WHITESPACE>* token("include") <PP_TOKEN_LIST> |
+											token("#") <WHITESPACE>* token("define") <PP_TOKEN_LIST> |
+											token("#") <WHITESPACE>* token("undef") <PP_TOKEN_LIST> |
+											token("#") <WHITESPACE>* token("line") <PP_TOKEN_LIST> |
+											token("#") <WHITESPACE>* token("error") <PP_TOKEN_LIST> |
+											token("#") <WHITESPACE>* token("pragma") <PP_TOKEN_LIST> |
+											token("#") <WHITESPACE>* token("import") <PP_TOKEN_LIST> |
+											token("#") <WHITESPACE>* token(<EOL>);
+
+// what about line continues..?
+<PP_TOKEN_LIST>							::= <EOL> |
+											"\\" <TOKENS> <PP_TOKEN_LIST> |
+											<TOKENS> <PP_TOKEN_LIST>;
+
+<EOL>									::= ["\r"] "\n";
+
+<WHITESPACE>							::= " " | "\t";
+
+<COMMENT>								::= "//" skip("\r" | "\n") |
+											"//" skipEof() |
+											"/*" skip("*/") "*/";
+
+<NUMBER>								::= <FLOATING_POINT_NUMBER> |
+											<HEX_NUMBER> [<INT_SUFFIX>] |
+											<OCT_NUMBER> [<INT_SUFFIX>] |
+											<DEC_NUMBER> [<INT_SUFFIX>];
+
+<INT_SUFFIX>							::= ("u" | "U") ["l" | "L"] |
+											("l" | "L") ["u" | "U"];
+
+<FLOATING_POINT_NUMBER>					::= "0".."9"+ "." ["0".."9"+] [("e" | "E") ["+" | "-"] "0".."9"+] ["f" | "F" | "d" | "D" | "l" | "L"] |
+											"." "0".."9"+ [("e" | "E") ["+" | "-"] "0".."9"+] ["f" | "F" | "d" | "D" | "l" | "L"] |
+											"0".."9"+ ("e" | "E") ["+" | "-"] "0".."9"+ ["f" | "F" | "d" | "D" | "l" | "L"] |
+											"0".."9"+ [("e" | "E") ["+" | "-"] "0".."9"+] ("f" | "F" | "d" | "D" | "l" | "L");
+
+<DEC_NUMBER>							::= "0".."9"+;
+
+<OCT_NUMBER>							::= "0" ("0".."7")+;
+
+<HEX_NUMBER>							::= "0" ("x" | "X") ("0".."9" | "a".."f" | "A".."F")+;
+
+<STRING_BODY>							::= skip("\"", "\\\"" | "\\\\");
+
+<CHAR_BODY>								::= skip("\'", "\\\'" | "\\\\");
+
+// SZ C13061975. Added "$" so that it is allowed in identifiers.
+<IDENTIFIER>							::= ("a".."z" | "A".."Z" | "_" | "$") ("a".."z" | "A".."Z" | "_" | "0".."9" | "$")*;
+
+// ***
+// * Parser rules
+// ***
+
+// names
+<shortName>								::= "__identifier" "(" attribute("NAMEPART", <expression>) ")" |
+											<IDENTIFIER> |
+											<nonKeyword>;
+
+// Keywords that are not reserved words belong below
+// Any quoted string in the grammar is considered a keyword by the lexer, and thus
+// is not identified as an IDENTIFIER token.  Adding any quoted string that are not
+// reserved words allows the to appear as a name in source.
+<nonKeyword>							::= "ifdef" | "ifndef" | "undef"  "elif" | "endif" | "include" | "define" |
+											"pragma" | "once" | "warning" | "code_seg" | "import" | 
+											"auto_rename" | "auto_search" | "embedded_idl" | "exclude" | "error" |
+											"high_method_prefix" | "high_property_prefixes" | "implementation_only" | 
+											"inject_statement" |"named_guids" | "no_auto_exclude" | "no_dual_interfaces" |
+											"no_implementation" | "no_namespace" | "no_registry" | "no_search_namespace" |
+											"no_smart_pointers" | "raw_dispinterfaces" | "raw_interfaces_only" | "raw_method_prefix" |
+											"raw_native_types" | "rew_property_prefixes" | "rename" | "rename_namespace" |
+											"rename_search_namespace" | "tlbid" | "value" | "ref" | "comment" | "message" |
+											"null" | "NULL" | "TRUE" | "FALSE" |	// SZ 20040E5618FET. Added 'null' which is not keyword (For C++ keywords refer to C++ Specification on '2.11 Keywords') 
+											// SZ C15034567. override & final are not keywords according to C++ specification.
+											"override" | "final" |
+											// macros gone wrong
+											"TRACE" | "ASSERT" | "Assert" | "Trace" | "Tracev" | "Tracevv" | "Tracec" | "Tracecv";
+
+// literals
+<literal>								::= <integerLiteral> |
+											<characterLiteral>+ |
+											<floatingLiteral> |
+											<stringLiteral>+ |
+											<booleanLiteral> |
+											<nullLiteral> |
+											// arrayLiteral?
+											<literalMacro>;
+
+<integerLiteral>						::= <DEC_NUMBER> |
+											<OCT_NUMBER> |
+											<HEX_NUMBER>;
+
+<characterLiteral>						::= "_T" "(" "\'" [<CHAR_BODY>] "\'" ")" |
+											"L" "\'" [<CHAR_BODY>] "\'" |
+											"\'" [<CHAR_BODY>] "\'";
+
+<floatingLiteral>						::= <FLOATING_POINT_NUMBER>;
+
+<stringLiteral>							::= "_T" "(" ("\"" [<STRING_BODY>] "\"" | <expression>) ")" |
+											"L" "\"" [<STRING_BODY>] "\"" |
+											"\"" [<STRING_BODY>] "\"";
+
+<booleanLiteral>						::= "true" | "false" | "TRUE" | "FALSE";
+
+<nullLiteral>							::= "null" | "NULL";
+
+// cpp
+<preprocessorDirective>					::= <hashIf> |
+											<hashIfDef> |
+											<hashIfNDef> |
+											<hashUndef> |
+											<hashElIf> |
+											<hashElse> |
+											<hashEndIf> |
+											<hashInclude> |
+											<hashDefine> |
+											<hashPragma> |
+											<hashImport> |
+											<hashError>;
+
+// these need to have body nodes etc like a proper if statement..
+<hashIf>								::= "#" "if" <PP_TOKEN_LIST>*;//<constantExpression>;
+
+<hashIfDef>								::= "#" "ifdef" <PP_TOKEN_LIST>*;//<shortName>;
+
+<hashIfNDef>							::= "#" "ifndef" <PP_TOKEN_LIST>*;//<shortName>;
+
+<hashUndef>								::= "#" "undef" <PP_TOKEN_LIST>*;//<shortName>;
+
+<hashElIf>								::= "#" "elif" skipBalanced("#" "if" | "#" "ifdef" | "#" "ifndef", "#" "endif");//<constantExpression> skipBalanced("#" "if" | "#" "ifdef" | "#" "ifndef", "#" "endif");
+
+<hashElse>								::= "#" "else" skipBalanced("#" "if" | "#" "ifdef" | "#" "ifndef", "#" "endif");
+
+<hashEndIf>								::= "#" "endif" <PP_TOKEN_LIST>*;
+
+<hashInclude>							::= "#" "include" <PP_TOKEN_LIST>*;//<hashIncludeName>;
+
+//<hashIncludeName>						::= "<" skip(">") ">" |
+//											"\"" <STRING_BODY> "\"";
+
+<hashDefine>							::= "#" "define" <PP_TOKEN_LIST>*;//<PP_TOKENS> [<PP_TOKEN_LIST>*];
+
+<hashPragma>							::= "#" "pragma" <PP_TOKEN_LIST>*;//<hashPragmaBody>;
+
+//<hashPragmaBody>						::= "once" | 
+//											"warning" "(" ("disable" | "default") ":" <NUMBER> ")" |
+//											"message" "(" skip(")") ")" |
+//											"code_seg" "(" skip(")") ")" |
+//											"comment" "(" skip(")") ")" |
+//											"pack" "(" skip(")") ")";
+
+<hashImport>							::= "#" "import" <PP_TOKEN_LIST>*;//<hashImportLibrary> <hashImportAttribute>*;
+
+//<hashImportLibrary>						::= <stringLiteral> |
+//											"<" skip(">") ">";
+
+//<hashImportAttribute>					::= "auto_rename" |
+//											"auto_search" |
+//											"embedded_idl" "(" <stringLiteral> ")"|
+//											"exclude" "(" <stringLiteral> ("," <stringLiteral>)* ")" |
+//											"high_method_prefix" "(" <stringLiteral> ")" |
+//											"high_property_prefixes" "(" <stringLiteral> "," <stringLiteral> "," <stringLiteral> ")" |
+//											"implementation_only" |
+//											"include" "(" <stringLiteral> ("," <stringLiteral>)* ")" |
+//											"inject_statement" "(" <stringLiteral> ")" |
+//											"named_guids" |
+//											"no_auto_exclude" |
+//											"no_dual_interfaces" |
+//											"no_implementation" |
+//											"no_namespace" |
+//											"no_registry" |
+//											"no_search_namespace" |
+//											"no_smart_pointers" |
+//											"raw_dispinterfaces" |
+//											"raw_interfaces_only" |
+//											"raw_method_prefix" "(" <stringLiteral> ")" |
+//											"raw_native_types" |
+//											"rew_property_prefixes" "(" <stringLiteral> "," <stringLiteral> "," <stringLiteral> ")" |
+//											"rename" "(" <stringLiteral> "," <stringLiteral> ")" |
+//											"rename_namespace" "(" <stringLiteral> ")" |
+//											"rename_search_namespace" "(" <stringLiteral> ")" |
+//											"tlbid" "(" <NUMBER> ")";
+
+<hashError>								::= "#" "error" <PP_TOKEN_LIST>*;
+
+// Macro rules are defined near EOF
+<macro>									::= <vcClassMacro> |
+											<vcFileMacro> |
+											<atlMacro> |
+											<otherMacros>;
+
+// basic.link
+<translationUnit>						::= <declaration>*;
+
+<languageEscape>						::= attribute("COMMENT", <COMMENT>) | 
+											<preprocessorDirective> | 
+											<macro> | 
+											"\\";
+
+<codeEscape>							::= <COMMENT> |
+											<stringLiteral> |
+											<characterLiteral>;
+
+// declarations that can appear outside a block
+<declaration>							::= node("METHOD", <functionDefinition>) |
+											node("METHOD", node("DECLARATION", <functionDeclaration>)) |
+											<blockDeclaration> |
+											<templateDeclaration> |
+											<explicitInstantiation> |
+											<explicitSpecialization> |
+											<linkageSpecification> |
+											<namespaceDefinition> |
+											";";
+
+// declarations that can appear inside or outside a block
+<blockDeclaration>						::= <simpleDeclaration> |
+											<asmDefinition> |
+											<namespaceAliasDefinition> |
+											<usingDeclaration> |
+											<usingDirective> |
+											<staticAssertDeclaration> |
+											<aliasDeclaration>	| 		// SZ C15085066. Added support to "alias-declaration"
+											<opaqueEnumDeclaration> | 	// SZ 190601A553CHG. Added support to 'enum class' forward declaration
+											";";
+
+// A simpleDeclaration can be a either variable declaration or a type declaration
+// Check variable first, as the type specifier of a field can be a full class declaration etc
+// This must also allow for the declaration of fields with an incomplete or no type specified, it should default to int
+<simpleDeclaration>						::= //[<declSpecifierSeq>] [<typeSignedUnsigned>] [<typeLongShort>] [<initDeclaratorList>] ";" | // for those who wish not to specify a type :@
+											preProcess(<simpleDeclarationHeader>,
+												node("FIELD", node("TYPE", <?>) node("DECLARATOR", <initDeclaratorList>) ";") |
+												// SZ C13011404. To support unnamed bitfield.
+												node("FIELD", node("TYPE", <?>) node("DECLARATOR", node("DEFAULT", <initializer>)) ";") |
+												<?> ";"
+											);// |
+											// node("FIELD", <initDeclaratorList> ";");
+
+// SZ C15085066. Added rule for "alias-declaration" - refer to C++ Specification A.6 "alias-declaration"
+<aliasDeclaration>						::= node("CLASS", node("DECLARATION", "using" attributeEx("STEREOTYPE", "alias") attribute("NAME", <IDENTIFIER>) "=" <typeId>)) ";" ;
+
+// This rule allows for a preProcess of the complete typeSpecifier for simpleDeclaration
+<simpleDeclarationHeader>				::= [<declSpecifierSeq>] <typeSpecifier> [<declSpecifierSeq>];
+
+<staticAssertDeclaration>				::= "static_assert" "(" <constantExpression> "," <stringLiteral> ")" ";";
+
+// SZ 190601A553CHG. Added support to 'enum class' forward declaration. Refer to C++ specification A.6 'opaque-enum-declaration'
+<opaqueEnumDeclaration>					::= node ("FORWARD", <enumKey> <IDENTIFIER> [<enumBase>]) ; 
+
+// dcl.spec
+<declSpecifierSeq>						::= <declSpecifier>+;
+
+<declSpecifier>							::= <storageClassSpecifier> |
+											<cvQualifierSeq> |
+											<functionSpecifier> |
+											"friend" |
+											"typedef" |
+											"constexpr" |
+											
+											// Freaky MS specific stuff.  There may be more of these, can't find the list right now
+											"_Check_return_" |
+											"_Deref_out_" |
+											"_Deref_out_opt_" |
+											"_Deref_out_opt_z_" |
+											"_Deref_post_cap_" "(" skipBalanced("(", ")") ")" |
+											"_Deref_post_opt_cap_" "(" skipBalanced("(", ")") ")" |
+											"_Deref_post_opt_valid_" |
+											"_Deref_post_z_" |
+											"_Deref_prepost_valid_" |
+											
+											"_In_" |
+											"_In_bytecount_" "(" skipBalanced("(", ")") ")" |
+											"_In_count_" "(" skipBalanced("(", ")") ")" |
+											"_In_count_c_" "(" skipBalanced("(", ")") ")" |
+											"_In_opt_" |
+											"_In_opt_count_" "(" skipBalanced("(", ")") ")" |
+											"_In_opt_count_c_" "(" skipBalanced("(", ")") ")" |
+											"_In_opt_z_" |
+											"_In_opt_z_count_" |
+											"_In_z_" |
+
+											"_Inout_" |
+											"_Inout_cap_" "(" skipBalanced("(", ")") ")" |
+											"_Inout_opt_"
+											"_Inout_out_" |
+											"_Inout_z_" |
+											"_Inout_z_bytecap_" "(" skipBalanced("(", ")") ")" |
+											"_Inout_z_cap_" "(" skipBalanced("(", ")") ")" |
+											"_Inout_z_cap_c_" "(" skipBalanced("(", ")") ")" |
+											
+											"_Out_" |
+											"_Out_bytecap_" "(" skipBalanced("(", ")") ")" |
+											"_Out_bytecap_post_bytecount_" "(" skipBalanced("(", ")") ")" |
+											"_Out_bytecapcount_" "(" skipBalanced("(", ")") ")" |
+											"_Out_cap_" "(" skipBalanced("(", ")") ")" |
+											"_Out_cap_c_" "(" skipBalanced("(", ")") ")" |
+											"_Out_cap_post_count_" "(" skipBalanced("(", ")") ")" |
+											"_Out_capcount_" "(" skipBalanced("(", ")") ")" |
+											"_Out_opt_" |
+											"_Out_opt_cap_" "(" skipBalanced("(", ")") ")" |
+											"_Out_opt_cap_post_count_" "(" skipBalanced("(", ")") ")" |
+											"_Out_opt_z_cap_" "(" skipBalanced("(", ")") ")" |
+											"_Out_opt_z_cap_post_count_" "(" skipBalanced("(", ")") ")" |
+											"_Out_z_cap_" "(" skipBalanced("(", ")") ")" |
+											"_Out_z_cap_c_" "(" skipBalanced("(", ")") ")" |
+											"_Out_z_cap_post_count_" "(" skipBalanced("(", ")") ")" |
+											"_Post_bytecount_c_" "(" skipBalanced("(", ")") ")" |
+											"_Post_z_" |
+											"_Pre_notnull_" |
+											"_Printf_format_string_" |
+											"_Ret_cap_" "(" skipBalanced("(", ")") ")" |
+											"_Ret_opt_bytecap_x_" "(" skipBalanced("(", ")") ")" |
+											"_Success_" "(" skipBalanced("(", ")") ")";
+
+// dcl.stc
+<storageClassSpecifier>					::= "register" |
+											attribute("STATIC", "static") |
+											"extern" |
+											"mutable" |
+											//"auto" |	// SZ C14124172. Since C++11 the "auto" has new meaning. It is considered as "auto" type rather than storage specifier.
+											"literal" |
+											"initonly" |
+											"EXTERN_C";
+
+<cvQualifierSeq>						::= <cvQualifier>+;
+
+<cvQualifier>							::= attribute("CONST", "const") |
+											attribute("VOLATILE", "volatile") |
+											attribute("CONST", "CONST"); // VC does this :|
+
+// SZ C14043228. Added rule for refQualifier.
+<refQualifier>							::= "&&" | "&";
+
+// dcl.type
+<typeSpecifier>							::= <classSpecifier> <ptrOperator>* |
+											<enumSpecifier> <ptrOperator>* |
+											<simpleTypeSpecifier> <ptrOperator>* |
+											<elaboratedTypeSpecifier> <ptrOperator>* |
+											<typenameSpecifier> <ptrOperator>* |
+											<cvQualifier> <ptrOperator>* |
+											<typeMacro> <ptrOperator>*;
+
+// dcl.type.simple
+<simpleTypeSpecifier>					::= ["::"] <nestedTypeNameSpecifier> "template" <simpleTemplateId> |
+											["::"] [<nestedTypeNameSpecifier>] <typeName> |
+											[<typeSignedUnsigned>] "char" |
+											[<typeSignedUnsigned>] "wchar_t" |
+											[<typeSignedUnsigned>] "bool" |
+											[<typeSignedUnsigned>] "short" |
+											[<typeSignedUnsigned>] [<typeLongShort>] "int" |
+											[<typeSignedUnsigned>] "long" "long" | // __int64
+											[<typeSignedUnsigned>] "long" |
+											"float" |
+											"double" |
+											"void" |
+											[<typeSignedUnsigned>] "auto" |
+											
+											// MS specific simple types
+											[<typeSignedUnsigned>] "_int8" |
+											[<typeSignedUnsigned>] "_int16" |
+											[<typeSignedUnsigned>] [<typeLongShort>] "_int32" |
+											[<typeSignedUnsigned>] "_int64" |
+											
+											[<typeSignedUnsigned>] "__int8" |
+											[<typeSignedUnsigned>] "__int16" |
+											[<typeSignedUnsigned>] [<typeLongShort>] "__int32" |
+											[<typeSignedUnsigned>] "__int64" |
+											
+											// Signed or Unsigned int, without the int (default int)
+											<typeSignedUnsigned> | 
+											
+											// SZ C14043228. Added <decltypeSpecifier>. Refer to C++ Standard section A.6 'simple-type-specifier'.
+											<decltypeSpecifier> |
+											
+											// SZ C15105258. Type can be wrapped by parentheses (This is not in C++ Specification - the change is just for backward compatible support).
+											"(" <typeSpecifier> ")" ;
+
+<typeSignedUnsigned>					::= "signed" | 
+											"unsigned";
+
+<typeLongShort>							::= "long" | 
+											"short";
+
+<typeName>								::= <className> |
+											<enumName> |
+											<typedefName>;
+
+// SZ C14043228. Added definition 'decltype-specifier'. Refer to C++ Standard A.6
+<decltypeSpecifier>						::= "decltype" "(" node("IGNORE", ("auto" | <expression>)) ")";
+
+// dcl.type.elab
+<elaboratedTypeSpecifier>				::= [<typeSpecifierModifier>] "class" ["::"] [<nestedNameSpecifier>] ["template"] <simpleTemplateId> |
+											[<typeSpecifierModifier>] "class" ["::"] node("NAME", [<nestedNameSpecifier>] <shortName>) |
+											[<typeSpecifierModifier>] "struct" ["::"] [<nestedNameSpecifier>] ["template"] <simpleTemplateId> |
+											[<typeSpecifierModifier>] "struct" ["::"] node("NAME", [<nestedNameSpecifier>] <shortName>) |
+											[<typeSpecifierModifier>] "union" ["::"] [<nestedNameSpecifier>] ["template"] <simpleTemplateId> |
+											[<typeSpecifierModifier>] "union" ["::"] node("NAME", [<nestedNameSpecifier>] <shortName>) |
+											[<typeSpecifierModifier>] "enum" ["::"] node("NAME", [<nestedNameSpecifier>] <shortName>);
+											// typename?
+											// __interface?
+
+<typeSpecifierModifier>					::= "ref" | "__gc" | "interface" | "__nogc" | "value" | "__value";
+
+// dcl.fct.spec
+<functionSpecifier>						::= "inline" |
+											"virtual" |
+											"explicit" |
+											"afx_msg" |
+											"_cdecl" |
+											"__cdecl" |
+											"_stdcall" |
+											"__stdcall" |
+											"_declspec" "(" skipBalanced("(", ")") ")" |
+											"__declspec" "(" skipBalanced("(", ")") ")";
+
+// dcl.typedef
+<typedefName>							::= <shortName>;
+
+ // dcl.asm
+<asmDefinition>							::= "asm" "(" <stringLiteral> ")" ";" |
+											"__asm" "{" skip("}") "}" [";"];
+
+// dcl.link
+<linkageSpecification>					::= "extern" <stringLiteral> "{" <declaration>* "}" |
+											"extern" <stringLiteral> <declaration>;
+
+// dcl.decl
+<initDeclaratorList>					::= <initDeclarator> ("," <initDeclarator>)*;
+
+// SZ 20040E5618FET. Modified to ignore context within <initializer>.
+<initDeclarator>						::= <fieldDeclarator> [node("DEFAULT", node("IGNORE", <initializer>))];
+
+// split into:
+// - functionDeclarator -- must have (), with optional parameters, can be pure
+// - fieldDeclarator -- must what..?  can have constructor args, can have default
+// - parameterDeclarator -- must have type, name is optional, default is optional
+//<declarator>							::= node("NAME", <ptrOperator>* <directDeclarator>);
+
+<functionDeclarator>					::= <functionDirectDeclarator>;
+
+// SZ C14043228. Added term <tailingReturnType> to support trailing return type. Refer to C++ Standard section A.7 'declarator'.
+// SZ C14063478. Add <virtSpedifier> before <pureSpecifier>. Also correct a typo for <trailingReturnType>
+//				 Note: <trailingReturnType> belong to 'declarator', and 'virt-specifier' will be just after 'declarator' (C++ Specification A.7 'function-definition') 
+<functionDirectDeclarator>				::= <declaratorId> "(" [<parameterDeclarationClause>] ")" [<cvQualifierSeq>] [<exceptionSpecification>] [<trailingReturnType>] [<virtSpecifierSeq>] [<pureSpecifier>] |
+											"(" <functionDeclarator> ")";
+
+<fieldDeclarator>						::= <fieldDirectDeclarator>;
+
+// SZ 19062E5A2DCHG. Added term in last definition to parse complex reference parameter e.g. "void fun1(int (&ary1)[8]) {}"
+<fieldDirectDeclarator>					::= <declaratorId> "(" [<argumentList>] ")" |
+											<declaratorId> ("[" [<constantExpression>] "]")+ |
+											<declaratorId> |
+											"(" [<declSpecifierSeq>] <nestedNameSpecifier> "*" <declaratorId> ")" "(" [<parameterDeclarationClause>] ")" |
+											// SZ C13061975. Added <ptrOperator> & <cvQualifier> to match extra features for function pointer definition including function pointer array. 
+											"(" [<declSpecifierSeq>] <ptrOperator>* <expression> ["[" [<constantExpression>] "]"] ")" "(" [<parameterDeclarationClause>] ")" [<cvQualifier>] |   
+											"(" <fieldDeclarator> ")" ("[" [<constantExpression>] "]")*;
+
+// the first definition here is a function declarator, then 3 field declarator definitions, then 2 function pointer (field, param) declarator definitions, then finally we let morons put parenthesis around anything
+// the function declarators need to moved out
+//<directDeclarator>						::= <declaratorId> "(" [<parameterDeclarationClause>] ")" [<cvQualifierSeq>] [<exceptionSpecification>] |
+//											<declaratorId> "(" [<argumentList>] ")" |
+//											<declaratorId> ("[" [<constantExpression>] "]")+ |
+//											<declaratorId> |
+//											// function pointer
+//											"(" [<declSpecifierSeq>] <nestedNameSpecifier> "*" <declaratorId> ")" "(" [<parameterDeclarationClause>] ")" |
+//											"(" [<declSpecifierSeq>] <expression> ")" "(" [<parameterDeclarationClause>] ")" |
+//											//"(" [<declSpecifierSeq>] <expression> ")" ("[" [<constantExpression>] "]")* |
+//											"(" <declarator> ")";
+
+// SZ C13061975. Added this rule based on C++ specification.
+// SZ C14043228. Added definition of <refQualifier>
+<parametersAndQualifiers>				::= "(" [<parameterDeclarationClause>] ")" [<cvQualifierSeq>] [<refQualifier>] [<exceptionSpecification>];
+
+// SZ C14043228. Added definition 'trailing-return-type'. Refer to C++ Standard A.7
+// SZ C14063478. Correct a typo for <trailingReturnType>
+<trailingReturnType>						::= "->" <trailingTypeSpecifierSeq> [<abstractDeclarator>];
+
+// SZ C14043228. Added "&&" as a whole string. Refer to C++ standard section A.7 'ptr-operator>'
+// RXU C14093863. Add "^" to support C++/CLI code. Refer to ECMA document section A.7 'ptr-operator'
+<ptrOperator>							::= ("*" | "^") [<cvQualifierSeq>] |
+											"&&" |
+											"&" "&" |
+											"&" |
+											["::"] <nestedNameSpecifier> "*" [<cvQualifierSeq>];
+
+// SZ C14073625. Added ["..."] as in C++ Specification A.7 'declarator-id'
+<declaratorId>							::= <ptrOperator>* ["::"] [<nestedNameSpecifier>] attribute("NAME", <className>) |
+											<ptrOperator>* ["..."] <idExpression>;
+
+// dcl.name
+<typeId>								::= <typeSpecifierSeq> [<abstractDeclarator>];
+
+// SZ C14043228. Added definition 'trailing-type-specifier'. Refer to C++ Standard section 7.1.6
+<trailingTypeSpecifier>					::= <simpleTypeSpecifier> |
+											<elaboratedTypeSpecifier> |
+											<typenameSpecifier> |
+											<cvQualifier>;
+
+<typeSpecifierSeq>						::= <typeSpecifier>+;
+
+// SZ C14043228. Added definition 'trailing-type-specifier-seq'. Refer to C++ Standard section 7.1.6. 
+<trailingTypeSpecifierSeq>				::= (<trailingTypeSpecifier>)+;
+
+<abstractDeclarator>					::= <ptrOperator> [<abstractDeclarator>] |
+											[<directAbstractDeclarator>] <parametersAndQualifiers> | // SZ C13061975. Added this definition based on C++ 'abstract-declarator' definition.
+											<directAbstractDeclarator>;
+
+<directAbstractDeclarator>				::= "(" [<parameterDeclarationClause>] ")" [<cvQualifierSeq>] [<exceptionSpecification>] |
+											"[" [<constantExpression>] "]" |
+											"(" <abstractDeclarator> ")";
+
+// dcl.fct
+// SZ C14073625. Added ["..."] as in C++ Specification A.7 'parameter-declaration-clause' (with slightly difference on option) 
+<parameterDeclarationClause>			::= [<parameterDeclarationList> ","] "..." |
+											<parameterDeclarationList> ["..."];
+
+<parameterDeclarationList>				::= <parameterDeclaration> ("," <parameterDeclaration>)*;
+
+<parameterDeclaration>					::= node("PARAMETER", [<declSpecifierSeq>] <parameterType> [<declSpecifierSeq>] <fieldDeclarator> [node("DEFAULT", "=" <assignmentExpression>)]) |
+											node("PARAMETER", [<declSpecifierSeq>] <parameterType> [<declSpecifierSeq>] <abstractDeclarator> ["(" <parameterDeclarationClause> ")"] [node("DEFAULT", "=" <assignmentExpression>)]) |
+											node("PARAMETER", [<declSpecifierSeq>] <parameterType> [<declSpecifierSeq>] [node("DEFAULT", "=" <assignmentExpression>)]);
+
+<parameterType>							::= attribute("TYPE", node("IGNORE", <classSpecifier>)) attribute("TYPE", <ptrOperator>)* |
+											attribute("TYPE", node("IGNORE", <enumSpecifier>)) attribute("TYPE", <ptrOperator>)* |
+											attribute("TYPE", node("IGNORE", <simpleTypeSpecifier>)) attribute("TYPE", <ptrOperator>)* |
+											attribute("TYPE", node("IGNORE", <elaboratedTypeSpecifier>)) attribute("TYPE", <ptrOperator>)* |
+											attribute("TYPE", node("IGNORE", <typenameSpecifier>)) attribute("TYPE", <ptrOperator>)* |
+											attribute("TYPE", node("IGNORE", <cvQualifier>)) attribute("TYPE", <ptrOperator>)* |
+											attribute("TYPE", node("IGNORE", <typeMacro>)) attribute("TYPE", <ptrOperator>)*;
+
+// dcl.fct.def
+// SZ C14053392. Handled "STDMETHODIMP" as DECLARATION so that method detail can be pickup in structure tree of Code Editor
+// SZ C14063478. Added support to constructor 'default' and 'delete' specifier.
+//				 Note: Since <functionBody> here is a variant from C++ specification to also support MFC etc so I have to add 'default' and 'delete' here. And this rule is more strict than C++ specification.
+//
+<functionDefinition>					::= node("DECLARATION", <STDMETHODIMP>) |
+											node("DECLARATION", [<declSpecifierSeq>] <functionDeclarator>) "=" "default" |
+											node("DECLARATION", [<declSpecifierSeq>] <functionDeclarator>) "=" "delete" |
+											node("DECLARATION", [<declSpecifierSeq>] <functionDeclarator> [<declSpecifierSeq>] [<ctorInitializer>] [<declSpecifierSeq>]) <functionBody> |
+											node("DECLARATION", [<declSpecifierSeq>] attribute("TYPE", <typeSpecifier>) [<declSpecifierSeq>] <functionDeclarator> [<declSpecifierSeq>]) <functionTryBlock> |
+											node("DECLARATION", [<declSpecifierSeq>] attribute("TYPE", <typeSpecifier>) [<declSpecifierSeq>] <functionDeclarator> [<declSpecifierSeq>]) <functionBody>;
+
+<functionDeclaration>					::= <STDMETHOD> |
+											<_AFX_FUNCNAME> |
+											[<declSpecifierSeq>] attribute("TYPE", node("IGNORE", attribute("NAME", <typeSpecifier>))) [<declSpecifierSeq>] <functionDeclarator> ";" |
+											[<declSpecifierSeq>] <functionDeclarator> ";";
+
+<functionBody>							::= "{" [attribute("CODE", skipBalanced("{", "}", <codeEscape>))] "}";//node("BODY", <compoundStatement>);
+
+// SZ C14053392. Modified to handle function detail correctly for structure tree of code editor.
+<STDMETHODIMP>							::= "STDMETHODIMP_" "(" <typeId> ")" <functionDeclarator> [<declSpecifierSeq>] <functionBody> [";"] |
+											"STDMETHODIMP_" "(" <typeId> ")" <functionDeclarator> [<declSpecifierSeq>] ";" |
+											"STDMETHODIMP" [<declSpecifierSeq>] <functionDeclarator> [<declSpecifierSeq>] <functionBody> [";"] |
+											"STDMETHODIMP" [<declSpecifierSeq>] <functionDeclarator> [<declSpecifierSeq>] ";";
+
+// dcl.init
+// SZ C14073625. Added ["..."] as in C++ specification A.7 'initializer-list' (with left-resursive removed).
+<initializerList>						::= <initializerClause> ["..."] ("," <initializerClause> ["..."])*;
+
+// SZ C14124185. Modified according to C++ specification A.7 'initializer'
+<initializer>							::= <braceOrEqualInitializer> |
+											":" <initializerClause> | 
+											"(" <expressionList> ")";
+											
+// SZ C14124185. Added <braceOrEqualInitializer> as in C++ Specification A.7 'brace-or-equal-initializer'
+<braceOrEqualInitializer>				::= "=" <initializerClause> |
+											<bracedInitList> ;
+
+// SZ C14124185. Added <bracedInitList> as in C++ Specification A.7 'braced-init-list'											
+<bracedInitList> 						::= "{" <initializerList> [","] "}" |
+											"{" "}";
+
+<initializerClause>						::= <assignmentExpression> |
+											"{" <initializerList> [","] "}" |
+											"{" "}";
+
+// namespace.def
+<namespaceName>							::= <originalNamespaceName> |
+											<namespaceAlias>;
+
+<originalNamespaceName>					::= node("NAME", <shortName>);
+
+// SZ C18118894. Added definition to support nested namespace definition
+<namespaceDefinition>					::= <nestedNamespaceDefinition> | 
+											<namedNamespaceDefinition> |
+											<unnamedNamespaceDefinition>;
+
+<namedNamespaceDefinition>				::= node("PACKAGE", "namespace" attribute("NAME", <shortName>) "{" attributeEx("OPEN_POSITION") <namespaceBody> attributeEx("INSERT_POSITION") "}" [";"]);
+
+<unnamedNamespaceDefinition>			::= node("PACKAGE", "namespace" "{" attributeEx("OPEN_POSITION") <namespaceBody> attributeEx("INSERT_POSITION") "}") [";"];
+
+// SZ C18118894. Added rule to match nested namespace definition.
+//				 Based on C++ Specification A.6 'nested-namespace-definition' & 'enclosing-namespace-specifier' but modified to make it works well on Code Editor. 
+<nestedNamespaceDefinition>				::= "namespace" <enclosingNamespaceSpecifier>; 
+<enclosingNamespaceSpecifier>			::= node("PACKAGE", attribute("NAME", <shortName>) "::" <enclosingNamespaceSpecifier>) | 
+											node("PACKAGE", attribute("NAME", <shortName>) "{" <namespaceBody> "}"); 
+
+<namespaceBody>							::= <declaration>*;
+
+// namespace.alias
+<namespaceAlias>						::= node("NAME", <shortName>);
+
+<namespaceAliasDefinition>				::= "namespace" node("NAME", <shortName>) "=" node("ALIAS", <qualifiedNamespaceSpecifier>) ";";
+
+<qualifiedNamespaceSpecifier>			::= ["::"] [<nestedNameSpecifier>] <namespaceName>;
+
+// namepsace.udecl
+<usingDeclaration>						::= node("IMPORT", "using" ["namespace"] ["::"] [<nestedNameSpecifier>] <unqualifiedId> ";");
+
+// SZ C14124172. Added rule <attributeSpecifierSeq> as in C++ Specification A.6 "attribute-specifier-seq".
+<attributeSpecifierSeq>					::= <attributeSpecifier>+;
+<attributeSpecifier>					::= "[" "[" <attributeList> "]" "]" |
+											<alignmentSpecifier>;
+
+<attributeList>							::= (<attributeRule> | "...")*;
+<attributeRule>							::= <attributeToken> [<attributeArgumentClause>];
+
+<attributeToken>						::= <attributeScopedToken> |
+											<IDENTIFIER>;
+
+<attributeScopedToken>					::= <attributeNamespace> "::" <IDENTIFIER>;
+<attributeNamespace>					::= <IDENTIFIER>;
+
+<attributeArgumentClause>				::= "(" <balancedTokenSeq> ")";
+
+<balancedTokenSeq>						::= (<balancedToken>)*;
+<balancedToken>							::= "(" <balancedTokenSeq> ")" |
+											"[" <balancedTokenSeq> "]" |
+											"{" <balancedTokenSeq> "}" |
+											<IDENTIFIER>;
+
+<alignmentSpecifier>					::= "alignas" "(" <typeId> ["..."] ")" |
+											"alignas" "(" <constantExpression> ["..."] ")";
+
+// namespace.udir
+<usingDirective>						::= node("IMPORT", "using" "namespace" ["::"] node("NAME", [<nestedNameSpecifier>] <namespaceName>) ";");
+
+// class.def
+<className>								::= <simpleTemplateId> |
+											<shortName>;
+
+// **FIX: Need to split the class definition out into two definitions
+// One for an actual class declaration
+// The other for a class forward declaration
+// Same will most likely apply for struct, union and interface
+//RXU C14093863: : support CLI "public class ... or private class ...
+<classSpecifier>					::= node("CLASS", node("DECLARATION", (<topLevelVisibility> | attributeEx("SCOPE", "public")) <classHead>) node("BODY", "{" attributeEx("OPEN_POSITION") <memberSpecification>* attributeEx("INSERT_POSITION")"}")) |
+											node("FORWARD", attributeEx("SCOPE", "public") <classHead>) |
+											node("CLASS", node("DECLARATION", (<topLevelVisibility> | attributeEx("SCOPE", "public")) attributeEx("STEREOTYPE", "struct") <structHead>) node("BODY", "{" attributeEx("OPEN_POSITION") node("SCOPE", attributeEx("NAME", "public") attributeEx("NO_INSERT", "true") <memberSpecification>*) attributeEx("INSERT_POSITION") "}")) |
+											node("FORWARD", (<topLevelVisibility> | attributeEx("SCOPE", "public")) <structHead>) |
+											node("UNION", (<topLevelVisibility> | attributeEx("SCOPE", "public")) <unionHead> ["{" <memberSpecification>* "}"]) |
+											node("INTERFACE", (<topLevelVisibility> | attributeEx("SCOPE", "public")) <interfaceHead> ["{" <memberSpecification>* "}"]);
+
+//RXU C14093863
+<topLevelVisibility>					::= attribute("SCOPE", "public") | attribute("SCOPE","private"); 										
+
+//RXU C14093863: <classKey> replaces "class" to support "ref" etc.  Refer to ECMA document section A.8 Classes
+// SZ C17117285. Added term [<classVirtSpecifier>] based on C++ Specification A.8 'class-head'
+<classHead>								::= <classKey> [<nestedNameSpecifier>] <simpleTemplateId> [<classVirtSpecifier>] [<baseClause>] |
+											<classKey> <nestedNameSpecifier> attribute("NAME", <shortName>) [<classVirtSpecifier>] [<baseClause>] |
+											<classKey> [attribute("NAME", <shortName>)] [<classVirtSpecifier>] [<baseClause>];
+
+// SZ C17117285. Added rule based on C++ Specification A.8 'class-virt-specifier'.
+<classVirtSpecifier>					::= "final";
+
+//RXU C14093863: <structKey> replaces "struct" to support "ref" etc. Refer to ECMA document section A.8 Classes
+<structHead>							::= <structKey> [attribute("NAME", <nestedNameSpecifier>)] <simpleTemplateId> [<baseClause>] |
+											<structKey> attribute("NAME", <nestedNameSpecifier> <shortName>) [<baseClause>] |
+											<structKey> [attribute("NAME", <shortName>)] [<baseClause>];
+
+<unionHead>								::= "union" [node("NAME", <nestedNameSpecifier>)] <simpleTemplateId> [<baseClause>] |
+											"union" node("NAME", <nestedNameSpecifier> <shortName>) [<baseClause>] |
+											"union" [node("NAME", <shortName>)] [<baseClause>];
+
+//RXU C14093863: Add <classKey> and <structKey>. Refer to ECMA document section A.8 Classes
+<classKey>							::= "class" |  "ref" "class" |  "value" "class" | "interface" "class";
+<structKey>						::= "struct" | "ref" "struct" | "value" "struct" | "interface" "struct";
+
+<interfaceHead>							::= <interfaceKey> [node("NAME", <nestedNameSpecifier>)] <simpleTemplateId> [<baseClause>] |
+											<interfaceKey> node("NAME", <nestedNameSpecifier> <shortName>) [<baseClause>] |
+											<interfaceKey> [node("NAME", <shortName>)] [<baseClause>];
+
+<interfaceKey>							::= ["__gc"] "__interface" ["__declspec" "(" skipBalanced("(", ")") ")"] |
+											"interface" [<managedType>] |
+											"MIDL_INTERFACE" "(" <stringLiteral> ")";
+
+// class.mem
+<memberSpecification>					::= node("SCOPE", <accessSpecifier> ":" attributeEx("OPEN_POSITION") <memberDeclaration>* attributeEx("INSERT_POSITION")) |
+											<memberDeclaration>+;
+
+// SZ C14053392. Handled 'STDMETHOD' as method instead of only parse it.
+<memberDeclaration>						::= node("METHOD", <STDMETHOD>) | // put this first as it can be misidentified
+											<_AFX_FUNCNAME> |
+											node("METHOD", node("DECLARATION", <functionDeclaration>)) |
+											node("FIELD", attribute("TYPE", node("TYPE", [<declSpecifierSeq>] attribute("NAME", <typeSpecifier>) [<declSpecifierSeq>])) <memberDeclaratorList> ";") |
+											node("METHOD", <functionDefinition>) [";"] |
+											["::"] <nestedNameSpecifier> ["template"] <unqualifiedId> ";" |
+											<usingDeclaration> |
+											<staticAssertDeclaration> |
+											<templateDeclaration> |
+											<aliasDeclaration> | // SZ C15085066. Added support to "alias-declaration"
+											<simpleDeclaration> | ";";
+
+// SZ C14053392. Added support to definition like 'STDMETHOD(EA_OnInitializeUserRules(IRepository* pRepository));'
+<STDMETHOD>								::= node("DECLARATION", "STDMETHOD" "(" <unqualifiedId> ")" "(" [<parameterDeclarationClause>] ")" [<exceptionSpecification>] [<pureSpecifier>] ";") |
+											node("DECLARATION", "STDMETHOD" "(" <unqualifiedId> ")" "(" [<parameterDeclarationClause>] ")" [<exceptionSpecification>] <compoundStatement> [";"]) |
+											node("DECLARATION", "STDMETHOD" "(" <unqualifiedId> "(" [<parameterDeclarationClause>] ")" ")"  [<exceptionSpecification>] [<pureSpecifier>] ";") |
+											node("DECLARATION", "STDMETHOD" "(" <unqualifiedId> "(" [<parameterDeclarationClause>] ")" ")" [<exceptionSpecification>] <compoundStatement> [";"]) |
+											node("DECLARATION", "STDMETHOD_" "(" <typeSpecifier> "," <unqualifiedId> ")" "(" [<parameterDeclarationClause>] ")" [<exceptionSpecification>] [<pureSpecifier>] ";") |
+											node("DECLARATION", "STDMETHOD_" "(" <typeSpecifier> "," <unqualifiedId> ")" "(" [<parameterDeclarationClause>] ")" [<exceptionSpecification>] <compoundStatement> [";"]);
+
+<_AFX_FUNCNAME>							::= [<declSpecifierSeq>] <typeSpecifier> [<nestedNameSpecifier>] "_AFX_FUNCNAME" "(" <unqualifiedId> ")" "(" [<parameterDeclarationClause>] ")" [<cvQualifierSeq>] ";" |
+											[<declSpecifierSeq>] <typeSpecifier> [<nestedNameSpecifier>] "_AFX_FUNCNAME" "(" <unqualifiedId> ")" "(" [<parameterDeclarationClause>] ")" [<cvQualifierSeq>] <compoundStatement> [";"];
+
+<memberDeclaratorList>					::= <memberDeclarator> ("," <memberDeclarator>)*;
+
+// SZ C15105213. Modified to support Braced Init List (refer to C++ Specification A.8 "member-declarator")
+<memberDeclarator>						::= node("DECLARATOR", <functionDeclarator>) [<pureSpecifier>] | // **FIX: does this really belong here?
+											node("DECLARATOR", <fieldDeclarator> [<braceOrEqualInitializer>]) |
+											node("DECLARATOR", [<identifier>] [<attributeSpecifierSeq>] ":" <constantExpression>);
+
+// SZ C14063478. Added 'virt-specifier-seq' and 'virt-specifier' to support virtual function control specifier. Refer to C++ specification A.8
+<virtSpecifierSeq>						::= <virtSpecifier>+;
+<virtSpecifier>							::= "override" | "final";
+
+<pureSpecifier>							::= attribute("PURE", "=" "0");
+
+// SZ C15105213. Comment out - not used any more.
+//<constantInitializer>					::= node("DEFAULT", "=" <constantExpression>);
+
+// class.derived
+<baseClause>							::= ":" <baseSpecifierList>;
+
+// SZ C14073625. Added ["..."] as in C++ Specification A.9 'base-specifier-list' (with left-resursive removed).
+<baseSpecifierList>						::= node("PARENT", <baseSpecifier> ["..."]) ("," node("PARENT", <baseSpecifier> ["..."]))*;
+
+<baseSpecifier>							::= ["::"] [<nestedNameSpecifier>] attribute("NAME", <className>) |
+											attribute("ACCESS", "virtual") [<baseAccessSpecifier>] ["::"] attribute("NAME", [<nestedNameSpecifier>] <className>) |
+											<baseAccessSpecifier> [attribute("ACCESS", "virtual")] ["::"] attribute("NAME", [<nestedNameSpecifier>] <className>);
+
+<baseAccessSpecifier>					::= attribute("SCOPE", "private") |
+											attribute("SCOPE", "protected") |
+											attribute("SCOPE", "public");
+
+<accessSpecifier>						::= attribute("NAME", "private") |
+											attribute("NAME", "protected") |
+											attribute("NAME", "public");
+
+// class.conv.fct
+<conversionFunctionId>					::= "operator" <conversionTypeId>;
+
+<conversionTypeId>						::= <typeSpecifierSeq> [<conversionDeclarator>];
+
+<conversionDeclarator>					::= <ptrOperator> [<conversionDeclarator>];
+
+// class.base.init
+<ctorInitializer>						::= ":" <memInitializerList>;
+
+// SZ C14073625. Added ["..."] similar to C++ specification A.10 'mem-initializer-list' (with left-resursive removed)
+//				 (Note there is difference in C++ standard draft n3797 vs n3337, we follow the n3797 which is more general).
+<memInitializerList>					::= <memInitializer> ["..."] ("," <memInitializer> ["..."])*;
+
+// SZ C14073625. Changed according to C++ specification A.10 'mem-initilizer' - 1st definition.
+// SZ C15105213. Added definition to parse braced init list according to C++ Specification A.10 'mem-initializer' - 2nd definition.
+<memInitializer>						::= node("INIT", <memInitializerId> "(" [<expressionList>] ")") |
+											node("INIT", <memInitializerId> <bracedInitList>) ;
+
+<memInitializerId>						::= ["::"] [<nestedNameSpecifier>] <className> |
+											<shortName>;
+
+// over.oper
+<operatorFunctionId>					::= "operator" <overloadableOperator> "<" [<templateArgumentList>] ">" |
+											"operator" <overloadableOperator>;
+
+<overloadableOperator>					::= "new" ["[" "]"] |
+											"delete" ["[" "]"] |
+											"+"     | "-"    | "*"    | "/"    |
+											"%"     | "^"    | "&"    | "|"    |
+											"~"     | "!"    | "="    | "<"    |
+											">"     | "+="   | "-="   | "*="   |
+											"/="    | "%="   | "^="   | "&="   |
+											"|="    | "<<"   | ">>"   | ">>="  |
+											"<<="   | "=="   | "!="   | "<="   |
+											">="    | "&&"   | "||"   | "++"   |
+											"--"    | ","    | "->*"  | "->"   |
+											"(" ")" | "[" "]";
+
+// dcl.enum
+<enumName>								::= <shortName>;
+
+// SZ C14033048. Now 'enum class' is in C++ standard, avoid using <managedType>; also added <enum-base>, refer to C++ Standard A.6 - <enum-head> definition.
+<enumSpecifier>							::= node("CLASS", node("DECLARATION", (attribute("SCOPE", <managedTypeScope>) | attributeEx("SCOPE", "public")) attributeEx("STEREOTYPE", "enumeration") ["__value" <managedTypeScope>*] <enumKey> [attribute("NAME", <shortName>)] [<enumBase>]) node("BODY", attributeEx("SHOW_BODY") "{" [<enumeratorList>] [","] "}"));
+<enumKey>								::= ("enum" "class") | ("enum" "struct") | "enum";
+<enumBase>								::= ":" <typeSpecifierSeq>;
+
+<enumeratorList>						::= <enumeratorDefinition> ("," <enumeratorDefinition>)*;
+
+<enumeratorDefinition>					::= node("ATTRIBUTE", attributeEx("ENUMERATIONLITERAL", "True") attribute("NAME", <enumerator>) ["=" attribute("DEFAULT", <constantExpression>)]);
+
+<enumerator>							::= <shortName>;
+
+// temp
+<templateDeclaration>					::= ["export"] "template" "<" <templateParameterList> ">" <declaration>;
+
+<templateParameterList>					::= <templateParameter> ("," <templateParameter>)*;
+
+// temp.param
+<templateParameter>						::= <typeParameter> |
+											<parameterDeclaration>;
+
+// SZ C14073625. Modified to support variadic template as in C++ Specification A.12 'type-parameter'
+// SZ C15044660. Combined definitions to make it work for greedy parser.
+<typeParameter>							::= "class" ["..."] [<shortName>] ["=" <typeId>] |
+											"typename" ["..."] [<shortName>] ["=" <typeId>] |
+											"template" "<" <templateParameterList> ">" "class" ["..."] [<shortName>] ["=" <idExpression>];
+
+// temp.names
+<simpleTemplateId>						::= <templateName> "<" [<templateArgumentList>] ">";
+
+<templateId>							::= <operatorFunctionId> "<" [<templateArgumentList>] ">" |
+											<simpleTemplateId>;
+
+<templateName>							::= <shortName>;
+
+// SZ C14073625. Added ["..."] as in C++ sepcification A.12 'template-argument-list' (with left-resursive removed).
+<templateArgumentList>					::= <templateArgument> ["..."] ("," <templateArgument> ["..."])*;
+
+// **FIX:
+// so we can have an expression here, but typeId might consume the first part of it
+// this rather complicates things..
+// switching the order doesn't help, cos the assignmentExpression rule can consume part of a type id
+// maybe something that ENSURES a multi part expression?
+// in a perfect world typeId would be enforced..
+// oh yeah, assignmentExpression will also eat the ">", thinking that it means gt
+<templateArgument>						::= <typeId> |
+											<idExpression> |
+											<assignmentExpression>;
+
+// temp.res
+<typenameSpecifier>						::= "typename" ["::"] <nestedNameSpecifier> <shortName> |
+											"typename" ["::"] <nestedNameSpecifier> ["template"] <simpleTemplateId>;
+
+// temp.explicit
+<explicitInstantiation>					::= ["extern"] "template" <declaration>;
+
+// temp.expl.spec
+<explicitSpecialization>				::= "template" "<" ">" <declaration>;
+
+<tryBlock>								::= "try" <compoundStatement> <handlerSeq> |
+											"__try" <compoundStatement> "__except" "(" <expression> ")" <compoundStatement>* ["__finally" <compoundStatement>] |
+											"TRY" <compoundStatement> ["END_TRY"] [("CATCH" | "CATCH_ALL") "(" [<typeId> ","] <idExpression> ")" <compoundStatement> ("END_CATCH" | "END_CATCH_ALL")];
+
+<functionTryBlock>						::= "try" [<ctorInitializer>] <functionBody> <handlerSeq>;
+
+<handlerSeq>							::= <handler>+;
+
+<handler>								::= "catch" "(" <exceptionDeclaration> ")" <compoundStatement>;
+
+<exceptionDeclaration>					::= <typeSpecifierSeq> <fieldDeclarator> |
+											<typeSpecifierSeq> <abstractDeclarator> |
+											<typeSpecifierSeq> |
+											"...";
+
+<throwExpression>						::= "throw" [<assignmentExpression>];
+
+// SZ C17046774. Re-factoring <exceptionSpecification> - refer to C++ Specs A.13 'exception-specification'
+<exceptionSpecification>				::= <dynamicExceptionSpecification> |
+											<noexceptSpecification>;
+<dynamicExceptionSpecification>			::= "throw" "(" [<typeIdList> | "..."] ")";
+<noexceptSpecification>					::= "noexcept" ["(" skipBalanced("(", ")", <codeEscape>) ")"];
+
+// SZ C14073625. Added ["..."] as in C++ Specification A.13 'type-id-list' (with left-recursive removed).
+<typeIdList>							::= <typeId> ["..."] ("," <typeId> ["..."])*;
+
+// stmt.stmt
+<statement>								::= <statementMacro> | 
+											<labeledStatement> |
+											<compoundStatement> |
+											<ifStatement> |
+											<switchStatement> |
+											<whileStatement> |
+											<doStatement> |
+											<forStatement> |
+											<jumpStatement> |
+											<tryBlock> |
+											<expressionStatement> |
+											<declarationStatement> |
+											";";
+
+// stmt.label
+<labeledStatement>						::= node("LABEL", <shortName>) ":" <statement>;
+
+// stmt.expr
+<expressionStatement>					::= <expression> ";";
+
+// stmt.block
+<compoundStatement>						::= "{" <statement>* "}" |
+											// if statement fails, skip it
+											"{" skipBalanced("{", "}", <codeEscape>) "}";
+
+// stmt.select
+<ifStatement>							::= "if" "(" <condition> ")" <statement> ["else" <statement>] |
+											// if condition fails, skip it
+											"if" "(" skipBalanced("(", ")", <codeEscape>) ")" <statement> ["else" <statement>];
+
+<switchStatement>						::= "switch" "(" <condition> ")" <switchBody> |
+											// if condition fails, skip it
+											"switch" "(" skipBalanced("(", ")", <codeEscape>) ")" <switchBody>;
+
+<switchBody>							::= "{" <caseBlock>* "}" |
+											// if caseBlock fails, skip it
+											"{" skipBalanced("{", "}", <codeEscape>) "}";
+
+<caseBlock>								::= "case" <constantExpression> ":" <statement>* |
+											"default" ":" <statement>*;
+
+<condition>								::= <typeSpecifier> <fieldDeclarator> "=" <assignmentExpression> |
+											<expression>;
+
+// stmt.iter
+<whileStatement>						::= "while" "(" <condition> ")" <statement>;
+
+<doStatement>							::= "do" <statement> "while" "(" <expression> ")" ";";
+
+<forStatement>							::= "for" "(" <forInitStatement> [<condition>] ";" [<expression>] ")" <statement>;
+
+<forInitStatement>						::= <expressionStatement> |
+											<simpleDeclaration> |
+											";";
+
+// stmt.jump
+<jumpStatement>							::= "break" ";" |
+											"continue" ";" |
+											"return" [<expression>] ";" |
+											"goto" <shortName> ";";
+
+// stmt.dcl
+<declarationStatement>					::= <blockDeclaration>;
+
+// expr.new
+<newExpression>							::= ["::"] "new" [<newPlacement>] <newTypeId> [<newInitializer>] |
+											["::"] "new" [<newPlacement>] "(" <typeId> ")" [<newInitializer>];
+
+<newPlacement>							::= "(" <expressionList> ")";
+
+<newTypeId>								::= <typeSpecifierSeq> [<newDeclarator>];
+
+<newDeclarator>							::= <ptrOperator> [<newDeclarator>] |
+											<directNewDeclarator>;
+
+<directNewDeclarator>					::= "[" <expression> "]" [<directNewDeclarator>];
+
+// SZ C15105213. Added <bracedInitList> based on C++ Specification A.4 "new-initializer"
+<newInitializer>						::= "(" [<expressionList>] ")" | 
+											<bracedInitList>;
+
+// expr.delete
+<deleteExpression>						::= ["::"] "delete" ["[" "]"] <castExpression>;
+
+<va_argExpression>						::= "va_arg" "(" <constantExpression> "," <typeId> ")";
+
+// expr.comma
+<expression>							::= <assignmentExpression> ("," <assignmentExpression>)*;
+
+// expr.const
+<constantExpression>					::= <conditionalExpression>;
+
+// expr.ass
+<assignmentExpression>					::= preProcess(<conditionalExpression>,
+												<?> "=" <assignmentExpression> |
+												<?> "*=" <assignmentExpression> |
+												<?> "/=" <assignmentExpression> |
+												<?> "%=" <assignmentExpression> |
+												<?> "-=" <assignmentExpression> |
+												<?> "+=" <assignmentExpression> |
+												<?> ">>=" <assignmentExpression> |
+												<?> "<<=" <assignmentExpression> |
+												<?> "&=" <assignmentExpression> |
+												<?> "^=" <assignmentExpression> |
+												<?> "|=" <assignmentExpression> |
+												<?>) |
+											<throwExpression>;
+
+// expr.cond
+<conditionalExpression>					::= preProcess(<logicalOrExpression>,
+												<?> "?" <assignmentExpression> ":" <assignmentExpression> |
+												<?>);
+
+// expr.log.or
+<logicalOrExpression>					::= preProcess(<logicalAndExpression>,
+												<?> "||" <logicalOrExpression> |
+												<?>);
+
+// expr.log.and
+<logicalAndExpression>					::= preProcess(<inclusiveOrExpression>,
+												<?> "&&" <logicalAndExpression> |
+												<?>);
+
+// expr.or
+<inclusiveOrExpression>					::= preProcess(<exclusiveOrExpression>,
+												<?> "|" <inclusiveOrExpression> |
+												<?>);
+
+// expr.xor
+<exclusiveOrExpression>					::= preProcess(<andExpression>,
+												<?> "^" <exclusiveOrExpression> |
+												<?>);
+
+// expr.bit.and
+<andExpression>							::= preProcess(<equalityExpression>,
+												<?> "&" <andExpression> |
+												<?>);
+
+// expr.ea
+<equalityExpression>					::= preProcess(<relationalExpression>,
+												<?>  "==" <equalityExpression> |
+												<?>  "!=" <equalityExpression> |
+												<?>);
+
+// expr.rel
+<relationalExpression>					::= preProcess(<shiftExpression>,
+												<?>  "<=" <relationalExpression> |
+												<?>  "<" <relationalExpression> |
+												<?>  ">=" <relationalExpression> |
+												<?>  ">" <relationalExpression> |
+												<?>);
+
+// expr.shift
+<shiftExpression>						::= preProcess(<additiveExpression>,
+												<?>  "<<" <shiftExpression> |
+												<?>  ">>" <shiftExpression> |
+												<?>);
+
+// expr.add
+<additiveExpression>					::= preProcess(<multiplicativeExpression>,
+												<?>  "+" <additiveExpression> |
+												<?>  "-" <additiveExpression> |
+												<?>);
+// expr.mul
+<multiplicativeExpression>				::= preProcess(<castExpression>,
+												<?>  "*" <multiplicativeExpression> |
+												<?>  "/" <multiplicativeExpression> |
+												<?>  "%" <multiplicativeExpression> |
+												<?>);
+
+// expr.mptr.oper
+<pmExpression>							::= preProcess(<castExpression>,
+												<?> ".*" <pmExpression> |
+												<?> "->*" <pmExpression> |
+												<?>);
+
+// expr.cast
+// **FIX: handle type(expression) casts
+<castExpression>						::= "(" <typeId> ")" <castExpression> |
+											"dynamic_cast" "<" <typeId> ">" "(" <expression> ")" |
+											"static_cast" "<" <typeId> ">" "(" <expression> ")" |
+											"reinterpret_cast" "<" <typeId> ">" "(" <expression> ")" |
+											"const_cast" "<" <typeId> ">" "(" <expression> ")" |
+											"typeid" "<" <expression> ">" |
+											"typeid" "<" <typeId> ">" |
+											<unaryExpression>;
+
+// expr.unary
+<unaryExpression>						::= <postfixExpression> |
+											"++" <castExpression> |
+											"--" <castExpression> |
+											<unaryOperator> |
+											"sizeof" <unaryExpression> |
+											"sizeof" "(" <typeId> ")" |
+											// SZ C14073625. To match 'sizeof...( identifier )' as in C++ Specification A.4 'unary-expression'
+											"sizeof" "..." "(" <shortName> ")" |
+											<newExpression> |
+											<deleteExpression> |
+											<va_argExpression>;
+
+<unaryOperator>							::= "*" <castExpression> |
+											"&" <castExpression> |
+											"+" <castExpression> |
+											"-" <castExpression> |
+											"!" <castExpression> |
+											"~" <castExpression> |
+											
+											// this handles #if defined X and #if defined(x)
+											"defined" "(" <castExpression> ")" |
+											"defined" <castExpression> |
+											
+											// some macros that often can't be skipped over
+											"FAILED" "(" <expression> ")" |
+											"RGB" "(" skipBalanced("(", ")", <COMMENT> | <stringLiteral>) ")";
+
+// expr.post
+// SZ C15105213. Extracted the pre-process expression into <postfixExpressionPreProcess> so that extra definition could be pre-process.
+<postfixExpression>						::= preProcess(<postfixExpressionPreProcess>,
+												<?> "(" [<expressionList>] ")" |	// SZ C14124172. Added to match Lambda Expression call in-line.
+												<?> "." ["template"] <postfixExpression> |
+												<?> "->" ["template"] <postfixExpression> |
+												<?> "." <pseudoDestructorName> |
+												<?> "->" <pseudoDestructorName> |
+												<?> ".*" <pmExpression> |
+												<?> "->*" <pmExpression> |
+												<?> "++" |
+												<?> "--" |
+												<?>);
+
+// SZ C15105213. Extracted pre-process expression of <postfixExpression> to this rule definition 
+//		   		 And added definition to handle braced-init-list (Refer to C++ Specification A.4 "postfix-expression").
+//	Note : We may need to include other definitions from C++ Specification in future, but for now this is enough to handle the issue.
+//
+<postfixExpressionPreProcess>			::= <simpleTypeSpecifier> <bracedInitList> |
+											<primaryExpression>;
+
+// SZ C14073625. Changed according to C++ specification A.4 'expression-list' (this new rule cover the original rule)
+<expressionList>						::= <initializerList>;
+
+<pseudoDestructorName>					::= ["::"] [<nestedNameSpecifier>] <typeName> "::" "~" <typeName> |
+											["::"] <nestedNameSpecifier> "template" <simpleTemplateId> "::" "~" <typeName> |
+											["::"] [<nestedNameSpecifier>] "~" <typeName>;
+
+// expr.prim
+<primaryExpression>						::= <literal> |
+											"this" |
+											"(" ("*" <postfixExpression> | <pmExpression>) ")" "(" [<argumentList>] ")" |
+											node("IGNORE", <idExpression>) "(" [<argumentList>] ")" ("[" <expression> "]")* | // SZ 20040E5618FET. Modified to ignore context within <idExpression>
+											node("IGNORE", <idExpression>) ("[" <expression> "]")* |						  // SZ 20040E5618FET. Modified to ignore context within <idExpression>
+											<lambdaExpression> | // SZ C14124172. Added <lambda-experssion> supported
+											"(" <expression> ")" ("[" <expression> "]")* |
+											// this cast is here because it is practically indistinguishable from a function call
+											<typeSpecifier> "(" <expression> ")" |
+											<expressionMacro>+;
+
+<idExpression>							::= <qualifiedId> |
+											<unqualifiedId>;
+
+<unqualifiedId>							::= attribute("NAME", <shortName>) |
+											attribute("NAME", <operatorFunctionId>) |
+											attribute("NAME", <conversionFunctionId>) |
+											attribute("NAME", "~" [<nestedNameSpecifier>] <className>) |
+											attribute("NAME", <templateId>);
+
+<qualifiedId>							::= ["::"] <nestedNameSpecifier> ["template"] <unqualifiedId> |
+											"::" <shortName> |
+											"::" <operatorFunctionId> |
+											"::" <templateId>;
+
+<nestedTypeNameSpecifier>				::= <shortName> "::" [<nestedNameSpecifier>] |
+											["template"] <simpleTemplateId> "::" [<nestedNameSpecifier>];
+
+<nestedNameSpecifier>					::= attribute("QUALIFIER", <shortName>) "::" [<nestedNameSpecifier>] |
+											["template"] <simpleTemplateId> "::" [<nestedNameSpecifier>];
+
+// SZ C14124172. Added to support lambda expression as in C++ Specification A.4 "lambda-expression"
+<lambdaExpression>						::= <lambdaIntroducer> [<lambdaDeclarator>] <compoundStatement>;
+
+<lambdaIntroducer>						::= "[" [<lambdaCapture>] "]";
+
+<lambdaCapture>							::= <captureDefault> "," <captureList> |
+											<captureList> |
+											<captureDefault>;
+
+<captureDefault>						::= "&" | "=";
+
+<captureList>							::= <capture> ["..."] ("," <capture> ["..."])*;
+
+// The definition of <capture> rule also incorporate C++14 <capture> definition which has optional <initializer>.
+<capture>								::= ["&"] <IDENTIFIER> [<initializer>] |
+											"this";
+
+<lambdaDeclarator>						::= "(" [<parameterDeclarationClause>] ")" ["mutable"] [<exceptionSpecification>] [<attributeSpecifierSeq>] [<trailingReturnType>];
+
+<argumentList>							::= <argument> ("," <argument>)*;
+
+<argument>								::= <expression>;
+
+// ***
+// * Wierdness
+// ***
+<managedType>               			::= "struct" | "class";
+
+<managedTypeScope>						::= "public" | "protected" | "private";
+
+// ***
+// * Macros
+// ***
+<otherMacros>					::= // pointer modifier macros
+									"FAR" | "far" | "__RPC_FAR" | "NEAR" | "huge" |
+									
+									// STL macros
+                                    "__STL_BEGIN_NAMESPACE" |
+                                    "__STL_TEMPLATE_NULL" |
+                                    "__STL_END_NAMESPACE" |
+                                    
+									// Managed C++ extensions.
+                                    "__delegate" |
+                                    "__event" |
+                                    "__restrict" |
+                                    "__pin" |
+                                    "__typeof" |
+                                    
+                                    // BCG macros
+                                    "BCGCBPRODLLEXPORT" |
+                                    "DECLSPEC_UUID" "(" <stringLiteral> ")" |
+                                    "BCGCBPRODLLEXPORT" |
+                                    "BCGCONTROLBARDLLEXPORT" |
+                                    "XYDISPDRIVER_EXPORT" |
+
+									// SAL annotations
+									"__inout_z" |
+									"__out_z" |
+									"__out_ecount" "(" skipBalanced("(", ")", <COMMENT> | <stringLiteral>) ")" |
+									"__out_ecount_opt" "(" skipBalanced("(", ")", <COMMENT> | <stringLiteral>) ")" |
+									"__out" |
+
+                                    // unzip.cpp
+                                    "NO_RENTRY" |
+                                    "NO_RENTRY_EXIT" |
+                                    "LOAD" |
+                                    "UPDATE" |
+                                    "LEAVE" |
+                                    "NEEDOUT" |
+                                    "FLUSH" |
+                                    "UNGRAB" |
+                                    "IM_NEEDBYTE" |
+									"GRABBITS" "(" skipBalanced("(", ")") ")" [";"] |
+                                    "NEEDBITS" "(" skipBalanced("(", ")") ")" [";"] |
+                                    "DUMPBITS" "(" skipBalanced("(", ")") ")" [";"] |
+                                    "OUTBYTE" "(" skipBalanced("(", ")") ")" [";"] |
+                                    "TER_MENU_PROC_IMPL" "(" skipBalanced("(", ")") ")" [";"] |
+
+									// Misc macros
+									"CALLBACK" | 
+                                    "THIS_" |
+                                    "Q_OBJECT" |
+                                    "DEFINE_PROXY_EVENT" "(" skipBalanced("(", ")", <COMMENT> | <stringLiteral>) ")" |
+                                    "DECLSPEC_SELECTANY" |
+									"DECLSPEC_UUID" "(" <stringLiteral> ")"  |
+                                    "SSLIBRARY_API" |
+									"HUGEP" |
+                                    "complex" |
+                                    "BASED_CODE" |
+                                    "JNIEXPORT" |
+                                    "JNICALL" |
+                                    "PREFIX" |
+                                    "HUGEP" |
+                                    "IN" |
+                                    "OUT" |
+									"OPTIONAL" |
+									"METHOD_PROLOGUE" "(" skipBalanced("(", ")") ")" |
+                                    "CATCH_OLE_EXCEPT" "(" skipBalanced("(", ")") ")" |
+                                    "CATCH_USER_EXCEPT" "(" skipBalanced("(", ")") ")" |
+                                    "CATCH_POINTER_CONVERT" "(" skipBalanced("(", ")") ")" |
+                                    "CATCH_OLE_POINTER_CONVERT" "(" skipBalanced("(", ")") ")" |
+                                    "IF_MATCH_THEN_CREATE_AND_LOAD" "(" skipBalanced("(", ")") ")" |
+                                    "AFX_BEGIN_DESTRUCTOR" skip("AFX_END_DESTRUCTOR") "AFX_END_DESTRUCTOR" |
+                                    "CLEARMAP" "(" skip(")") ")" |
+									"DEFINE_DAOGUID" "(" skipBalanced("(", ")") ")" |
+									"AFX_MSG_CALL" |
+									"AFX_ANSI_DEPRECATED";
+
+<vcClassMacro>	                ::= "DECLARE_DYNAMIC"					"(" skipBalanced("(", ")") ")" |
+                                    "DECLARE_DYNCREATE"					"(" skipBalanced("(", ")") ")" |
+                                    "DECLARE_MESSAGE_MAP"				"(" skipBalanced("(", ")") ")" |
+                                    "DECLARE_OLECREATE"					"(" skipBalanced("(", ")") ")" |
+                                    "DECLARE_OLETYPELIB"				"(" skipBalanced("(", ")") ")" |
+                                    "DECLARE_OLEMISC_STATUS"			"(" skipBalanced("(", ")") ")" |
+                                    "DECLARE_DISPATCH_MAP"				"(" skipBalanced("(", ")") ")" |
+                                    "DECLARE_INTERFACE_MAP"				"(" skipBalanced("(", ")") ")" |
+                                    "DECLARE_DUAL_ERRORINFO"			"(" skipBalanced("(", ")") ")" |
+                                    "DECLARE_SERIAL"					"(" skipBalanced("(", ")") ")" |
+                                    "DECLARE_VIEW_STATUS"				"(" skipBalanced("(", ")") ")" |
+                                    "DECLARE_REGISTRY_RESOURCEID"		"(" skipBalanced("(", ")") ")" |
+                                    "DECLARE_NOT_AGGREGATABLE"			"(" skipBalanced("(", ")") ")" |
+                                    "DECLARE_PROTECT_FINAL_CONSTRUCT"	"(" skipBalanced("(", ")") ")" |
+									"DECLARE_CLASSFACTORY"				"(" skipBalanced("(", ")") ")" |
+									"DECLARE_AGGREGATABLE"				"(" skipBalanced("(", ")") ")" |
+									"_DECLARE_PRIMITIVE_TRAITS"			"(" skipBalanced("(", ")") ")" |
+                                    "BEGIN_INTERFACE_PART"				"(" skipBalanced("(", ")") ")" |
+                                    "INIT_INTERFACE_PART"				"(" skipBalanced("(", ")") ")" |
+                                    "END_INTERFACE_PART"				"(" skipBalanced("(", ")") ")" |
+                                    "END_INTERFACE_PART_STATIC"			"(" skipBalanced("(", ")") ")" |
+                                    "BEGIN_DUAL_INTERFACE_PART"			"(" skipBalanced("(", ")") ")" |
+                                    "END_DUAL_INTERFACE_PART"			"(" skipBalanced("(", ")") ")" |
+                                    "DECLARE_EVENTSINK_MAP"				"(" skipBalanced("(", ")") ")" |
+                                    "OBJECT_ENTRY_AUTO"					"(" skipBalanced("(", ")") ")" |
+									"DECLARE_OLECMD_MAP"				"(" skipBalanced("(", ")") ")" |
+									"DECLARE_CONNECTION_MAP"			"(" skipBalanced("(", ")") ")" |
+									"DECLARE_EMPTY_PROP_VAL_MAP"		"(" skipBalanced("(", ")") ")";
+
+<vcFileMacro>	                ::= "BEGIN_COLUMN_MAP"             		"(" skipBalanced("(", ")") ")" skip("END_COLUMN_MAP")				"END_COLUMN_MAP" 			"(" skipBalanced("(", ")") ")" |
+                    				"BEGIN_COM_MAP"                		"(" skipBalanced("(", ")") ")" skip("END_COM_MAP")					"END_COM_MAP"				"(" skipBalanced("(", ")") ")" |
+                    				"BEGIN_MESSAGE_MAP"                	"(" skipBalanced("(", ")") ")" skip("END_MESSAGE_MAP")				"END_MESSAGE_MAP"			"(" skipBalanced("(", ")") ")" |
+                    				"BEGIN_COUNTER_MAP"            		"(" skipBalanced("(", ")") ")" skip("END_COUNTER_MAP")				"END_COUNTER_MAP"			"(" skipBalanced("(", ")") ")" |
+                    				"BEGIN_EVENTSINK_MAP"          		"(" skipBalanced("(", ")") ")" skip("END_EVENTSINK_MAP") 			"END_EVENTSINK_MAP"			"(" skipBalanced("(", ")") ")" |
+                    				"BEGIN_MSG_MAP"                		"(" skipBalanced("(", ")") ")" skip("END_MSG_MAP")					"END_MSG_MAP"				"(" skipBalanced("(", ")") ")" |
+                    				"BEGIN_PARAM_MAP"              		"(" skipBalanced("(", ")") ")" skip("END_PARAM_MAP")				"END_PARAM_MAP"				"(" skipBalanced("(", ")") ")" |
+                    				"BEGIN_PERF_MAP"               		"(" skipBalanced("(", ")") ")" skip("END_PERF_MAP")					"END_PERF_MAP"				"(" skipBalanced("(", ")") ")" |
+                    				"BEGIN_PROVIDER_COLUMN_MAP"    		"(" skipBalanced("(", ")") ")" skip("END_PROVIDER_COLUMN_MAP") 		"END_PROVIDER_COLUMN_MAP"	"(" skipBalanced("(", ")") ")" |
+                    				"BEGIN_REPLACEMENT_METHOD_MAP" 		"(" skipBalanced("(", ")") ")" skip("END_REPLACEMENT_METHOD_MAP") 	"END_REPLACEMENT_METHOD_MAP""(" skipBalanced("(", ")") ")" |
+                    				"BEGIN_PROP_MAP"               		"(" skipBalanced("(", ")") ")" skip("END_PROP_MAP")					"END_PROP_MAP"				"(" skipBalanced("(", ")") ")" |
+                    				"BEGIN_CONNECTION_POINT_MAP"   		"(" skipBalanced("(", ")") ")" skip("END_CONNECTION_POINT_MAP")		"END_CONNECTION_POINT_MAP"	"(" skipBalanced("(", ")") ")" |
+                    				"BEGIN_OBJECT_MAP"             		"(" skipBalanced("(", ")") ")" skip("END_OBJECT_MAP")				"END_OBJECT_MAP" 			"(" skipBalanced("(", ")") ")" |
+                    				"BEGIN_CONSTRUCT_MAP"          		"(" skipBalanced("(", ")") ")" skip("END_CONSTRUCT_MAP")			"END_CONSTRUCT_MAP" 		"(" skipBalanced("(", ")") ")" |
+                    				"BEGIN_EVENT_MAP"              		"(" skipBalanced("(", ")") ")" skip("END_EVENT_MAP")				"END_EVENT_MAP"				"(" skipBalanced("(", ")") ")" |
+                    				"BEGIN_PRIMITIVE_MAP"          		"(" skipBalanced("(", ")") ")" skip("END_PRIMITIVE_MAP")			"END_PRIMITIVE_MAP"			"(" skipBalanced("(", ")") ")" |
+                    				"BEGIN_VERTEX_MAP"             		"(" skipBalanced("(", ")") ")" skip("END_VERTEX_MAP")				"END_VERTEX_MAP"			"(" skipBalanced("(", ")") ")" |
+									"BEGIN_SINK_MAP"					"(" skipBalanced("(", ")") ")" skip("END_SINK_MAP")					"END_SINK_MAP"				"(" skipBalanced("(", ")") ")" |
+									"DECLARE_POLY_AGGREGATABLE"			"(" skipBalanced("(", ")") ")" |
+									"DECLARE_EMPTY_MSG_MAP"				"(" skipBalanced("(", ")") ")" |
+									"DECLARE_GET_CONTROLLING_UNKNOWN"	"(" skipBalanced("(", ")") ")" |
+									"DECLARE_NO_REGISTRY"				"(" skipBalanced("(", ")") ")" |
+                    				"IMPLEMENT_DYNCREATE"               "(" skipBalanced("(", ")") ")" |
+                    				"IMPLEMENT_OLETYPELIB"              "(" skipBalanced("(", ")") ")" |
+                    				"BEGIN_DISPATCH_MAP"                "(" skipBalanced("(", ")") ")" |
+                    				"BEGIN_INTERFACE_MAP"               "(" skipBalanced("(", ")") ")" |
+                    				"END_DISPATCH_MAP"                  "(" skipBalanced("(", ")") ")" |
+                    				"END_INTERFACE_MAP"                 "(" skipBalanced("(", ")") ")" |
+                    				"DISP_PROPERTY_EX"                  "(" skipBalanced("(", ")") ")" |
+                    				"DISP_PROPERTY_EX_ID"               "(" skipBalanced("(", ")") ")" |
+                    				"DISP_FUNCTION"                     "(" skipBalanced("(", ")") ")" |
+                    				"DISP_FUNCTION_ID"                  "(" skipBalanced("(", ")") ")" |
+                    				// SJM 798:C06090060. Automatically skip these dispatch properties.
+                    				"DISP_PROPERTY_NOTIFY"              "(" skipBalanced("(", ")") ")" |
+                    				"DISP_PROPERTY_NOTIFY_ID"           "(" skipBalanced("(", ")") ")" |
+                    				"DISP_PROPERTY_PARAM"               "(" skipBalanced("(", ")") ")" |
+                    				"DISP_PROPERTY_PARAM_ID"            "(" skipBalanced("(", ")") ")" |
+                    				"DISP_DEFVALUE"                     "(" skipBalanced("(", ")") ")" |
+                    				"DISP_DEFVALUE_ID"                  "(" skipBalanced("(", ")") ")" |
+                    				"INTERFACE_PART"                    "(" skipBalanced("(", ")") ")" |
+                    				"DUAL_ERRORINFO_PART"               "(" skipBalanced("(", ")") ")" |
+                    				"IMPLEMENT_OLECREATE"               "(" skipBalanced("(", ")") ")" |
+                    				"SINGLE_USE_IMPLEMENT_OLECREATE"    "(" skipBalanced("(", ")") ")" |
+                    				"IMPLEMENT_DUAL_ERRORINFO"          "(" skipBalanced("(", ")") ")" |
+                    				"IMPLEMENT_DYNAMIC"                 "(" skipBalanced("(", ")") ")" [";"] |
+                    				"IMPLEMENT_SERIAL"                  "(" skipBalanced("(", ")") ")" |
+                    				"DELEGATE_DUAL_INTERFACE"           "(" skipBalanced("(", ")") ")" |
+                    				"EXTERN_PROCESS_LOCAL"              "(" skipBalanced("(", ")") ")" |
+                    				"DECLARE_PERF_OBJECT"               "(" skipBalanced("(", ")") ")" |
+                    				"DECLARE_PERF_OBJECT_EX"            "(" skipBalanced("(", ")") ")" |
+                    				"DEFINE_OLEDB_TYPE_FUNCTION"        "(" skipBalanced("(", ")") ")" |
+									"DECLARE_WND_CLASS"					"(" skipBalanced("(", ")") ")" |
+                    				"DECLARE_WND_CLASS_EX"              "(" skipBalanced("(", ")") ")" |
+                    				"DECLARE_LIBID"                     "(" skipBalanced("(", ")") ")" |
+                    				"DECLARE_REGISTRY_APPID_RESOURCEID" "(" skipBalanced("(", ")") ")" |
+                    				"TERMFC_MENU_PROC_IMPL"             "(" skipBalanced("(", ")") ")" |
+                    				"PROCESS_LOCAL"                     "(" skipBalanced("(", ")") ")" |
+                    				"AFX_MANAGE_STATE"                  "(" skipBalanced("(", ")") ")" |
+                    				"EXTERN_PROXY_EVENT"                "(" skipBalanced("(", ")") ")" |
+                    				"READ_PRIMITIVE"                    "(" skipBalanced("(", ")") ")" |
+                    				"READ_CONSTRUCT"                    "(" skipBalanced("(", ")") ")" |
+                                    "DECLARE_INTERFACE_"                "(" skipBalanced("(", ")") ")" "{" skipBalanced("(", ")") "}" |
+                                    "DECLARE_INTERFACE"                 "(" skipBalanced("(", ")") ")" "{" skipBalanced("(", ")") "}" |
+									"DECLARE_AFX_TRACE_CATEGORY"		"(" skipBalanced("(", ")") ")" |
+									"_AFX_INSECURE_DEPRECATE"			"(" skipBalanced("(", ")") ")" |
+                    				"AFX_DATA" |
+									"AFX_STATIC" |
+                                    "AFX_STATIC_DATA" |  
+                    				"AFX_INLINE" |
+                    				"AFX_EXPORT" |
+									"AFX_IMPORT_DATA" |
+                    				"AFX_NOVTABLE" |
+                    				"AFX_EXT_CLASS" |
+									"_AFXWIN_INLINE" |
+									
+									// should these me in the function modifiers rule?
+                    				"__pascal" |
+                    				"_inline" |
+                                    "__inline" |
+                                    "__forceinline" |
+                    				"_cdecl" |
+                    				"_Cdecl" |
+                                    "CDECL" |
+                    				"FASTCALL" |
+									
+                    				"STDAPICALLTYPE" |
+                    				"STDMETHODCALLTYPE" |
+                    				"APIENTRY" |
+                    				"AFX_DEPRECATED" ["(" skipBalanced("(", ")") ")"] |
+                    				"AFXAPI" | 
+                                    "AFX_CDECL" | 
+                                    "WINAPI" | 
+                                    "PASCAL" | 
+                                    "__RPC_USER" |
+                    				"OUT_OF_LINE" |
+                    				"WINBASEAPI" |
+									"__RPC_STUB" |
+									"HTS_CPLUSPLUS" |
+									"_export";
+
+<atlMacro>                      ::= "ATL_NO_VTABLE" |
+                                    "ATLINLINE" | 
+                                    "ATL_NOINLINE" | 
+                                    "ATL_FORCEINLINE" | 
+                                    "ATLAPI" |
+									"ATLAPI_" "(" skipBalanced("(", ")") ")" |
+									"ATLAPIINL_" "(" skipBalanced("(", ")") ")" |
+                                    "ATL_DEPRECATED" ["(" skipBalanced("(", ")") ")"] |
+									"_ATL_INSECURE_DEPRECATE" "(" skipBalanced("(", ")") ")" |
+                                    "VARIANT::*" |
+                                    "C::*";
+
+// connected to the literal rule, not the macros rule
+<literalMacro>                  ::= "AFX_IDW_DOCKBAR_TOP" |
+                                    "AFX_IDW_DOCKBAR_BOTTOM" |
+                                    "AFX_IDW_DOCKBAR_LEFT" |
+                                    "AFX_IDW_DOCKBAR_RIGHT" |
+                                    "CBRS_TOP" |
+                                    "CBRS_BOTTOM" |
+                                    "CBRS_LEFT" |
+                                    "CBRS_RIGHT" |
+                                    "CXIMAGE_FORMAT_BMP" |
+                                    "CXIMAGE_FORMAT_GIF" |
+                                    "CXIMAGE_FORMAT_JPG" |
+                                    "CXIMAGE_FORMAT_PNG" |
+                                    "CXIMAGE_FORMAT_MNG" |
+                                    "CXIMAGE_FORMAT_ICO" |
+                                    "CXIMAGE_FORMAT_TIF" |
+                                    "CXIMAGE_FORMAT_TGA" |
+                                    "CXIMAGE_FORMAT_PCX";
+
+// connected to the types rule, not the macros rule
+<typeMacro>						::= "PNG_EXPORT_VAR" "(" skipBalanced("(", ")") ")";
+
+<statementMacro>				::= "DO_REFRESH" "(" <shortName> ")" |
+                                    "TRACE" "(" skipBalanced("(", ")", <COMMENT> | <stringLiteral>) ")" [";"] |
+                                    "ASSERT" "(" skipBalanced("(", ")", <COMMENT> | <stringLiteral>) ")" [";"] |
+                                    "Assert" "(" skipBalanced("(", ")") ")" [";"] |
+									"Trace" "(" skipBalanced("(", ")") ")" [";"] |
+                                    "Tracev" "(" skipBalanced("(", ")") ")" [";"] |
+                                    "Tracevv" "(" skipBalanced("(", ")") ")" [";"] |
+                                    "Tracec" "(" skipBalanced("(", ")") ")" [";"] |
+                                    "Tracecv" "(" skipBalanced("(", ")") ")" [";"];
+
+<expressionMacro>               ::= "VTS_BSTR" |
+                                    "VTS_I2" |
+                                    "VTS_I4" |
+									"VTS_BOOL" |
+									"VTS_VARIANT";
+
+// The last 2 chars of an nBNF grammar file MUST be NULL (\0) if the grammar file
+// is to be accessed from a resource
+  

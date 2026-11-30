@@ -1,0 +1,1129 @@
+<?xml version="1.0"  encoding="windows-1252"?>
+<SharedTables>
+<Header>
+----------------------------------------
+-- Oracle Shared Repository script.
+--
+-- Current repository: %main%.
+-- External repository: %shared%.
+--
+----------------------------------------
+-- Summary.
+%summary%
+-- -------------------------------------
+</Header>
+<UseDatabase>
+CONNECT %connectString%
+</UseDatabase>
+<Tables>
+<Table name="t_authors">
+----------------------------------------
+PROMPT >>> Create Table: T_AUTHORS
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%shared%' AND TABLE_NAME = 'T_AUTHORS';
+	IF v_count = 0 THEN
+		EXECUTE IMMEDIATE 'CREATE TABLE %shared%."T_AUTHORS"
+		(
+			"AUTHORNAME" VARCHAR2(255),
+			"ROLES"      VARCHAR2(255),
+			"NOTES"      VARCHAR2(255),
+			CONSTRAINT "PK_AUTHORS" PRIMARY KEY ("AUTHORNAME")
+		)';
+		EXECUTE IMMEDIATE 'INSERT INTO %shared%."T_AUTHORS" SELECT * FROM %main%."T_AUTHORS"';
+	END IF;
+END;
+/
+</Table>
+<Link name="t_authors">
+----------------------------------------
+PROMPT >>> Create Synonym: T_AUTHORS
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%main%' AND TABLE_NAME = 'T_AUTHORS';
+	IF v_count > 0 THEN
+		EXECUTE IMMEDIATE 'RENAME "T_AUTHORS" TO "T_AUTHORS_BAK"';
+		EXECUTE IMMEDIATE 'CREATE OR REPLACE SYNONYM %main%."T_AUTHORS" FOR %shared%."T_AUTHORS"';
+	END IF;
+END;
+/
+</Link>
+<Table name="t_clients">
+----------------------------------------
+PROMPT >>> Create Table: T_CLIENTS
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%shared%' AND TABLE_NAME = 'T_CLIENTS';
+	IF v_count = 0 THEN
+		EXECUTE IMMEDIATE 'CREATE TABLE %shared%."T_CLIENTS"
+		(
+			"NAME"         VARCHAR2(255),
+			"ORGANISATION" VARCHAR2(255),
+			"PHONE1"       VARCHAR2(50),
+			"PHONE2"       VARCHAR2(50),
+			"MOBILE"       VARCHAR2(50),
+			"FAX"          VARCHAR2(50),
+			"EMAIL"        VARCHAR2(50),
+			"ROLES"        VARCHAR2(255),
+			"NOTES"        VARCHAR2(255),
+			CONSTRAINT "PK_CLIENTS" PRIMARY KEY ("NAME")
+		)';
+		EXECUTE IMMEDIATE 'INSERT INTO %shared%."T_CLIENTS" SELECT * FROM %main%."T_CLIENTS"';
+	END IF;
+END;
+/
+</Table>
+<Link name="t_clients">
+----------------------------------------
+PROMPT >>> Create Synonym: T_CLIENTS
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%main%' AND TABLE_NAME = 'T_CLIENTS';
+	IF v_count > 0 THEN
+		EXECUTE IMMEDIATE 'RENAME "T_CLIENTS" TO "T_CLIENTS_BAK"';
+		EXECUTE IMMEDIATE 'CREATE OR REPLACE SYNONYM %main%."T_CLIENTS" FOR %shared%."T_CLIENTS"';
+	END IF;
+END;
+/
+</Link>
+<Table name="t_complexitytypes">
+----------------------------------------
+PROMPT >>> Create Table: t_complexitytypes
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%shared%' AND TABLE_NAME = 'T_COMPLEXITYTYPES';
+	IF v_count = 0 THEN
+		EXECUTE IMMEDIATE 'CREATE TABLE %shared%."T_COMPLEXITYTYPES"
+		(
+			"COMPLEXITY"    VARCHAR2(50),
+			"NUMERICWEIGHT" NUMBER(10,0) DEFAULT 0,
+			CONSTRAINT "PK_COMPLEXITYTYPES" PRIMARY KEY ("COMPLEXITY")
+		)';
+		EXECUTE IMMEDIATE 'CREATE INDEX %shared%."IX_COMPLEX_NUMWEIGHT" ON %shared%."T_COMPLEXITYTYPES" ("NUMERICWEIGHT")';
+		EXECUTE IMMEDIATE 'INSERT INTO %shared%."T_COMPLEXITYTYPES" SELECT * FROM %main%."T_COMPLEXITYTYPES"';
+	END IF;
+END;
+/
+</Table>
+<Link name="t_complexitytypes">
+----------------------------------------
+PROMPT >>> Create Synonym: T_COMPLEXITYTYPES
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%main%' AND TABLE_NAME = 'T_COMPLEXITYTYPES';
+	IF v_count > 0 THEN
+		EXECUTE IMMEDIATE 'RENAME "T_COMPLEXITYTYPES" TO "T_COMPLEXITYTYPES_BAK"';
+		EXECUTE IMMEDIATE 'CREATE OR REPLACE SYNONYM %main%."T_COMPLEXITYTYPES" FOR %shared%."T_COMPLEXITYTYPES"';
+	END IF;
+END;
+/
+</Link>
+<Table name="t_constrainttypes">
+----------------------------------------
+PROMPT >>> Create Table: T_CONSTRAINTTYPES
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%shared%' AND TABLE_NAME = 'T_CONSTRAINTTYPES';
+	IF v_count = 0 THEN
+		EXECUTE IMMEDIATE 'CREATE TABLE %shared%."T_CONSTRAINTTYPES"
+		(
+			"Constraint"  VARCHAR2(16),
+			"DESCRIPTION" VARCHAR2(50),
+			"NOTES" CLOB,
+			CONSTRAINT "PK_CONSTRAINTTYPES" PRIMARY KEY ("Constraint")
+		)';
+		EXECUTE IMMEDIATE 'INSERT INTO %shared%."T_CONSTRAINTTYPES" SELECT * FROM %main%."T_CONSTRAINTTYPES"';
+	END IF;
+END;
+/
+</Table>
+<Link name="t_constrainttypes">
+----------------------------------------
+PROMPT >>> Create Synonym: T_CONSTRAINTTYPES
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%main%' AND TABLE_NAME = 'T_CONSTRAINTTYPES';
+	IF v_count > 0 THEN
+		EXECUTE IMMEDIATE 'RENAME "T_CONSTRAINTTYPES" TO "T_CONSTRAINTTYPES_BAK"';
+		EXECUTE IMMEDIATE 'CREATE OR REPLACE SYNONYM %main%."T_CONSTRAINTTYPES" FOR %shared%."T_CONSTRAINTTYPES"';
+	END IF;
+END;
+/
+</Link>
+<Table name="t_datatypes">
+----------------------------------------
+PROMPT >>> Create Table: T_DATATYPES
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%shared%' AND TABLE_NAME = 'T_DATATYPES';
+	IF v_count = 0 THEN
+		EXECUTE IMMEDIATE 'CREATE TABLE %shared%."T_DATATYPES"
+		(
+			"TYPE"          VARCHAR2(50) NOT NULL,
+			"PRODUCTNAME"   VARCHAR2(50) NOT NULL,
+			"DATATYPE"      VARCHAR2(50),
+			"Size"          NUMBER(10,0),
+			"MAXLEN"        NUMBER(10,0),
+			"MAXPREC"       NUMBER(10,0),
+			"MAXSCALE"      NUMBER(10,0) DEFAULT 0,
+			"DEFAULTLEN"    NUMBER(10,0),
+			"DEFAULTPREC"   NUMBER(10,0),
+			"DEFAULTSCALE"  NUMBER(10,0),
+			"User"          NUMBER(10,0),
+			"PDATA1"        VARCHAR2(255),
+			"PDATA2"        VARCHAR2(255),
+			"PDATA3"        VARCHAR2(255),
+			"PDATA4"        VARCHAR2(255),
+			"HASLENGTH"     VARCHAR2(50),
+			"GENERICTYPE"   VARCHAR2(255),
+			"DATATYPEID"    NUMBER(10,0),
+			CONSTRAINT "PK_DATATYPES" PRIMARY KEY ("DATATYPEID")
+		)';
+		EXECUTE IMMEDIATE 'CREATE INDEX %shared%."IX_DATATYPE_PRODNAME" ON %shared%."T_DATATYPES" ("PRODUCTNAME")';
+		EXECUTE IMMEDIATE 'CREATE INDEX %shared%."IX_DATATYPE_DATATYPE" ON %shared%."T_DATATYPES" ("DATATYPE")';
+		EXECUTE IMMEDIATE 'INSERT INTO %shared%."T_DATATYPES" SELECT * FROM %main%."T_DATATYPES"';
+	END IF;
+END;
+/
+----------------------------------------
+PROMPT >>> Create Sequence: DATATYPEID_SEQ
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+	v_maxID NUMBER := 0;
+	v_sql VARCHAR2(200);
+BEGIN
+	SELECT (MAX(DATATYPEID)+1) INTO v_maxID FROM %main%."T_DATATYPES";
+	SELECT COUNT(*) INTO v_count FROM ALL_SEQUENCES WHERE SEQUENCE_OWNER = '%shared%' AND SEQUENCE_NAME = 'DATATYPEID_SEQ';
+
+	IF v_count = 0 THEN
+		SELECT 'CREATE SEQUENCE %shared%."DATATYPEID_SEQ" START WITH ' || v_maxID
+		INTO v_sql
+		FROM dual;
+
+		EXECUTE IMMEDIATE v_sql;
+	END IF;
+
+	SELECT COUNT(*) INTO v_count FROM ALL_SEQUENCES WHERE SEQUENCE_OWNER = '%main%' AND SEQUENCE_NAME = 'DATATYPEID_SEQ';
+	IF v_count > 0 THEN
+		EXECUTE IMMEDIATE 'RENAME "DATATYPEID_SEQ" TO "DATATYPEID_SEQ_BAK"';
+	END IF;
+END;
+/
+</Table>
+<Link name="t_datatypes">
+----------------------------------------
+PROMPT >>> Create Synonym: T_DATATYPES
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%main%' AND TABLE_NAME = 'T_DATATYPES';
+	IF v_count > 0 THEN
+		EXECUTE IMMEDIATE 'RENAME "T_DATATYPES" TO "T_DATATYPES_BAK"';
+		EXECUTE IMMEDIATE 'CREATE OR REPLACE SYNONYM %main%."T_DATATYPES" FOR %shared%."T_DATATYPES"';
+		EXECUTE IMMEDIATE 'CREATE OR REPLACE SYNONYM %main%."DATATYPEID_SEQ" FOR %shared%."DATATYPEID_SEQ"';
+	END IF;
+END;
+/
+</Link>
+<Table name="t_ecf">
+----------------------------------------
+PROMPT >>> Create Table: T_ECF
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%shared%' AND TABLE_NAME = 'T_ECF';
+	IF v_count = 0 THEN
+		EXECUTE IMMEDIATE 'CREATE TABLE %shared%."T_ECF"
+		(
+			"ECFID"       VARCHAR2(12),
+			"DESCRIPTION" VARCHAR2(50),
+			"WEIGHT"      FLOAT(126) DEFAULT 1 NOT NULL,
+			"VALUE"       FLOAT(126) DEFAULT 0,
+			"NOTES"       VARCHAR2(255),
+			CONSTRAINT "PK_ECF" PRIMARY KEY ("ECFID")
+		)';
+		EXECUTE IMMEDIATE 'CREATE INDEX %shared%."IX_ECF_WEIGHT" ON %shared%."T_ECF" ("WEIGHT")';
+		EXECUTE IMMEDIATE 'INSERT INTO %shared%."T_ECF" SELECT * FROM %main%."T_ECF"';
+	END IF;
+END;
+/
+</Table>
+<Link name="t_ecf">
+----------------------------------------
+PROMPT >>> Create Synonym: T_ECF
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%main%' AND TABLE_NAME = 'T_ECF';
+	IF v_count > 0 THEN
+		EXECUTE IMMEDIATE 'RENAME "T_ECF" TO "T_ECF_BAK"';
+		EXECUTE IMMEDIATE 'CREATE OR REPLACE SYNONYM %main%."T_ECF" FOR %shared%."T_ECF"';
+	END IF;
+END;
+/
+</Link>
+<Table name="t_efforttypes">
+----------------------------------------
+PROMPT >>> Create Table: T_EFFORTTYPES
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%shared%' AND TABLE_NAME = 'T_EFFORTTYPES';
+	IF v_count = 0 THEN
+		EXECUTE IMMEDIATE 'CREATE TABLE %shared%."T_EFFORTTYPES"
+		(
+			"EFFORTTYPE"    VARCHAR2(12),
+			"DESCRIPTION"   VARCHAR2(255),
+			"NUMERICWEIGHT" FLOAT(126) DEFAULT 0 NOT NULL,
+			"NOTES"         VARCHAR2(255),
+			CONSTRAINT "PK_EFFORTTYPES" PRIMARY KEY ("EFFORTTYPE")
+		)';
+		EXECUTE IMMEDIATE 'CREATE INDEX %shared%."IX_EFFTYPES_NUMWEIGHT" ON %shared%."T_EFFORTTYPES" ("NUMERICWEIGHT")';
+		EXECUTE IMMEDIATE 'INSERT INTO %shared%."T_EFFORTTYPES" SELECT * FROM %main%."T_EFFORTTYPES"';
+	END IF;
+END;
+/
+</Table>
+<Link name="t_efforttypes">
+----------------------------------------
+PROMPT >>> Create Synonym: T_EFFORTTYPES
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%main%' AND TABLE_NAME = 'T_EFFORTTYPES';
+	IF v_count > 0 THEN
+		EXECUTE IMMEDIATE 'RENAME "T_EFFORTTYPES" TO "T_EFFORTTYPES_BAK"';
+		EXECUTE IMMEDIATE 'CREATE OR REPLACE SYNONYM %main%."T_EFFORTTYPES" FOR %shared%."T_EFFORTTYPES"';
+	END IF;
+END;
+/
+</Link>
+<Table name="t_glossary">
+----------------------------------------
+PROMPT >>> Create Table: T_GLOSSARY
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%shared%' AND TABLE_NAME = 'T_GLOSSARY';
+	IF v_count = 0 THEN
+		EXECUTE IMMEDIATE 'CREATE TABLE %shared%."T_GLOSSARY"
+        (
+            "TERM"       VARCHAR2(255),
+            "TYPE"       VARCHAR2(255),
+            "MEANING"    CLOB,
+            "GLOSSARYID" NUMBER(10,0),
+            CONSTRAINT "PK_GLOSSARY" PRIMARY KEY ("GLOSSARYID")
+		)';
+		EXECUTE IMMEDIATE 'INSERT INTO %shared%."T_GLOSSARY" SELECT * FROM %main%."T_GLOSSARY"';
+	END IF;
+END;
+/
+----------------------------------------
+PROMPT >>> Create Sequence: GLOSSARYID_SEQ
+----------------------------------------
+DECLARE
+	v_maxID NUMBER := 0;
+	v_count NUMBER := 0;
+	v_sql VARCHAR2(200);
+BEGIN
+	SELECT (MAX(GLOSSARYID)+1)  INTO v_maxID FROM %main%."T_GLOSSARY";
+	SELECT COUNT(*) INTO v_count FROM ALL_SEQUENCES WHERE SEQUENCE_OWNER = '%shared%' AND SEQUENCE_NAME = 'GLOSSARYID_SEQ';
+
+	IF v_count = 0 THEN
+		SELECT 'CREATE SEQUENCE %shared%."GLOSSARYID_SEQ" START WITH ' || v_maxID
+		INTO v_sql
+		FROM dual;
+
+		EXECUTE IMMEDIATE v_sql;
+	END IF;
+
+	SELECT COUNT(*) INTO v_count FROM ALL_SEQUENCES WHERE SEQUENCE_OWNER = '%main%' AND SEQUENCE_NAME = 'GLOSSARYID_SEQ';
+	IF v_count > 0 THEN
+		EXECUTE IMMEDIATE 'RENAME "GLOSSARYID_SEQ" TO "GLOSSARYID_SEQ_BAK"';
+	END IF;
+END;
+/
+</Table>
+<Link name="t_glossary">
+----------------------------------------
+PROMPT >>> Create Synonym: T_GLOSSARY
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%main%' AND TABLE_NAME = 'T_GLOSSARY';
+	IF v_count > 0 THEN
+		EXECUTE IMMEDIATE 'RENAME "T_GLOSSARY" TO "T_GLOSSARY_BAK"';
+		EXECUTE IMMEDIATE 'CREATE OR REPLACE SYNONYM %main%."T_GLOSSARY" FOR %shared%."T_GLOSSARY"';
+		EXECUTE IMMEDIATE 'CREATE OR REPLACE SYNONYM %main%."GLOSSARYID_SEQ" FOR %shared%."GLOSSARYID_SEQ"';
+	END IF;
+END;
+/
+</Link>
+<Table name="t_mainttypes">
+----------------------------------------
+PROMPT >>> Create Table: T_MAINTTYPES
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%shared%' AND TABLE_NAME = 'T_MAINTTYPES';
+	IF v_count = 0 THEN
+		EXECUTE IMMEDIATE 'CREATE TABLE %shared%."T_MAINTTYPES"
+        (
+            "MAINTTYPE"     VARCHAR2(12),
+            "DESCRIPTION"   VARCHAR2(50),
+            "NUMERICWEIGHT" FLOAT(126) DEFAULT 1 NOT NULL,
+            "NOTES"         VARCHAR2(255),
+            CONSTRAINT "PK_MAINTTYPES" PRIMARY KEY ("MAINTTYPE")
+		)';
+		EXECUTE IMMEDIATE 'CREATE INDEX %shared%."IX_MAINTYPES_NUMWEIGHT" ON %shared%."T_MAINTTYPES" ("NUMERICWEIGHT")';
+		EXECUTE IMMEDIATE 'INSERT INTO %shared%."T_MAINTTYPES" SELECT * FROM %main%."T_MAINTTYPES"';
+	END IF;
+END;
+/
+</Table>
+<Link name="t_mainttypes">
+----------------------------------------
+PROMPT >>> Create Synonym: T_MAINTTYPES
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%main%' AND TABLE_NAME = 'T_MAINTTYPES';
+	IF v_count > 0 THEN
+		EXECUTE IMMEDIATE 'RENAME "T_MAINTTYPES" TO "T_MAINTTYPES_BAK"';
+		EXECUTE IMMEDIATE 'CREATE OR REPLACE SYNONYM %main%."T_MAINTTYPES" FOR %shared%."T_MAINTTYPES"';
+	END IF;
+END;
+/
+</Link>
+<Table name="t_metrictypes">
+----------------------------------------
+PROMPT >>> Create Table: T_METRICTYPES
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%shared%' AND TABLE_NAME = 'T_METRICTYPES';
+	IF v_count = 0 THEN
+		EXECUTE IMMEDIATE 'CREATE TABLE %shared%."T_METRICTYPES"
+        (
+            "METRIC"        VARCHAR2(12) NOT NULL,
+            "DESCRIPTION"   VARCHAR2(50),
+            "NUMERICWEIGHT" FLOAT(126) DEFAULT 1 NOT NULL,
+            "NOTES"         VARCHAR2(255),
+            CONSTRAINT "PK_METRICTYPES" PRIMARY KEY ("METRIC")
+		)';
+		EXECUTE IMMEDIATE 'CREATE INDEX %shared%."IX_METTYPES_NUMWEIGHT" ON %shared%."T_METRICTYPES" ("NUMERICWEIGHT")';
+		EXECUTE IMMEDIATE 'INSERT INTO %shared%."T_METRICTYPES" SELECT * FROM %main%."T_METRICTYPES"';
+	END IF;
+END;
+/
+</Table>
+<Link name="t_metrictypes">
+----------------------------------------
+PROMPT >>> Create Synonym: T_METRICTYPES
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%main%' AND TABLE_NAME = 'T_METRICTYPES';
+	IF v_count > 0 THEN
+		EXECUTE IMMEDIATE 'RENAME "T_METRICTYPES" TO "T_METRICTYPES_BAK"';
+		EXECUTE IMMEDIATE 'CREATE OR REPLACE SYNONYM %main%."T_METRICTYPES" FOR %shared%."T_METRICTYPES"';
+	END IF;
+END;
+/
+</Link>
+<Table name="t_problemtypes">
+----------------------------------------
+PROMPT >>> Create Table: T_PROBLEMTYPES
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%shared%' AND TABLE_NAME = 'T_PROBLEMTYPES';
+	IF v_count = 0 THEN
+		EXECUTE IMMEDIATE 'CREATE TABLE %shared%."T_PROBLEMTYPES"
+        (
+            "PROBLEMTYPE"   VARCHAR2(12),
+            "DESCRIPTION"   VARCHAR2(255),
+            "NUMERICWEIGHT" FLOAT(126) DEFAULT 1 NOT NULL,
+            "NOTES"         VARCHAR2(255),
+            CONSTRAINT "PK_PROBLEMTYPES" PRIMARY KEY ("PROBLEMTYPE")
+		)';
+		EXECUTE IMMEDIATE 'CREATE INDEX %shared%."IX_PROBTYPES_NUMWEIGHT" ON %shared%."T_PROBLEMTYPES" ("NUMERICWEIGHT")';
+		EXECUTE IMMEDIATE 'INSERT INTO %shared%."T_PROBLEMTYPES" SELECT * FROM %main%."T_PROBLEMTYPES"';
+	END IF;
+END;
+/
+</Table>
+<Link name="t_problemtypes">
+----------------------------------------
+PROMPT >>> Create Synonym: T_PROBLEMTYPES
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%main%' AND TABLE_NAME = 'T_PROBLEMTYPES';
+	IF v_count > 0 THEN
+		EXECUTE IMMEDIATE 'RENAME "T_PROBLEMTYPES" TO "T_PROBLEMTYPES_BAK"';
+		EXECUTE IMMEDIATE 'CREATE OR REPLACE SYNONYM %main%."T_PROBLEMTYPES" FOR %shared%."T_PROBLEMTYPES"';
+	END IF;
+END;
+/
+</Link>
+<Table name="t_propertytypes">
+----------------------------------------
+PROMPT >>> Create Table: T_PROPERTYTYPES
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%shared%' AND TABLE_NAME = 'T_PROPERTYTYPES';
+	IF v_count = 0 THEN
+		EXECUTE IMMEDIATE 'CREATE TABLE %shared%."T_PROPERTYTYPES"
+        (
+            "PROPERTY"      VARCHAR2(50),
+            "DESCRIPTION"   VARCHAR2(50),
+            "NOTES"         CLOB,
+            CONSTRAINT "PK_PROPERTYTYPES" PRIMARY KEY ("PROPERTY")
+		)';
+		EXECUTE IMMEDIATE 'INSERT INTO %shared%."T_PROPERTYTYPES" SELECT * FROM %main%."T_PROPERTYTYPES"';
+	END IF;
+END;
+/
+</Table>
+<Link name="t_propertytypes">
+----------------------------------------
+PROMPT >>> Create Synonym: T_PROPERTYTYPES
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%main%' AND TABLE_NAME = 'T_PROPERTYTYPES';
+	IF v_count > 0 THEN
+		EXECUTE IMMEDIATE 'RENAME "T_PROPERTYTYPES" TO "T_PROPERTYTYPES_BAK"';
+		EXECUTE IMMEDIATE 'CREATE OR REPLACE SYNONYM %main%."T_PROPERTYTYPES" FOR %shared%."T_PROPERTYTYPES"';
+	END IF;
+END;
+/
+</Link>
+<Table name="t_requiretypes">
+----------------------------------------
+PROMPT >>> Create Table: T_REQUIRETYPES
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%shared%' AND TABLE_NAME = 'T_REQUIRETYPES';
+	IF v_count = 0 THEN
+		EXECUTE IMMEDIATE 'CREATE TABLE %shared%."T_REQUIRETYPES"
+        (
+            "REQUIREMENT"   VARCHAR2(12),
+            "DESCRIPTION"   VARCHAR2(50),
+            "NUMERICWEIGHT" FLOAT(126) DEFAULT 1 NOT NULL,
+            "NOTES"         VARCHAR2(255),
+            CONSTRAINT "PK_REQUIRETYPES" PRIMARY KEY ("REQUIREMENT")
+		)';
+		EXECUTE IMMEDIATE 'CREATE INDEX %shared%."IX_REQTYPES_NUMWEIGHT" ON %shared%."T_REQUIRETYPES" ("NUMERICWEIGHT")';
+		EXECUTE IMMEDIATE 'INSERT INTO %shared%."T_REQUIRETYPES" SELECT * FROM %main%."T_REQUIRETYPES"';
+	END IF;
+END;
+/
+</Table>
+<Link name="t_requiretypes">
+----------------------------------------
+PROMPT >>> Create Synonym: T_REQUIRETYPES
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%main%' AND TABLE_NAME = 'T_REQUIRETYPES';
+	IF v_count > 0 THEN
+		EXECUTE IMMEDIATE 'RENAME "T_REQUIRETYPES" TO "T_REQUIRETYPES_BAK"';
+		EXECUTE IMMEDIATE 'CREATE OR REPLACE SYNONYM %main%."T_REQUIRETYPES" FOR %shared%."T_REQUIRETYPES"';
+	END IF;
+END;
+/
+</Link>
+<Table name="t_resources">
+----------------------------------------
+PROMPT >>> Create Table: T_RESOURCES
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%shared%' AND TABLE_NAME = 'T_RESOURCES';
+	IF v_count = 0 THEN
+		EXECUTE IMMEDIATE 'CREATE TABLE %shared%."T_RESOURCES"
+        (
+            "NAME"          VARCHAR2(255),
+            "ORGANISATION"  VARCHAR2(255),
+            "PHONE1"        VARCHAR2(50),
+            "PHONE2"        VARCHAR2(50),
+            "MOBILE"        VARCHAR2(50),
+            "FAX"           VARCHAR2(50),
+            "EMAIL"         VARCHAR2(255),
+            "ROLES"         VARCHAR2(255),
+            "NOTES"         VARCHAR2(255),
+            CONSTRAINT "PK_RESOURCES" PRIMARY KEY ("NAME")
+		)';
+		EXECUTE IMMEDIATE 'INSERT INTO %shared%."T_RESOURCES" SELECT * FROM %main%."T_RESOURCES"';
+	END IF;
+END;
+/
+</Table>
+<Link name="t_resources">
+----------------------------------------
+PROMPT >>> Create Synonym: T_RESOURCES
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%main%' AND TABLE_NAME = 'T_RESOURCES';
+	IF v_count > 0 THEN
+		EXECUTE IMMEDIATE 'RENAME T_RESOURCES TO "T_RESOURCES_BAK"';
+		EXECUTE IMMEDIATE 'CREATE OR REPLACE SYNONYM %main%."T_RESOURCES" FOR %shared%."T_RESOURCES"';
+	END IF;
+END;
+/
+</Link>
+<Table name="t_risktypes">
+----------------------------------------
+PROMPT >>> Create Table: T_RISKTYPES
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%shared%' AND TABLE_NAME = 'T_RISKTYPES';
+	IF v_count = 0 THEN
+		EXECUTE IMMEDIATE 'CREATE TABLE %shared%."T_RISKTYPES"
+        (
+            "RISK"          VARCHAR2(12),
+            "DESCRIPTION"   VARCHAR2(50),
+            "NUMERICWEIGHT" FLOAT(126) DEFAULT 0 NOT NULL,
+            "NOTES"         VARCHAR2(255),
+            CONSTRAINT "PK_RISKTYPES" PRIMARY KEY ("RISK")
+		)';
+		EXECUTE IMMEDIATE 'CREATE INDEX %shared%."IX_RISKTYPES_NUMWEIGHT" ON %shared%."T_RISKTYPES" ("NUMERICWEIGHT")';
+		EXECUTE IMMEDIATE 'INSERT INTO %shared%."T_RISKTYPES" SELECT * FROM %main%."T_RISKTYPES"';
+	END IF;
+END;
+/
+</Table>
+<Link name="t_risktypes">
+----------------------------------------
+PROMPT >>> Create Synonym: T_RISKTYPES
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%main%' AND TABLE_NAME = 'T_RESOURCES';
+	IF v_count > 0 THEN
+		EXECUTE IMMEDIATE 'RENAME "T_RISKTYPES" TO "T_RISKTYPES_BAK"';
+		EXECUTE IMMEDIATE 'CREATE OR REPLACE SYNONYM %main%."T_RISKTYPES" FOR %shared%."T_RESOURCES"';
+	END IF;
+END;
+/
+</Link>
+<Table name="t_scenariotypes">
+----------------------------------------
+PROMPT >>> Create Table: T_SCENARIOTYPES
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%shared%' AND TABLE_NAME = 'T_SCENARIOTYPES';
+	IF v_count = 0 THEN
+		EXECUTE IMMEDIATE 'CREATE TABLE %shared%."T_SCENARIOTYPES"
+        (
+            "SCENARIOTYPE"  VARCHAR2(12),
+            "DESCRIPTION"   VARCHAR2(50),
+            "NUMERICWEIGHT" FLOAT(126) DEFAULT 1 NOT NULL,
+            "NOTES"         VARCHAR2(255),
+            CONSTRAINT "PK_SCENARIOTYPES" PRIMARY KEY ("SCENARIOTYPE")
+		)';
+		EXECUTE IMMEDIATE 'CREATE INDEX %shared%."IX_SCENTYPES_NUMWEIGHT" ON %shared%."T_SCENARIOTYPES" ("NUMERICWEIGHT")';
+		EXECUTE IMMEDIATE 'INSERT INTO %shared%."T_SCENARIOTYPES" SELECT * FROM %main%."T_SCENARIOTYPES"';
+	END IF;
+END;
+/
+</Table>
+<Link name="t_scenariotypes">
+----------------------------------------
+PROMPT >>> Create Synonym: T_SCENARIOTYPES
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%main%' AND TABLE_NAME = 'T_SCENARIOTYPES';
+	IF v_count > 0 THEN
+		EXECUTE IMMEDIATE 'RENAME T_SCENARIOTYPES TO "T_SCENARIOTYPES_BAK"';
+		EXECUTE IMMEDIATE 'CREATE OR REPLACE SYNONYM %main%."T_SCENARIOTYPES" FOR %shared%."T_SCENARIOTYPES"';
+	END IF;
+END;
+/
+</Link>
+<Table name="t_script">
+----------------------------------------
+PROMPT >>> Create Table: T_SCRIPT
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%shared%' AND TABLE_NAME = 'T_SCRIPT';
+	IF v_count = 0 THEN
+		EXECUTE IMMEDIATE 'CREATE TABLE %shared%."T_SCRIPT"
+        (
+            "SCRIPTID"          NUMBER(10,0),
+            "SCRIPTCATEGORY"    VARCHAR2(100),
+            "SCRIPTNAME"        VARCHAR2(150),
+            "SCRIPTAUTHOR"      VARCHAR2(255),
+            "NOTES"             CLOB,
+            "SCRIPT"            CLOB,
+            CONSTRAINT "PK_SCRIPT" PRIMARY KEY ("SCRIPTID")
+		)';
+	END IF;
+END;
+/
+----------------------------------------
+PROMPT >>> Create Sequence: SCRIPTID_SEQ
+----------------------------------------
+DECLARE
+	v_maxID NUMBER := 0;
+	v_count NUMBER := 0;
+	v_sql VARCHAR2(200);
+BEGIN
+	SELECT (MAX(SCRIPTID)+1)  INTO v_maxID FROM %main%.T_SCRIPT;
+	SELECT COUNT(*) INTO v_count FROM ALL_SEQUENCES WHERE SEQUENCE_OWNER = '%shared%' AND SEQUENCE_NAME = 'SCRIPTID_SEQ';
+
+	IF v_count = 0 THEN
+		SELECT 'CREATE SEQUENCE %shared%."SCRIPTID_SEQ" START WITH ' || v_maxID
+		INTO v_sql
+		FROM dual;
+
+		EXECUTE IMMEDIATE v_sql;
+	END IF;
+
+	SELECT COUNT(*) INTO v_count FROM ALL_SEQUENCES WHERE SEQUENCE_OWNER = '%main%' AND SEQUENCE_NAME = 'SCRIPTID_SEQ';
+	IF v_count > 0 THEN
+		EXECUTE IMMEDIATE 'RENAME "SCRIPTID_SEQ" TO "SCRIPTID_SEQ_BAK"';
+	END IF;
+END;
+/
+</Table>
+<Link name="t_script">
+----------------------------------------
+PROMPT >>> Create Synonym: T_SCRIPT
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%main%' AND TABLE_NAME = 'T_SCRIPT';
+	IF v_count > 0 THEN
+		EXECUTE IMMEDIATE 'RENAME T_SCRIPT TO "T_SCRIPT_BAK"';
+		EXECUTE IMMEDIATE 'CREATE OR REPLACE SYNONYM %main%."T_SCRIPT" FOR %shared%."T_SCRIPT"';
+		EXECUTE IMMEDIATE 'CREATE OR REPLACE SYNONYM %main%."SCRIPTID_SEQ" FOR %shared%."SCRIPTID_SEQ"';
+	END IF;
+END;
+/
+</Link>
+<Table name="t_secgroup">
+----------------------------------------
+PROMPT >>> Create Table: T_SECGROUP
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%shared%' AND TABLE_NAME = 'T_SECGROUP';
+	IF v_count = 0 THEN
+		EXECUTE IMMEDIATE 'CREATE TABLE %shared%."T_SECGROUP"
+        (
+            "GROUPID"       VARCHAR2(40),
+            "GROUPNAME"     VARCHAR2(32) NOT NULL,
+            "DESCRIPTION"   VARCHAR2(100),
+            CONSTRAINT "PK_SECGROUP" PRIMARY KEY ("GROUPID")
+		)';
+		EXECUTE IMMEDIATE 'INSERT INTO %shared%."T_SECGROUP" SELECT * FROM %main%."T_SECGROUP"';
+	END IF;
+END;
+/
+</Table>
+<Link name="t_secgroup">
+----------------------------------------
+PROMPT >>> Create Synonym: T_SECGROUP
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%main%' AND TABLE_NAME = 'T_SECGROUP';
+	IF v_count > 0 THEN
+		EXECUTE IMMEDIATE 'RENAME "T_SECGROUP" TO "T_SECGROUP_BAK"';
+		EXECUTE IMMEDIATE 'CREATE OR REPLACE SYNONYM %main%."T_SECGROUP" FOR %shared%."T_SECGROUP"';
+	END IF;
+END;
+/
+</Link>
+<Table name="t_secgrouppermission">
+----------------------------------------
+PROMPT >>> Create Table: T_SECGROUPPERMISSION
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%shared%' AND TABLE_NAME = 'T_SECGROUPPERMISSION';
+	IF v_count = 0 THEN
+		EXECUTE IMMEDIATE 'CREATE TABLE %shared%."T_SECGROUPPERMISSION"
+        (
+            "GROUPID"       VARCHAR2(40) NOT NULL,
+            "PERMISSIONID"  NUMBER(10,0) NOT NULL,
+            CONSTRAINT "PK_SECGROUPPERMISSION" PRIMARY KEY ("GROUPID", "PERMISSIONID")
+		)';
+		EXECUTE IMMEDIATE 'INSERT INTO %shared%."T_SECGROUPPERMISSION" SELECT * FROM %main%."T_SECGROUPPERMISSION"';
+	END IF;
+END;
+/
+</Table>
+<Link name="t_secgrouppermission">
+----------------------------------------
+PROMPT >>> Create Synonym: T_SECGROUPPERMISSION
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%main%' AND TABLE_NAME = 'T_SECGROUPPERMISSION';
+	IF v_count > 0 THEN
+		EXECUTE IMMEDIATE 'RENAME "T_SECGROUPPERMISSION" TO "T_SECGROUPPERMISSION_BAK"';
+		EXECUTE IMMEDIATE 'CREATE OR REPLACE SYNONYM %main%."T_SECGROUPPERMISSION" FOR %shared%."T_SECGROUPPERMISSION"';
+	END IF;
+END;
+/
+</Link>
+<Table name="t_secpolicies">
+----------------------------------------
+PROMPT >>> Create Table: T_SECPOLICIES
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%shared%' AND TABLE_NAME = 'T_SECPOLICIES';
+	IF v_count = 0 THEN
+		EXECUTE IMMEDIATE 'CREATE TABLE %shared%."T_SECPOLICIES"
+        (
+            "PROPERTY"  VARCHAR2(100),
+            "VALUE"     VARCHAR2(255) NOT NULL,
+            CONSTRAINT "PK_SECPOLICIES" PRIMARY KEY ("PROPERTY")
+		)';
+		EXECUTE IMMEDIATE 'INSERT INTO %shared%."T_SECPOLICIES" SELECT * FROM %main%."T_SECPOLICIES"';
+	END IF;
+END;
+/
+</Table>
+<Link name="t_secpolicies">
+----------------------------------------
+PROMPT >>> Create Synonym: T_SECPOLICIES
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%main%' AND TABLE_NAME = 'T_SECPOLICIES';
+	IF v_count > 0 THEN
+		EXECUTE IMMEDIATE 'RENAME "T_SECPOLICIES" TO "T_SECPOLICIES_BAK"';
+		EXECUTE IMMEDIATE 'CREATE OR REPLACE SYNONYM %main%."T_SECPOLICIES" FOR %shared%."T_SECPOLICIES"';
+	END IF;
+END;
+/
+</Link>
+<Table name="t_secuser">
+----------------------------------------
+PROMPT >>> Create Table: T_SECUSER
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%shared%' AND TABLE_NAME = 'T_SECUSER';
+	IF v_count = 0 THEN
+		EXECUTE IMMEDIATE 'CREATE TABLE %shared%."T_SECUSER"
+        (
+            "USERID"     VARCHAR2(40),
+            "USERLOGIN"  VARCHAR2(32) NOT NULL,
+            "FIRSTNAME"  VARCHAR2(50) NOT NULL,
+            "SURNAME"    VARCHAR2(50) NOT NULL,
+            "DEPARTMENT" VARCHAR2(50),
+            "PASSWORD"   VARCHAR2(12),
+            CONSTRAINT "PK_SECUSER" PRIMARY KEY ("USERID")
+		)';
+		EXECUTE IMMEDIATE 'INSERT INTO %shared%."T_SECUSER" SELECT * FROM %main%."T_SECUSER"';
+	END IF;
+END;
+/
+</Table>
+<Link name="t_secuser">
+----------------------------------------
+PROMPT >>> Create Synonym: T_SECUSER
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%main%' AND TABLE_NAME = 'T_SECUSER';
+	IF v_count > 0 THEN
+		EXECUTE IMMEDIATE 'RENAME "T_SECUSER" TO "T_SECUSER_BAK"';
+		EXECUTE IMMEDIATE 'CREATE OR REPLACE SYNONYM %main%."T_SECUSER" FOR %shared%."T_SECUSER"';
+	END IF;
+END;
+/
+</Link>
+<Table name="t_secusergroup">
+----------------------------------------
+PROMPT >>> Create Table: T_SECUSERGROUP
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%shared%' AND TABLE_NAME = 'T_SECUSERGROUP';
+	IF v_count = 0 THEN
+		EXECUTE IMMEDIATE 'CREATE TABLE %shared%."T_SECUSERGROUP"
+        (
+            "USERID"    VARCHAR2(40) NOT NULL,
+            "GROUPID"   VARCHAR2(40) NOT NULL,
+            CONSTRAINT "PK_SECUSERGROUP" PRIMARY KEY ("USERID", "GROUPID")
+		)';
+		EXECUTE IMMEDIATE 'INSERT INTO %shared%."T_SECUSERGROUP" SELECT * FROM %main%."T_SECUSERGROUP"';
+	END IF;
+END;
+/
+</Table>
+<Link name="t_secusergroup">
+----------------------------------------
+PROMPT >>> Create Synonym: T_SECUSERGROUP
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%main%' AND TABLE_NAME = 'T_SECUSERGROUP';
+	IF v_count > 0 THEN
+		EXECUTE IMMEDIATE 'RENAME "T_SECUSERGROUP" TO "T_SECUSERGROUP_BAK"';
+		EXECUTE IMMEDIATE 'CREATE OR REPLACE SYNONYM %main%."T_SECUSERGROUP" FOR %shared%."T_SECUSERGROUP"';
+	END IF;
+END;
+/
+</Link>
+<Table name="t_secuserpermission">
+----------------------------------------
+PROMPT >>> Create Table: T_SECUSERPERMISSION
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%shared%' AND TABLE_NAME = 'T_SECUSERPERMISSION';
+	IF v_count = 0 THEN
+		EXECUTE IMMEDIATE 'CREATE TABLE %shared%."T_SECUSERPERMISSION"
+        (
+            "USERID"        VARCHAR2(40) NOT NULL,
+            "PERMISSIONID"  NUMBER(10,0) NOT NULL,
+            CONSTRAINT "PK_SECUSERPERMISSION" PRIMARY KEY ("USERID", "PERMISSIONID")
+		)';
+		EXECUTE IMMEDIATE 'INSERT INTO %shared%."T_SECUSERPERMISSION" SELECT * FROM %main%."T_SECUSERPERMISSION"';
+	END IF;
+END;
+/
+</Table>
+<Link name="t_secuserpermission">
+----------------------------------------
+PROMPT >>> Create Synonym: T_SECUSERPERMISSION
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%main%' AND TABLE_NAME = 'T_SECUSERPERMISSION';
+	IF v_count > 0 THEN
+		EXECUTE IMMEDIATE 'RENAME "T_SECUSERPERMISSION" TO "T_SECUSERPERMISSION_BAK"';
+		EXECUTE IMMEDIATE 'CREATE OR REPLACE SYNONYM %main%."T_SECUSERPERMISSION" FOR %shared%."T_SECUSERPERMISSION"';
+	END IF;
+END;
+/
+</Link>
+<Table name="t_statustypes">
+----------------------------------------
+PROMPT >>> Create Table: T_STATUSTYPES
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%shared%' AND TABLE_NAME = 'T_STATUSTYPES';
+	IF v_count = 0 THEN
+		EXECUTE IMMEDIATE 'CREATE TABLE %shared%."T_STATUSTYPES"
+        (
+            "STATUS"        VARCHAR2(50),
+            "DESCRIPTION"   VARCHAR2(50),
+            CONSTRAINT "PK_STATUSTYPES" PRIMARY KEY ("STATUS")
+		)';
+		EXECUTE IMMEDIATE 'INSERT INTO %shared%."T_STATUSTYPES" SELECT * FROM %main%."T_STATUSTYPES"';
+	END IF;
+END;
+/
+</Table>
+<Link name="t_statustypes">
+----------------------------------------
+PROMPT >>> Create Synonym: T_STATUSTYPES
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%main%' AND TABLE_NAME = 'T_STATUSTYPES';
+	IF v_count > 0 THEN
+		EXECUTE IMMEDIATE 'RENAME "T_STATUSTYPES" TO "T_STATUSTYPES_BAK"';
+		EXECUTE IMMEDIATE 'CREATE OR REPLACE SYNONYM %main%."T_STATUSTYPES" FOR %shared%."T_STATUSTYPES"';
+	END IF;
+END;
+/
+</Link>
+<Table name="t_stereotypes">
+----------------------------------------
+PROMPT >>> Create Table: T_STEREOTYPES
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%shared%' AND TABLE_NAME = 'T_STEREOTYPES';
+	IF v_count = 0 THEN
+		EXECUTE IMMEDIATE 'CREATE TABLE %shared%."T_STEREOTYPES"
+        (
+            "STEREOTYPE"    VARCHAR2(255) NOT NULL,
+            "APPLIESTO"     VARCHAR2(255) NOT NULL,
+            "DESCRIPTION"   VARCHAR2(255),
+            "MFENABLED"     NUMBER(10,0),
+            "MFPATH"        VARCHAR2(255),
+            "METAFILE"      BLOB,
+            "STYLE"         CLOB,
+            "EA_GUID"       VARCHAR2(50) NOT NULL,
+            "VISUALTYPE"    VARCHAR2(100),
+            CONSTRAINT "PK_STEREOTYPES" PRIMARY KEY ("STEREOTYPE", "APPLIESTO")
+		)';
+		EXECUTE IMMEDIATE 'CREATE INDEX %shared%."IX_STEROTYPES_STEREOTYPE" ON %shared%."T_STEREOTYPES" ("STEREOTYPE")';
+		EXECUTE IMMEDIATE 'INSERT INTO %shared%."T_STEREOTYPES" SELECT * FROM %main%."T_STEREOTYPES"';
+	END IF;
+END;
+/
+</Table>
+<Link name="t_stereotypes">
+----------------------------------------
+PROMPT >>> Create Synonym: T_STEREOTYPES
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%main%' AND TABLE_NAME = 'T_STEREOTYPES';
+	IF v_count > 0 THEN
+		EXECUTE IMMEDIATE 'RENAME "T_STEREOTYPES" TO "T_STEREOTYPES_BAK"';
+		EXECUTE IMMEDIATE 'CREATE OR REPLACE SYNONYM %main%."T_STEREOTYPES" FOR %shared%."T_STEREOTYPES"';
+	END IF;
+END;
+/
+</Link>
+<Table name="t_tcf">
+----------------------------------------
+PROMPT >>> Create Table: T_TCF
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%shared%' AND TABLE_NAME = 'T_TCF';
+	IF v_count = 0 THEN
+		EXECUTE IMMEDIATE 'CREATE TABLE %shared%."T_TCF"
+        (
+            "TCFID"         VARCHAR2(12) NOT NULL,
+            "DESCRIPTION"   VARCHAR2(50),
+            "WEIGHT"        FLOAT(126) DEFAULT 1 NOT NULL,
+            "VALUE"         FLOAT(126) DEFAULT 0,
+            "NOTES"         VARCHAR2(255),
+            CONSTRAINT "PK_TCF" PRIMARY KEY ("TCFID")
+		)';
+		EXECUTE IMMEDIATE 'CREATE INDEX %shared%."IX_TCF_NUMWEIGHT" ON %shared%."T_TCF" ("WEIGHT")';
+		EXECUTE IMMEDIATE 'INSERT INTO %shared%."T_TCF" SELECT * FROM %main%."T_TCF"';
+	END IF;
+END;
+/
+</Table>
+<Link name="t_tcf">
+----------------------------------------
+PROMPT >>> Create Synonym: T_TCF
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%main%' AND TABLE_NAME = 'T_TCF';
+	IF v_count > 0 THEN
+		EXECUTE IMMEDIATE 'RENAME "T_TCF" TO "T_TCF_BAK"';
+		EXECUTE IMMEDIATE 'CREATE OR REPLACE SYNONYM %main%."T_TCF" FOR %shared%."T_TCF"';
+	END IF;
+END;
+/
+</Link>
+<Table name="t_testtypes">
+----------------------------------------
+PROMPT >>> Create Table: T_TESTTYPES
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%shared%' AND TABLE_NAME = 'T_TESTTYPES';
+	IF v_count = 0 THEN
+		EXECUTE IMMEDIATE 'CREATE TABLE %shared%."T_TESTTYPES"
+        (
+            "TESTTYPE"      VARCHAR2(12),
+            "DESCRIPTION"   VARCHAR2(50),
+            "NUMERICWEIGHT" FLOAT(126) DEFAULT 1 NOT NULL,
+            "NOTES"         VARCHAR2(255),
+            CONSTRAINT "PK_TESTTYPES" PRIMARY KEY ("TESTTYPE")
+		)';
+		EXECUTE IMMEDIATE 'CREATE INDEX %shared%."IX_TESTTYPES_NUMWEIGHT" ON %shared%."T_TESTTYPES" ("NUMERICWEIGHT")';
+		EXECUTE IMMEDIATE 'INSERT INTO %shared%."T_TESTTYPES" SELECT * FROM %main%."T_TESTTYPES"';
+	END IF;
+END;
+/
+</Table>
+<Link name="t_testtypes">
+----------------------------------------
+PROMPT >>> Create Synonym: T_TESTTYPES
+----------------------------------------
+DECLARE
+	v_count NUMBER := 0;
+BEGIN
+	SELECT COUNT(*) INTO v_count FROM ALL_TABLES WHERE OWNER = '%main%' AND TABLE_NAME = 'T_TESTTYPES';
+	IF v_count > 0 THEN
+		EXECUTE IMMEDIATE 'RENAME "T_TESTTYPES" TO "T_TESTTYPES_BAK"';
+		EXECUTE IMMEDIATE 'CREATE OR REPLACE SYNONYM %main%."T_TESTTYPES" FOR %shared%."T_TESTTYPES"';
+	END IF;
+END;
+/
+</Link>
+</Tables>
+</SharedTables>  
