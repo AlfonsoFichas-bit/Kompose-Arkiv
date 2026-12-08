@@ -86,8 +86,13 @@ class EaDocumentGenerator {
         }
         for (entry in entries) {
             val el = entry.element
-            val stereo = if (el.stereotype.isNotBlank()) " &lt;&lt;${escapeHtml(el.stereotype)}&gt;&gt;" else ""
-            appendLine("<h2>${escapeHtml(el.name)} <small>(${escapeHtml(el.objectType)}$stereo)</small></h2>")
+            val badge = com.example.komposearkiv.i18n.UmlTerminology.elementQualifierBadge(
+                objectType = el.objectType,
+                stereotype = el.stereotype,
+                multiplicity = el.multiplicity,
+            )
+            val qualHtml = if (badge.isNotBlank()) " ${escapeHtml(badge)}" else ""
+            appendLine("<h2>${escapeHtml(el.name)} <small>(${escapeHtml(el.objectType)}$qualHtml)</small></h2>")
             if (el.note.isNotBlank()) appendLine("<p>${escapeHtml(el.note)}</p>")
             if (entry.attributes.isNotEmpty()) {
                 appendLine("<table><tr><th>Attribute</th><th>Type</th><th>Scope</th></tr>")
@@ -116,7 +121,13 @@ class EaDocumentGenerator {
         }
         for (entry in entries) {
             val el = entry.element
-            appendLine("""\par\fs24\b ${escapeRtf(el.name)} (${escapeRtf(el.objectType)})\b0\par""")
+            val badge = com.example.komposearkiv.i18n.UmlTerminology.elementQualifierBadge(
+                objectType = el.objectType,
+                stereotype = el.stereotype,
+                multiplicity = el.multiplicity,
+            )
+            val qualRtf = if (badge.isNotBlank()) " ${escapeRtf(badge)}" else ""
+            appendLine("""\par\fs24\b ${escapeRtf(el.name)} (${escapeRtf(el.objectType)}$qualRtf)\b0\par""")
             if (el.note.isNotBlank()) appendLine("""\fs20 ${escapeRtf(el.note)}\par""")
             for (a in entry.attributes) {
                 appendLine("""\fs18 - ${escapeRtf(a.name)}: ${escapeRtf(a.type)}\par""")
@@ -133,7 +144,13 @@ class EaDocumentGenerator {
         if (packageName.isNotBlank()) appendLine("**Package:** $packageName\n")
         for (entry in entries) {
             val el = entry.element
-            appendLine("## ${el.name} (`${el.objectType}`)")
+            val badge = com.example.komposearkiv.i18n.UmlTerminology.elementQualifierBadge(
+                objectType = el.objectType,
+                stereotype = el.stereotype,
+                multiplicity = el.multiplicity,
+            )
+            val qualMd = if (badge.isNotBlank()) " $badge" else ""
+            appendLine("## ${el.name} (`${el.objectType}`$qualMd)")
             if (el.note.isNotBlank()) appendLine("\n${el.note}\n")
             if (entry.attributes.isNotEmpty()) {
                 appendLine("**Attributes:**")

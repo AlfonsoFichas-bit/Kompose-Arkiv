@@ -35,6 +35,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.komposearkiv.core.data.TraceabilityMatrixData
+import com.example.komposearkiv.i18n.LocalAppLanguage
+import com.example.komposearkiv.i18n.UmlTerminology
+import com.example.komposearkiv.i18n.str
 import com.example.komposearkiv.theme.ArkivColors
 
 @Composable
@@ -47,8 +50,9 @@ fun TraceabilityMatrixPane(
     onToggleRelationship: (sourceId: Int, targetId: Int, connectorType: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val typeFilters = listOf<String?>(null, "Class", "Interface", "Actor", "UseCase", "Component")
-    val connectorTypes = listOf("Association", "Dependency", "Realisation", "Generalization")
+    val lang = LocalAppLanguage.current
+    val typeFilters = listOf<String?>(null, "Class", "Interface", "Actor", "UseCase", "Table", "ChenEntity", "ChenRelationship", "Component")
+    val connectorTypes = listOf("Association", "Dependency", "Realisation", "Generalization", "EROneToMany", "ChenLink")
     var activeConnectorType by remember { mutableStateOf("Association") }
 
     Surface(
@@ -62,30 +66,31 @@ fun TraceabilityMatrixPane(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
                     .padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
-                    text = "Relationship Matrix",
+                    text = str("mode_rel_matrix"),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = ArkivColors.TextPrimary,
                 )
                 Spacer(Modifier.width(8.dp))
-                Text("Rows:", fontSize = 11.5.sp, color = ArkivColors.TextMuted)
+                Text(str("matrix_rows_label"), fontSize = 11.5.sp, color = ArkivColors.TextMuted)
                 typeFilters.forEach { t ->
                     FilterChipPill(
-                        label = t ?: "All",
+                        label = if (t == null) str("matrix_filter_all") else UmlTerminology.objectTypeLabel(t, lang),
                         selected = sourceTypeFilter == t,
                         onClick = { onSourceFilterChange(t) },
                     )
                 }
                 Spacer(Modifier.width(8.dp))
-                Text("Cols:", fontSize = 11.5.sp, color = ArkivColors.TextMuted)
+                Text(str("matrix_cols_label"), fontSize = 11.5.sp, color = ArkivColors.TextMuted)
                 typeFilters.forEach { t ->
                     FilterChipPill(
-                        label = t ?: "All",
+                        label = if (t == null) str("matrix_filter_all") else UmlTerminology.objectTypeLabel(t, lang),
                         selected = targetTypeFilter == t,
                         onClick = { onTargetFilterChange(t) },
                     )
@@ -96,14 +101,19 @@ fun TraceabilityMatrixPane(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(ArkivColors.SurfaceSubtle)
+                    .horizontalScroll(rememberScrollState())
                     .padding(horizontal = 14.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text("Click any cell to toggle link type:", fontSize = 11.5.sp, color = ArkivColors.TextSecondary)
+                Text(
+                    str("matrix_toggle_hint"),
+                    fontSize = 11.5.sp,
+                    color = ArkivColors.TextSecondary,
+                )
                 connectorTypes.forEach { ct ->
                     FilterChipPill(
-                        label = ct,
+                        label = UmlTerminology.connectorTypeLabel(ct, "", lang),
                         selected = activeConnectorType == ct,
                         onClick = { activeConnectorType = ct },
                     )
@@ -126,14 +136,14 @@ fun TraceabilityMatrixPane(
                 Row {
                     Box(
                         modifier = Modifier
-                            .width(170.dp)
+                            .width(180.dp)
                             .height(42.dp)
                             .background(ArkivColors.SurfaceSubtle)
                             .border(0.5.dp, ArkivColors.PaneBorder)
                             .padding(horizontal = 8.dp),
                         contentAlignment = Alignment.CenterStart,
                     ) {
-                        Text("Source \\ Target", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = ArkivColors.TextMuted)
+                        Text(str("matrix_source_target_header"), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = ArkivColors.TextMuted)
                     }
                     matrix.colElements.forEach { col ->
                         Box(
@@ -162,7 +172,7 @@ fun TraceabilityMatrixPane(
                     Row {
                         Box(
                             modifier = Modifier
-                                .width(170.dp)
+                                .width(180.dp)
                                 .height(34.dp)
                                 .background(ArkivColors.SurfaceSubtle)
                                 .border(0.5.dp, ArkivColors.PaneBorder)
@@ -170,7 +180,7 @@ fun TraceabilityMatrixPane(
                             contentAlignment = Alignment.CenterStart,
                         ) {
                             Text(
-                                text = "${rowEl.name} (${rowEl.objectType})",
+                                text = "${rowEl.name} (${UmlTerminology.objectTypeLabel(rowEl.objectType, lang)})",
                                 fontSize = 11.5.sp,
                                 fontWeight = FontWeight.Medium,
                                 color = ArkivColors.TextPrimary,

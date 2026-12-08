@@ -304,6 +304,7 @@ class CLayoutManager {
             "exitpoint",
             "expansionnode",
             "parameter",
+            "chenattribute",
         )
     }
 }

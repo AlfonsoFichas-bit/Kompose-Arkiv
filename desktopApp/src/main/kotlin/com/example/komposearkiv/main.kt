@@ -9,20 +9,23 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import com.example.komposearkiv.ui.icons.rememberArkivWindowIconPainter
 import java.awt.Rectangle
 import java.awt.Toolkit
 import kotlin.math.abs
 
 fun main() = application {
     val windowState = rememberWindowState(
-        width = 1220.dp,
-        height = 690.dp,
+        width = 1360.dp,
+        height = 820.dp,
     )
+    val windowIcon = rememberArkivWindowIconPainter()
 
     Window(
         onCloseRequest = ::exitApplication,
         state = windowState,
         title = "Kompose-Arkiv",
+        icon = windowIcon,
         undecorated = true,
     ) {
         var isMaximized by remember { mutableStateOf(false) }

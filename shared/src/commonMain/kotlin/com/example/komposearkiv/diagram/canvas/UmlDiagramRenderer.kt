@@ -7,87 +7,45 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.sp
 import com.example.komposearkiv.core.model.EaAttribute
 import com.example.komposearkiv.core.model.EaConnector
 import com.example.komposearkiv.core.model.EaDiagramObject
 import com.example.komposearkiv.core.model.EaElement
 import com.example.komposearkiv.core.model.EaOperation
+import com.example.komposearkiv.diagram.canvas.UmlConnectorRenderer.drawUmlConnector
+import com.example.komposearkiv.diagram.canvas.UmlShapeDrawers.drawArtifactShape
+import com.example.komposearkiv.diagram.canvas.UmlShapeDrawers.drawBoundaryOrSwimlaneShape
+import com.example.komposearkiv.diagram.canvas.UmlShapeDrawers.drawCombinedFragmentShape
+import com.example.komposearkiv.diagram.canvas.UmlShapeDrawers.drawDatabaseCylinderShape
+import com.example.komposearkiv.diagram.canvas.UmlShapeDrawers.drawErTableShape
+import com.example.komposearkiv.diagram.canvas.UmlShapeDrawers.drawForkJoinBar
+import com.example.komposearkiv.diagram.canvas.UmlShapeDrawers.drawInterfaceLollipopOrSocket
+import com.example.komposearkiv.diagram.canvas.UmlShapeDrawers.drawLifelineShape
+import com.example.komposearkiv.diagram.canvas.UmlShapeDrawers.drawRequirementShape
+import com.example.komposearkiv.diagram.canvas.UmlShapeDrawers.drawRoundedStateWithCompartments
+import com.example.komposearkiv.diagram.canvas.UmlShapeDrawers.drawSignalShape
+import com.example.komposearkiv.diagram.canvas.UmlShapeDrawers.drawStatePseudoNode
+import com.example.komposearkiv.diagram.chen.ChenErGeometry
+import com.example.komposearkiv.diagram.chen.ChenErRenderer.drawChenAttribute
+import com.example.komposearkiv.diagram.chen.ChenErRenderer.drawChenConnector
+import com.example.komposearkiv.diagram.chen.ChenErRenderer.drawChenEntity
+import com.example.komposearkiv.diagram.chen.ChenErRenderer.drawChenRelationship
+import com.example.komposearkiv.diagram.chen.ChenErRenderer.drawChenSpecialization
+import com.example.komposearkiv.diagram.typography.DiagramFontSpec
 import com.example.komposearkiv.theme.ArkivColors
-import kotlin.math.atan2
 import kotlin.math.ceil
-import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.sin
-
-/**
- * Simple bounded LRU-style cache for [TextMeasurer] results to avoid per-frame text layout allocations.
- */
-class TextMeasureCache(private val maxEntries: Int = 512) {
-    private data class Key(
-        val text: String,
-        val maxWidth: Int,
-        val fontSizeSp: Float,
-        val bold: Boolean,
-        val italic: Boolean,
-    )
-
-    private val cache = LinkedHashMap<Key, TextLayoutResult>(64, 0.75f, true)
-
-    fun measure(
-        measurer: TextMeasurer,
-        text: String,
-        style: TextStyle,
-        maxWidthPx: Int,
-    ): TextLayoutResult {
-        val clampedWidth = max(16, maxWidthPx)
-        val key = Key(
-            text = text,
-            maxWidth = clampedWidth,
-            fontSizeSp = style.fontSize.value,
-            bold = (style.fontWeight?.weight ?: 400) >= 600,
-            italic = style.fontStyle == FontStyle.Italic,
-        )
-        cache[key]?.let { return it }
-
-        val measured = measurer.measure(
-            text = text,
-            style = style,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            constraints = Constraints(maxWidth = clampedWidth),
-        )
-        if (cache.size >= maxEntries) {
-            val oldest = cache.keys.firstOrNull()
-            if (oldest != null) cache.remove(oldest)
-        }
-        cache[key] = measured
-        return measured
-    }
-}
-
-data class DiagramRenderSnapshot(
-    val diagramObjects: List<EaDiagramObject>,
-    val elementsById: Map<Int, EaElement>,
-    val attributesByObjectId: Map<Int, List<EaAttribute>>,
-    val operationsByObjectId: Map<Int, List<EaOperation>>,
-    val connectors: List<EaConnector>,
-)
 
 object UmlDiagramRenderer {
     private val titleStyle = TextStyle(
@@ -104,23 +62,19 @@ object UmlDiagramRenderer {
         fontSize = 11.sp,
         color = ArkivColors.TextSecondary,
     )
-    private val labelStyle = TextStyle(
-        fontSize = 10.5.sp,
-        color = ArkivColors.TextMuted,
-    )
 
     private val dashedEffect = PathEffect.dashPathEffect(floatArrayOf(7f, 5f), 0f)
 
     fun drawGrid(drawScope: DrawScope, viewport: ViewportState) = with(drawScope) {
         val visible = viewport.visibleWorldRect(size.width, size.height)
-        val step = if (viewport.zoom < 0.45f) 100f else 25f
+        val step = if (viewport.zoom < 0.45f) 100f else 24f
         val startX = floor(visible.left / step) * step
         val endX = ceil(visible.right / step) * step
         val startY = floor(visible.top / step) * step
         val endY = ceil(visible.bottom / step) * step
 
         val minorColor = Color(0xFFEAEFF6)
-        val majorColor = Color(0xFFD9E1EC)
+        val majorColor = Color(0xFFD6E0EE)
 
         withTransform({
             translate(viewport.panX, viewport.panY)
@@ -133,7 +87,7 @@ object UmlDiagramRenderer {
                     color = if (isMajor) majorColor else minorColor,
                     start = Offset(x, visible.top),
                     end = Offset(x, visible.bottom),
-                    strokeWidth = (if (isMajor) 1.1f else 0.7f) / viewport.zoom,
+                    strokeWidth = (if (isMajor) 1.05f else 0.65f) / viewport.zoom,
                 )
                 x += step
             }
@@ -144,7 +98,7 @@ object UmlDiagramRenderer {
                     color = if (isMajor) majorColor else minorColor,
                     start = Offset(visible.left, y),
                     end = Offset(visible.right, y),
-                    strokeWidth = (if (isMajor) 1.1f else 0.7f) / viewport.zoom,
+                    strokeWidth = (if (isMajor) 1.05f else 0.65f) / viewport.zoom,
                 )
                 y += step
             }
@@ -170,31 +124,83 @@ object UmlDiagramRenderer {
         routingMode: ConnectorRoutingMode = ConnectorRoutingMode.Orthogonal,
         pendingConnectionStart: Offset? = null,
         pendingConnectionEnd: Offset? = null,
+        marqueeWorldRect: Rect? = null,
+        fontSpec: DiagramFontSpec = DiagramFontSpec.DEFAULT,
+        compositeObjectIds: Set<Int> = emptySet(),
+        alignmentGuides: List<AlignmentGuideLine> = emptyList(),
+        draggingWaypointsConnectorId: Int? = null,
+        draggingWaypointsOverride: List<Offset>? = null,
+        activeWaypointIndex: Int? = null,
     ) = with(drawScope) {
+        textCache.activeFontSpec = fontSpec
+
+        val movingObjectIds = if (resizingObjectId == null && dragDeltaWorld != Offset.Zero) {
+            selectedObjectIds + ChenErGeometry.collectAttachedAttributeIds(
+                parentObjectIds = selectedObjectIds,
+                connectors = snapshot.connectors,
+                elementsById = snapshot.elementsById,
+            )
+        } else {
+            selectedObjectIds
+        }
+
         val effectiveRectByObjectId = HashMap<Int, Rect>(snapshot.diagramObjects.size)
+        val lifelineIds = HashSet<Int>()
         for (obj in snapshot.diagramObjects) {
             val base = obj.toRect()
             effectiveRectByObjectId[obj.objectId] = when {
                 obj.objectId == resizingObjectId && activeResizeHandle != null ->
                     applyResizeDelta(base, activeResizeHandle, resizeDeltaWorld)
-                obj.objectId in selectedObjectIds ->
+                obj.objectId in movingObjectIds ->
                     base.translate(dragDeltaWorld)
                 else -> base
             }
+            if (snapshot.elementsById[obj.objectId]?.objectType == "Lifeline") {
+                lifelineIds.add(obj.objectId)
+            }
         }
+
+        val orderedObjects = visibleObjects.sortedWith(
+            compareBy<EaDiagramObject> {
+                when (snapshot.elementsById[it.objectId]?.objectType) {
+                    "Swimlane", "Boundary", "Package" -> 0
+                    "Lifeline" -> 1
+                    "Fragment" -> 2
+                    else -> 3
+                }
+            }.thenBy { it.sequence }.thenBy { it.instanceId },
+        )
 
         withTransform({
             translate(viewport.panX, viewport.panY)
             scale(viewport.zoom, viewport.zoom, Offset.Zero)
         }) {
-            // 1. Draw nodes sorted by z-order (sequence)
             val showQuicklink = selectedObjectIds.size == 1 && resizingObjectId == null
-            for (placement in visibleObjects) {
+            val deferredChenAttributes = ArrayList<EaDiagramObject>()
+
+            // 1. Render regular nodes (including ChenEntity and ChenRelationship)
+            for (placement in orderedObjects) {
                 val element = snapshot.elementsById[placement.objectId] ?: continue
+                if (element.objectType == ChenErGeometry.OBJ_CHEN_ATTRIBUTE) {
+                    deferredChenAttributes.add(placement)
+                    continue
+                }
                 val rect = effectiveRectByObjectId[placement.objectId] ?: placement.toRect()
                 val attrs = snapshot.attributesByObjectId[placement.objectId].orEmpty()
                 val ops = snapshot.operationsByObjectId[placement.objectId].orEmpty()
                 val isSelected = placement.objectId in selectedObjectIds
+
+                val subtypeCenters = if (element.objectType == ChenErGeometry.OBJ_CHEN_SPECIALIZATION) {
+                    ChenErGeometry.collectConnectedSubtypeCenters(
+                        specializationId = placement.objectId,
+                        triangleRect = rect,
+                        connectors = snapshot.connectors,
+                        rectByObjectId = effectiveRectByObjectId,
+                        elementsById = snapshot.elementsById,
+                    )
+                } else {
+                    emptyList()
+                }
 
                 drawUmlNode(
                     element = element,
@@ -202,20 +208,31 @@ object UmlDiagramRenderer {
                     attributes = attrs,
                     operations = ops,
                     isSelected = isSelected,
+                    isComposite = placement.objectId in compositeObjectIds,
                     showQuicklinkHandle = isSelected && showQuicklink,
                     textMeasurer = textMeasurer,
                     textCache = textCache,
+                    subtypeCenters = subtypeCenters,
                 )
             }
 
-            // 2. Draw connectors
-            for (connector in snapshot.connectors) {
-                val srcRect = effectiveRectByObjectId[connector.startObjectId] ?: continue
-                val dstRect = effectiveRectByObjectId[connector.endObjectId] ?: continue
-                drawUmlConnector(
+            // 2. Render Chen antenna stems BEFORE ChenAttribute circles & text halos
+            // so bottom/angled stems pause cleanly behind attribute labels
+            snapshot.connectors.forEach { connector ->
+                val srcType = snapshot.elementsById[connector.startObjectId]?.objectType
+                val dstType = snapshot.elementsById[connector.endObjectId]?.objectType
+                val isAntennaStem = connector.connectorType == ChenErGeometry.CONN_CHEN_ATTR_LINK ||
+                    srcType == ChenErGeometry.OBJ_CHEN_ATTRIBUTE ||
+                    dstType == ChenErGeometry.OBJ_CHEN_ATTRIBUTE
+                if (!isAntennaStem) return@forEach
+                val srcRect = effectiveRectByObjectId[connector.startObjectId] ?: return@forEach
+                val dstRect = effectiveRectByObjectId[connector.endObjectId] ?: return@forEach
+                drawChenConnector(
                     connector = connector,
                     sourceRect = srcRect,
                     targetRect = dstRect,
+                    sourceType = srcType,
+                    targetType = dstType,
                     isSelected = connector.connectorId == selectedConnectorId,
                     routingMode = routingMode,
                     textMeasurer = textMeasurer,
@@ -223,7 +240,127 @@ object UmlDiagramRenderer {
                 )
             }
 
-            // 3. Draw rubber-band connector preview while creating a link
+            // 3. Render ChenAttribute antenna pins (○ hollow / ● filled + label halo)
+            for (placement in deferredChenAttributes) {
+                val element = snapshot.elementsById[placement.objectId] ?: continue
+                val rect = effectiveRectByObjectId[placement.objectId] ?: placement.toRect()
+                val isSelected = placement.objectId in selectedObjectIds
+                drawUmlNode(
+                    element = element,
+                    rect = rect,
+                    attributes = emptyList(),
+                    operations = emptyList(),
+                    isSelected = isSelected,
+                    showQuicklinkHandle = false,
+                    textMeasurer = textMeasurer,
+                    textCache = textCache,
+                )
+            }
+
+            // 4. Render remaining connectors (ChenLink, ChenSpecLink & UML connectors) with parallel separation & manual waypoints
+            val parallelSpecs = ConnectorWaypointCodec.computeParallelSpecs(snapshot.connectors, lifelineIds)
+            var selectedConnForHandles: EaConnector? = null
+
+            snapshot.connectors.forEachIndexed { idx, connector ->
+                val srcEl = snapshot.elementsById[connector.startObjectId]
+                val dstEl = snapshot.elementsById[connector.endObjectId]
+                val srcType = srcEl?.objectType
+                val dstType = dstEl?.objectType
+                val isAntennaStem = connector.connectorType == ChenErGeometry.CONN_CHEN_ATTR_LINK ||
+                    srcType == ChenErGeometry.OBJ_CHEN_ATTRIBUTE ||
+                    dstType == ChenErGeometry.OBJ_CHEN_ATTRIBUTE
+                if (isAntennaStem) return@forEachIndexed
+
+                val srcRect = effectiveRectByObjectId[connector.startObjectId] ?: return@forEachIndexed
+                val dstRect = effectiveRectByObjectId[connector.endObjectId] ?: return@forEachIndexed
+                val isChenLink = connector.connectorType in ChenErGeometry.CHEN_CONNECTOR_TYPES ||
+                    srcType in ChenErGeometry.CHEN_OBJECT_TYPES ||
+                    dstType in ChenErGeometry.CHEN_OBJECT_TYPES
+                val isSelectedConn = connector.connectorId == selectedConnectorId
+                val pSpec = parallelSpecs[connector.connectorId] ?: ParallelConnectorSpec.SINGLE
+                val wpOverride = if (connector.connectorId == draggingWaypointsConnectorId) {
+                    draggingWaypointsOverride
+                } else {
+                    null
+                }
+                val isLifelinePair = connector.startObjectId in lifelineIds && connector.endObjectId in lifelineIds
+
+                if (isSelectedConn && !isLifelinePair && connector.connectorType !in ConnectorRouter.SEQUENCE_CONNECTOR_TYPES) {
+                    selectedConnForHandles = connector
+                }
+
+                if (isChenLink && connector.connectorType != "NoteLink") {
+                    drawChenConnector(
+                        connector = connector,
+                        sourceRect = srcRect,
+                        targetRect = dstRect,
+                        sourceType = srcType,
+                        targetType = dstType,
+                        isSelected = isSelectedConn,
+                        routingMode = routingMode,
+                        textMeasurer = textMeasurer,
+                        textCache = textCache,
+                        sourceElement = srcEl,
+                        targetElement = dstEl,
+                        parallelSpec = pSpec,
+                        manualWaypointsOverride = wpOverride,
+                    )
+                } else {
+                    drawUmlConnector(
+                        connector = connector,
+                        sourceRect = srcRect,
+                        targetRect = dstRect,
+                        isSelected = isSelectedConn,
+                        routingMode = routingMode,
+                        isLifelinePair = isLifelinePair,
+                        messageIndex = idx,
+                        textMeasurer = textMeasurer,
+                        textCache = textCache,
+                        sourceType = srcType,
+                        targetType = dstType,
+                        parallelSpec = pSpec,
+                        manualWaypointsOverride = wpOverride,
+                    )
+                }
+            }
+
+            // 5. Interactive bend-point & segment-midpoint handles on the selected connector
+            val handleConn = selectedConnForHandles
+            if (handleConn != null) {
+                val srcRect = effectiveRectByObjectId[handleConn.startObjectId]
+                val dstRect = effectiveRectByObjectId[handleConn.endObjectId]
+                if (srcRect != null && dstRect != null) {
+                    val wpOverride = if (handleConn.connectorId == draggingWaypointsConnectorId) {
+                        draggingWaypointsOverride
+                    } else {
+                        null
+                    }
+                    val manualPts = wpOverride ?: ConnectorWaypointCodec.decodeWaypoints(handleConn.styleEx)
+                    val fullPts = ConnectorRouter.computeWaypoints(
+                        source = srcRect,
+                        target = dstRect,
+                        mode = routingMode,
+                        connector = handleConn,
+                        isLifelinePair = false,
+                        sourceType = snapshot.elementsById[handleConn.startObjectId]?.objectType,
+                        targetType = snapshot.elementsById[handleConn.endObjectId]?.objectType,
+                        parallelSpec = parallelSpecs[handleConn.connectorId] ?: ParallelConnectorSpec.SINGLE,
+                        manualWaypointsOverride = wpOverride,
+                    )
+                    drawConnectorWaypointHandles(
+                        fullPolyline = fullPts,
+                        manualWaypoints = manualPts,
+                        activeIndex = if (handleConn.connectorId == draggingWaypointsConnectorId) activeWaypointIndex else null,
+                        zoom = viewport.zoom,
+                    )
+                }
+            }
+
+            // 6. Smart magnetic alignment guide lines while dragging nodes
+            if (alignmentGuides.isNotEmpty()) {
+                drawSmartAlignmentGuides(alignmentGuides, viewport.zoom)
+            }
+
             if (pendingConnectionStart != null && pendingConnectionEnd != null) {
                 drawLine(
                     color = ArkivColors.AccentBlue,
@@ -231,6 +368,22 @@ object UmlDiagramRenderer {
                     end = pendingConnectionEnd,
                     strokeWidth = 1.8f,
                     pathEffect = dashedEffect,
+                )
+            }
+
+            if (marqueeWorldRect != null) {
+                val norm = Rect(
+                    left = min(marqueeWorldRect.left, marqueeWorldRect.right),
+                    top = min(marqueeWorldRect.top, marqueeWorldRect.bottom),
+                    right = max(marqueeWorldRect.left, marqueeWorldRect.right),
+                    bottom = max(marqueeWorldRect.top, marqueeWorldRect.bottom),
+                )
+                drawRect(Color(0x1F0078D4), norm.topLeft, norm.size)
+                drawRect(
+                    color = ArkivColors.AccentBlue,
+                    topLeft = norm.topLeft,
+                    size = norm.size,
+                    style = Stroke(width = 1.3f / viewport.zoom, pathEffect = dashedEffect),
                 )
             }
         }
@@ -245,29 +398,64 @@ object UmlDiagramRenderer {
         showQuicklinkHandle: Boolean,
         textMeasurer: TextMeasurer,
         textCache: TextMeasureCache,
+        subtypeCenters: List<Offset> = emptyList(),
+        isComposite: Boolean = false,
     ) {
-        val fill = when (element.objectType) {
+        val defaultFill = when (element.objectType) {
             "Note", "Comment" -> Color(0xFFFFF9DB)
-            "Package", "Boundary" -> Color(0xFFF6F9FE)
-            "State" -> Color(0xFFF3F8FF)
+            "Package" -> Color(0xFFF6F9FE)
+            "Boundary" -> Color(0xFFFAFBFD)
+            "State", "Action", "Activity" -> Color(0xFFF3F8FF)
+            "Requirement" -> Color(0xFFFAFCFF)
+            "Lifeline" -> Color(0xFFF8FAFC)
             else -> Color(0xFFFFFFFF)
         }
-        val strokeColor = if (isSelected) ArkivColors.AccentBlue else Color(0xFF4B6280)
-        val strokeWidth = if (isSelected) 2.2f else 1.3f
+        val fill = decodeElementColor(element.backcolor, defaultFill)
+        val baseBorder = decodeElementColor(element.bordercolor, Color(0xFF4B6280))
+        val textColor = decodeElementColor(element.fontcolor, ArkivColors.TextPrimary)
+        val strokeColor = if (isSelected) ArkivColors.AccentBlue else baseBorder
+        val baseWidth = element.borderWidth.coerceIn(1, 5).toFloat()
+        val strokeWidth = if (isSelected) max(2.2f, baseWidth + 0.6f) else baseWidth * 1.25f
 
         when (element.objectType) {
-            "Actor" -> drawActorShape(rect, element.name, strokeColor, strokeWidth, textMeasurer, textCache)
-            "UseCase" -> drawUseCaseShape(rect, element, fill, strokeColor, strokeWidth, textMeasurer, textCache)
-            "Note", "Comment" -> drawNoteShape(rect, element, fill, strokeColor, strokeWidth, textMeasurer, textCache)
-            "Component" -> drawComponentShape(rect, element, fill, strokeColor, strokeWidth, textMeasurer, textCache)
-            "Node", "Device" -> drawDeploymentNodeShape(rect, element, fill, strokeColor, strokeWidth, textMeasurer, textCache)
-            "Package" -> drawPackageShape(rect, element, fill, strokeColor, strokeWidth, textMeasurer, textCache)
+            ChenErGeometry.OBJ_CHEN_ENTITY -> drawChenEntity(rect, element, isSelected, textMeasurer, textCache)
+            ChenErGeometry.OBJ_CHEN_RELATIONSHIP -> drawChenRelationship(rect, element, isSelected, textMeasurer, textCache)
+            ChenErGeometry.OBJ_CHEN_SPECIALIZATION -> drawChenSpecialization(rect, element, subtypeCenters, isSelected, textMeasurer, textCache)
+            ChenErGeometry.OBJ_CHEN_ATTRIBUTE -> {
+                drawChenAttribute(rect, element, isSelected, textMeasurer, textCache)
+                return
+            }
+            "Actor" -> drawActorShape(rect, element.name, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
+            "UseCase" -> drawUseCaseShape(rect, element, fill, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
+            "Note", "Comment", "Constraint" -> drawNoteShape(rect, element, fill, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
+            "Component" -> drawComponentShape(rect, element, fill, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
+            "Node", "Device" -> drawDeploymentNodeShape(rect, element, fill, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
+            "Package" -> drawPackageShape(rect, element, fill, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
             "Decision" -> drawDiamondShape(rect, fill, strokeColor, strokeWidth)
-            "StateNode" -> drawStatePseudoNode(rect, strokeColor)
-            "State", "Action", "Activity" -> drawRoundedStateShape(rect, element, fill, strokeColor, strokeWidth, textMeasurer, textCache)
-            else -> drawClassBoxShape(rect, element, attributes, operations, fill, strokeColor, strokeWidth, textMeasurer, textCache)
+            "InitialState", "StateNode", "FinalState", "FlowFinal" -> drawStatePseudoNode(rect, element.objectType, strokeColor)
+            "ForkJoin" -> drawForkJoinBar(rect, strokeColor)
+            "SignalSend" -> drawSignalShape(rect, element, isSend = true, fill, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
+            "SignalReceive" -> drawSignalShape(rect, element, isSend = false, fill, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
+            "State", "Action", "Activity" -> drawRoundedStateWithCompartments(rect, element, operations, fill, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
+            "Lifeline" -> drawLifelineShape(rect, element, fill, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
+            "Fragment" -> drawCombinedFragmentShape(rect, element, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
+            "Table" -> drawErTableShape(rect, element, attributes, fill, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
+            "Database" -> drawDatabaseCylinderShape(rect, element, fill, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
+            "Requirement" -> drawRequirementShape(rect, element, fill, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
+            "Artifact" -> drawArtifactShape(rect, element, fill, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
+            "Boundary", "Swimlane" -> drawBoundaryOrSwimlaneShape(rect, element, fill, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
+            "ProvidedInterface" -> drawInterfaceLollipopOrSocket(rect, element, isSocket = false, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
+            "RequiredInterface" -> drawInterfaceLollipopOrSocket(rect, element, isSocket = true, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
+            "Port" -> {
+                drawRect(fill, rect.topLeft, rect.size)
+                drawRect(strokeColor, rect.topLeft, rect.size, style = Stroke(strokeWidth))
+            }
+            else -> drawClassBoxShape(rect, element, attributes, operations, fill, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
         }
 
+        if (isComposite) {
+            drawCompositeChainGlyph(rect)
+        }
         if (isSelected) {
             drawSelectionHandles(rect)
         }
@@ -283,6 +471,7 @@ object UmlDiagramRenderer {
         operations: List<EaOperation>,
         fill: Color,
         strokeColor: Color,
+        textColor: Color,
         strokeWidth: Float,
         textMeasurer: TextMeasurer,
         textCache: TextMeasureCache,
@@ -299,6 +488,60 @@ object UmlDiagramRenderer {
             size = rect.size,
             cornerRadius = CornerRadius(4f, 4f),
         )
+
+        val maxW = (rect.width - 16f).toInt().coerceAtLeast(24)
+        var y = rect.top + 8f
+
+        val stereo = element.stereotype.ifBlank {
+            when (element.objectType) {
+                "Interface" -> "interface"
+                "Enumeration" -> "enumeration"
+                "DataType" -> "dataType"
+                "PrimitiveType" -> "primitive"
+                else -> ""
+            }
+        }
+        val stereoLayout = if (stereo.isNotBlank()) {
+            val stStyle = stereotypeStyle.copy(color = textColor.copy(alpha = 0.7f))
+            textCache.measure(textMeasurer, "<<$stereo>>", stStyle, maxW)
+        } else {
+            null
+        }
+        val displayTitle = if (element.objectType == "Object" && ":" !in element.name) ":${element.name}" else element.name
+        val nameStyle = titleStyle.copy(
+            color = textColor,
+            fontStyle = if (element.isAbstract || element.objectType == "Interface") FontStyle.Italic else FontStyle.Normal,
+        )
+        val titleLayout = textCache.measure(textMeasurer, displayTitle, nameStyle, maxW)
+
+        val headerBottomY = rect.top + 8f +
+            (if (stereoLayout != null) stereoLayout.size.height + 2f else 0f) +
+            titleLayout.size.height + 8f
+        val hasCompartmentBelow = headerBottomY < rect.bottom - 8f
+
+        if (element.backcolor < 0 && hasCompartmentBelow) {
+            val headerTint = when (element.objectType) {
+                "Interface" -> Color(0xFFEEF2FF)
+                "Enumeration" -> Color(0xFFFEF9E7)
+                "DataType", "PrimitiveType" -> Color(0xFFECFDF5)
+                else -> Color(0xFFF3F7FD)
+            }
+            val bandH = (headerBottomY - rect.top).coerceAtMost(rect.height)
+            drawRoundRect(
+                color = headerTint,
+                topLeft = rect.topLeft,
+                size = Size(rect.width, bandH),
+                cornerRadius = CornerRadius(4f, 4f),
+            )
+            if (bandH > 5f) {
+                drawRect(
+                    color = headerTint,
+                    topLeft = Offset(rect.left, rect.top + bandH - 5f),
+                    size = Size(rect.width, 5f),
+                )
+            }
+        }
+
         drawRoundRect(
             color = strokeColor,
             topLeft = rect.topLeft,
@@ -307,14 +550,7 @@ object UmlDiagramRenderer {
             style = Stroke(width = strokeWidth),
         )
 
-        val maxW = (rect.width - 16f).toInt().coerceAtLeast(24)
-        var y = rect.top + 8f
-
-        val stereo = element.stereotype.ifBlank {
-            if (element.objectType == "Interface") "interface" else ""
-        }
-        if (stereo.isNotBlank()) {
-            val stereoLayout = textCache.measure(textMeasurer, "<<$stereo>>", stereotypeStyle, maxW)
+        if (stereoLayout != null) {
             drawText(
                 textLayoutResult = stereoLayout,
                 topLeft = Offset(rect.left + (rect.width - stereoLayout.size.width) * 0.5f, y),
@@ -322,39 +558,49 @@ object UmlDiagramRenderer {
             y += stereoLayout.size.height + 2f
         }
 
-        val nameStyle = if (element.isAbstract) titleStyle.copy(fontStyle = FontStyle.Italic) else titleStyle
-        val titleLayout = textCache.measure(textMeasurer, element.name, nameStyle, maxW)
-        drawText(
-            textLayoutResult = titleLayout,
-            topLeft = Offset(rect.left + (rect.width - titleLayout.size.width) * 0.5f, y),
-        )
+        val titleX = rect.left + (rect.width - titleLayout.size.width) * 0.5f
+        drawText(textLayoutResult = titleLayout, topLeft = Offset(titleX, y))
+        if (element.objectType == "Object") {
+            drawLine(
+                color = textColor.copy(alpha = 0.7f),
+                start = Offset(titleX, y + titleLayout.size.height),
+                end = Offset(titleX + titleLayout.size.width, y + titleLayout.size.height),
+                strokeWidth = 1f,
+            )
+        }
         y += titleLayout.size.height + 8f
 
-        // Header divider
-        if (y < rect.bottom - 8f) {
-            drawLine(Color(0xFFD5DCE6), Offset(rect.left, y), Offset(rect.right, y), strokeWidth = 1f)
+        if (hasCompartmentBelow) {
+            drawLine(strokeColor.copy(alpha = 0.4f), Offset(rect.left, y), Offset(rect.right, y), strokeWidth = 1f)
             y += 5f
         }
 
-        // Attributes compartment
+        val attrStyle = memberStyle.copy(color = textColor.copy(alpha = 0.88f))
+        val isEnum = element.objectType == "Enumeration"
         for (attr in attributes) {
             if (y + 15f > rect.bottom) break
-            val vis = visibilitySymbol(attr.scope)
-            val attrLayout = textCache.measure(textMeasurer, "$vis ${attr.name}: ${attr.type}", memberStyle, maxW)
+            val lineText = if (isEnum) {
+                if (attr.defaultValue.isNotBlank()) "${attr.name} = ${attr.defaultValue}" else attr.name
+            } else {
+                val vis = visibilitySymbol(attr.scope)
+                val mult = if (attr.upperBound.isNotBlank() && attr.upperBound != "1") "[${attr.lowerBound}..${attr.upperBound}]" else ""
+                "$vis ${attr.name}: ${attr.type}$mult"
+            }
+            val attrLayout = textCache.measure(textMeasurer, lineText, attrStyle, maxW)
             drawText(attrLayout, topLeft = Offset(rect.left + 8f, y))
             y += attrLayout.size.height + 3f
         }
 
-        // Operations divider + compartment
         if (operations.isNotEmpty() && y + 18f < rect.bottom) {
             y += 2f
-            drawLine(Color(0xFFD5DCE6), Offset(rect.left, y), Offset(rect.right, y), strokeWidth = 1f)
+            drawLine(strokeColor.copy(alpha = 0.35f), Offset(rect.left, y), Offset(rect.right, y), strokeWidth = 1f)
             y += 5f
             for (op in operations) {
                 if (y + 15f > rect.bottom) break
                 val vis = visibilitySymbol(op.scope)
                 val paramStr = op.params.joinToString(", ") { "${it.name}: ${it.type}" }
-                val opLayout = textCache.measure(textMeasurer, "$vis ${op.name}($paramStr): ${op.returnType}", memberStyle, maxW)
+                val opStyle = if (op.isAbstract) attrStyle.copy(fontStyle = FontStyle.Italic) else attrStyle
+                val opLayout = textCache.measure(textMeasurer, "$vis ${op.name}($paramStr): ${op.returnType}", opStyle, maxW)
                 drawText(opLayout, topLeft = Offset(rect.left + 8f, y))
                 y += opLayout.size.height + 3f
             }
@@ -365,6 +611,7 @@ object UmlDiagramRenderer {
         rect: Rect,
         name: String,
         strokeColor: Color,
+        textColor: Color,
         strokeWidth: Float,
         textMeasurer: TextMeasurer,
         textCache: TextMeasureCache,
@@ -386,7 +633,7 @@ object UmlDiagramRenderer {
         drawLine(strokeColor, Offset(cx, bodyBottom), Offset(cx - legSpan, rect.bottom - 20f), strokeWidth)
         drawLine(strokeColor, Offset(cx, bodyBottom), Offset(cx + legSpan, rect.bottom - 20f), strokeWidth)
 
-        val labelLayout = textCache.measure(textMeasurer, name, titleStyle, rect.width.toInt().coerceAtLeast(40))
+        val labelLayout = textCache.measure(textMeasurer, name, titleStyle.copy(color = textColor), rect.width.toInt().coerceAtLeast(40))
         drawText(
             labelLayout,
             topLeft = Offset(cx - labelLayout.size.width * 0.5f, rect.bottom - labelLayout.size.height),
@@ -398,13 +645,20 @@ object UmlDiagramRenderer {
         element: EaElement,
         fill: Color,
         strokeColor: Color,
+        textColor: Color,
         strokeWidth: Float,
         textMeasurer: TextMeasurer,
         textCache: TextMeasureCache,
     ) {
+        drawOval(Color(0x12000000), topLeft = Offset(rect.left + 2f, rect.top + 2f), size = rect.size)
         drawOval(fill, topLeft = rect.topLeft, size = rect.size)
         drawOval(strokeColor, topLeft = rect.topLeft, size = rect.size, style = Stroke(strokeWidth))
-        val layout = textCache.measure(textMeasurer, element.name, titleStyle, (rect.width - 24f).toInt().coerceAtLeast(24))
+        val layout = textCache.measure(
+            textMeasurer,
+            element.name,
+            titleStyle.copy(color = textColor),
+            (rect.width - 24f).toInt().coerceAtLeast(24),
+        )
         drawText(
             layout,
             topLeft = Offset(rect.center.x - layout.size.width * 0.5f, rect.center.y - layout.size.height * 0.5f),
@@ -416,6 +670,7 @@ object UmlDiagramRenderer {
         element: EaElement,
         fill: Color,
         strokeColor: Color,
+        textColor: Color,
         strokeWidth: Float,
         textMeasurer: TextMeasurer,
         textCache: TextMeasureCache,
@@ -435,8 +690,15 @@ object UmlDiagramRenderer {
         drawLine(strokeColor, Offset(rect.right - fold, rect.top + fold), Offset(rect.right, rect.top + fold), 1f)
 
         val text = element.note.ifBlank { element.name }
-        val layout = textCache.measure(textMeasurer, text, memberStyle, (rect.width - 18f).toInt().coerceAtLeast(24))
-        drawText(layout, topLeft = Offset(rect.left + 8f, rect.top + 10f))
+        val availLines = ((rect.height - 18f) / 15f).toInt().coerceIn(1, 10)
+        val layout = textCache.measure(
+            textMeasurer,
+            text,
+            memberStyle.copy(color = textColor),
+            (rect.width - 18f).toInt().coerceAtLeast(24),
+            maxLines = availLines,
+        )
+        drawText(layout, topLeft = Offset(rect.left + 8f, rect.top + 9f))
     }
 
     private fun DrawScope.drawComponentShape(
@@ -444,13 +706,15 @@ object UmlDiagramRenderer {
         element: EaElement,
         fill: Color,
         strokeColor: Color,
+        textColor: Color,
         strokeWidth: Float,
         textMeasurer: TextMeasurer,
         textCache: TextMeasureCache,
     ) {
-        drawRect(fill, topLeft = rect.topLeft, size = rect.size)
-        drawRect(strokeColor, topLeft = rect.topLeft, size = rect.size, style = Stroke(strokeWidth))
-        // Component badge top-right
+        drawRoundRect(Color(0x14000000), Offset(rect.left + 2f, rect.top + 3f), rect.size, CornerRadius(4f, 4f))
+        drawRoundRect(fill, topLeft = rect.topLeft, size = rect.size, cornerRadius = CornerRadius(4f, 4f))
+        drawRoundRect(strokeColor, topLeft = rect.topLeft, size = rect.size, cornerRadius = CornerRadius(4f, 4f), style = Stroke(strokeWidth))
+
         val badgeW = 16f
         val badgeH = 20f
         val bx = rect.right - badgeW - 8f
@@ -462,8 +726,20 @@ object UmlDiagramRenderer {
         drawRect(fill, Offset(bx - 5f, by + 12f), Size(9f, 5f))
         drawRect(strokeColor, Offset(bx - 5f, by + 12f), Size(9f, 5f), style = Stroke(1f))
 
-        val layout = textCache.measure(textMeasurer, element.name, titleStyle, (rect.width - 36f).toInt().coerceAtLeast(24))
-        drawText(layout, topLeft = Offset(rect.left + 12f, rect.center.y - layout.size.height * 0.5f))
+        val maxW = (rect.width - 36f).toInt().coerceAtLeast(24)
+        var y = rect.center.y - 8f
+        if (element.stereotype.isNotBlank()) {
+            val stLayout = textCache.measure(
+                textMeasurer,
+                "<<${element.stereotype}>>",
+                stereotypeStyle.copy(color = textColor.copy(alpha = 0.7f)),
+                maxW,
+            )
+            drawText(stLayout, topLeft = Offset(rect.left + 12f, rect.center.y - 16f))
+            y = rect.center.y
+        }
+        val layout = textCache.measure(textMeasurer, element.name, titleStyle.copy(color = textColor), maxW)
+        drawText(layout, topLeft = Offset(rect.left + 12f, y))
     }
 
     private fun DrawScope.drawDeploymentNodeShape(
@@ -471,6 +747,7 @@ object UmlDiagramRenderer {
         element: EaElement,
         fill: Color,
         strokeColor: Color,
+        textColor: Color,
         strokeWidth: Float,
         textMeasurer: TextMeasurer,
         textCache: TextMeasureCache,
@@ -498,8 +775,20 @@ object UmlDiagramRenderer {
         drawRect(fill, topLeft = front.topLeft, size = front.size)
         drawRect(strokeColor, topLeft = front.topLeft, size = front.size, style = Stroke(strokeWidth))
 
-        val layout = textCache.measure(textMeasurer, element.name, titleStyle, (front.width - 16f).toInt().coerceAtLeast(24))
-        drawText(layout, topLeft = Offset(front.left + 10f, front.top + 10f))
+        val maxW = (front.width - 16f).toInt().coerceAtLeast(24)
+        var y = front.top + 8f
+        if (element.stereotype.isNotBlank()) {
+            val stLayout = textCache.measure(
+                textMeasurer,
+                "<<${element.stereotype}>>",
+                stereotypeStyle.copy(color = textColor.copy(alpha = 0.7f)),
+                maxW,
+            )
+            drawText(stLayout, topLeft = Offset(front.left + 10f, y))
+            y += stLayout.size.height + 2f
+        }
+        val layout = textCache.measure(textMeasurer, element.name, titleStyle.copy(color = textColor), maxW)
+        drawText(layout, topLeft = Offset(front.left + 10f, y))
     }
 
     private fun DrawScope.drawPackageShape(
@@ -507,6 +796,7 @@ object UmlDiagramRenderer {
         element: EaElement,
         fill: Color,
         strokeColor: Color,
+        textColor: Color,
         strokeWidth: Float,
         textMeasurer: TextMeasurer,
         textCache: TextMeasureCache,
@@ -518,26 +808,20 @@ object UmlDiagramRenderer {
         drawRect(fill, Offset(rect.left, rect.top + tabH), Size(rect.width, rect.height - tabH))
         drawRect(strokeColor, Offset(rect.left, rect.top + tabH), Size(rect.width, rect.height - tabH), style = Stroke(strokeWidth))
 
-        val layout = textCache.measure(textMeasurer, element.name, titleStyle, (rect.width - 16f).toInt().coerceAtLeast(24))
-        drawText(layout, topLeft = Offset(rect.left + 10f, rect.top + tabH + 8f))
-    }
-
-    private fun DrawScope.drawRoundedStateShape(
-        rect: Rect,
-        element: EaElement,
-        fill: Color,
-        strokeColor: Color,
-        strokeWidth: Float,
-        textMeasurer: TextMeasurer,
-        textCache: TextMeasureCache,
-    ) {
-        drawRoundRect(fill, rect.topLeft, rect.size, CornerRadius(14f, 14f))
-        drawRoundRect(strokeColor, rect.topLeft, rect.size, CornerRadius(14f, 14f), style = Stroke(strokeWidth))
-        val layout = textCache.measure(textMeasurer, element.name, titleStyle, (rect.width - 18f).toInt().coerceAtLeast(24))
-        drawText(
-            layout,
-            topLeft = Offset(rect.center.x - layout.size.width * 0.5f, rect.center.y - layout.size.height * 0.5f),
-        )
+        val maxW = (rect.width - 16f).toInt().coerceAtLeast(24)
+        var y = rect.top + tabH + 8f
+        if (element.stereotype.isNotBlank()) {
+            val stLayout = textCache.measure(
+                textMeasurer,
+                "<<${element.stereotype}>>",
+                stereotypeStyle.copy(color = textColor.copy(alpha = 0.7f)),
+                maxW,
+            )
+            drawText(stLayout, topLeft = Offset(rect.left + 10f, y))
+            y += stLayout.size.height + 2f
+        }
+        val layout = textCache.measure(textMeasurer, element.name, titleStyle.copy(color = textColor), maxW)
+        drawText(layout, topLeft = Offset(rect.left + 10f, y))
     }
 
     private fun DrawScope.drawDiamondShape(
@@ -555,11 +839,6 @@ object UmlDiagramRenderer {
         }
         drawPath(p, fill)
         drawPath(p, strokeColor, style = Stroke(strokeWidth))
-    }
-
-    private fun DrawScope.drawStatePseudoNode(rect: Rect, strokeColor: Color) {
-        val r = min(rect.width, rect.height) * 0.36f
-        drawCircle(strokeColor, radius = r, center = rect.center)
     }
 
     private fun DrawScope.drawSelectionHandles(rect: Rect) {
@@ -590,116 +869,110 @@ object UmlDiagramRenderer {
         val c = quicklinkHandleCenter(rect)
         drawCircle(color = ArkivColors.AccentBlue, radius = 9.5f, center = c)
         drawCircle(color = Color.White, radius = 9.5f, center = c, style = Stroke(1.2f))
-        // White diagonal arrow inside badge
         drawLine(Color.White, Offset(c.x - 3.5f, c.y + 3.5f), Offset(c.x + 3.5f, c.y - 3.5f), strokeWidth = 1.6f)
         drawLine(Color.White, Offset(c.x + 3.5f, c.y - 3.5f), Offset(c.x - 1f, c.y - 3.5f), strokeWidth = 1.6f)
         drawLine(Color.White, Offset(c.x + 3.5f, c.y - 3.5f), Offset(c.x + 3.5f, c.y + 1f), strokeWidth = 1.6f)
     }
 
-    private fun DrawScope.drawUmlConnector(
-        connector: EaConnector,
-        sourceRect: Rect,
-        targetRect: Rect,
-        isSelected: Boolean,
-        routingMode: ConnectorRoutingMode,
-        textMeasurer: TextMeasurer,
-        textCache: TextMeasureCache,
-    ) {
-        val pts = ConnectorRouter.computeWaypoints(sourceRect, targetRect, routingMode)
-        if (pts.size < 2) return
-
-        val color = if (isSelected) ArkivColors.AccentBlue else Color(0xFF475569)
-        val width = if (isSelected) 2.2f else 1.5f
-        val isDashed = connector.connectorType in setOf("Dependency", "Realisation", "NoteLink", "Deployment", "Abstraction")
-        val path = Path().apply {
-            moveTo(pts.first().x, pts.first().y)
-            for (i in 1 until pts.size) {
-                lineTo(pts[i].x, pts[i].y)
-            }
-        }
-        drawPath(
-            path = path,
-            color = color,
-            style = Stroke(
-                width = width,
-                cap = StrokeCap.Round,
-                join = StrokeJoin.Round,
-                pathEffect = if (isDashed) dashedEffect else null,
-            ),
+    /**
+     * Enterprise Architect composite sub-diagram chain-link (`∞`) corner glyph.
+     */
+    private fun DrawScope.drawCompositeChainGlyph(rect: Rect) {
+        if (rect.width < 36f || rect.height < 28f) return
+        val badgeW = 20f
+        val badgeH = 12f
+        val bx = rect.right - badgeW - 6f
+        val by = rect.bottom - badgeH - 5f
+        drawRoundRect(
+            color = Color(0xF2EFF6FF),
+            topLeft = Offset(bx, by),
+            size = Size(badgeW, badgeH),
+            cornerRadius = CornerRadius(6f, 6f),
         )
+        drawRoundRect(
+            color = ArkivColors.AccentBlue.copy(alpha = 0.65f),
+            topLeft = Offset(bx, by),
+            size = Size(badgeW, badgeH),
+            cornerRadius = CornerRadius(6f, 6f),
+            style = Stroke(1.05f),
+        )
+        val cy = by + badgeH * 0.5f
+        val r = 2.8f
+        val leftCenter = Offset(bx + 6.8f, cy)
+        val rightCenter = Offset(bx + 13.2f, cy)
+        drawCircle(ArkivColors.AccentBlue, radius = r, center = leftCenter, style = Stroke(1.35f))
+        drawCircle(ArkivColors.AccentBlue, radius = r, center = rightCenter, style = Stroke(1.35f))
+        drawLine(
+            color = ArkivColors.AccentBlue,
+            start = Offset(leftCenter.x + 1.1f, cy),
+            end = Offset(rightCenter.x - 1.1f, cy),
+            strokeWidth = 1.35f,
+        )
+    }
 
-        // Draw head at target
-        val tip = pts.last()
-        val prev = pts[pts.size - 2]
-        val angle = atan2(tip.y - prev.y, tip.x - prev.x)
-        when (connector.connectorType) {
-            "Generalization", "Realisation" -> drawTriangleHead(tip, angle, color, filled = false)
-            "Aggregation" -> drawDiamondHead(pts.first(), atan2(pts[1].y - pts.first().y, pts[1].x - pts.first().x), color, filled = false)
-            "Association" -> if (connector.destIsNavigable) drawOpenArrowHead(tip, angle, color)
-            "NoteLink" -> Unit
-            else -> drawOpenArrowHead(tip, angle, color)
-        }
+    private fun DrawScope.drawConnectorWaypointHandles(
+        fullPolyline: List<Offset>,
+        manualWaypoints: List<Offset>,
+        activeIndex: Int?,
+        zoom: Float,
+    ) {
+        val invZoom = (1f / zoom.coerceAtLeast(0.35f)).coerceIn(0.55f, 2.2f)
 
-        // Draw connector label or stereotype
-        val caption = connector.name.ifBlank {
-            if (connector.stereotype.isNotBlank()) "<<${connector.stereotype}>>" else ""
-        }
-        if (caption.isNotBlank()) {
-            val midIdx = pts.size / 2
-            val midPt = Offset((pts[midIdx - 1].x + pts[midIdx].x) * 0.5f, (pts[midIdx - 1].y + pts[midIdx].y) * 0.5f)
-            val layout = textCache.measure(textMeasurer, caption, labelStyle, 140)
-            drawRoundRect(
-                color = Color(0xF0FFFFFF),
-                topLeft = Offset(midPt.x - layout.size.width * 0.5f - 4f, midPt.y - layout.size.height - 4f),
-                size = Size(layout.size.width + 8f, layout.size.height + 4f),
-                cornerRadius = CornerRadius(3f, 3f),
+        // Subtle '+' midpoint handles on segments so the user can drag any segment to insert a bend point
+        val midHandles = ConnectorWaypointCodec.computeSegmentMidpointHandles(fullPolyline)
+        val midRadius = 4.5f * invZoom
+        for ((_, mid) in midHandles) {
+            drawCircle(color = Color.White, radius = midRadius, center = mid)
+            drawCircle(
+                color = ArkivColors.AccentBlue.copy(alpha = 0.85f),
+                radius = midRadius,
+                center = mid,
+                style = Stroke(1.25f * invZoom),
             )
-            drawText(
-                layout,
-                topLeft = Offset(midPt.x - layout.size.width * 0.5f, midPt.y - layout.size.height - 2f),
+            val arm = 2.1f * invZoom
+            drawLine(ArkivColors.AccentBlue, Offset(mid.x - arm, mid.y), Offset(mid.x + arm, mid.y), 1.1f * invZoom)
+            drawLine(ArkivColors.AccentBlue, Offset(mid.x, mid.y - arm), Offset(mid.x, mid.y + arm), 1.1f * invZoom)
+        }
+
+        // Crisp diamond handles at manual bend points
+        val halfD = 5.4f * invZoom
+        manualWaypoints.forEachIndexed { idx, pt ->
+            val isDraggingThis = idx == activeIndex
+            val d = if (isDraggingThis) halfD * 1.22f else halfD
+            val diamond = Path().apply {
+                moveTo(pt.x, pt.y - d)
+                lineTo(pt.x + d, pt.y)
+                lineTo(pt.x, pt.y + d)
+                lineTo(pt.x - d, pt.y)
+                close()
+            }
+            drawPath(diamond, color = if (isDraggingThis) ArkivColors.AccentBlue else Color.White)
+            drawPath(
+                diamond,
+                color = if (isDraggingThis) Color.White else ArkivColors.AccentBlue,
+                style = Stroke(1.65f * invZoom),
             )
         }
     }
 
-    private fun DrawScope.drawOpenArrowHead(tip: Offset, angle: Float, color: Color) {
-        val len = 11f
-        val spread = 0.45f
-        val p1 = Offset(tip.x - len * cos(angle - spread), tip.y - len * sin(angle - spread))
-        val p2 = Offset(tip.x - len * cos(angle + spread), tip.y - len * sin(angle + spread))
-        drawLine(color, tip, p1, strokeWidth = 1.6f)
-        drawLine(color, tip, p2, strokeWidth = 1.6f)
-    }
-
-    private fun DrawScope.drawTriangleHead(tip: Offset, angle: Float, color: Color, filled: Boolean) {
-        val len = 13f
-        val spread = 0.45f
-        val p1 = Offset(tip.x - len * cos(angle - spread), tip.y - len * sin(angle - spread))
-        val p2 = Offset(tip.x - len * cos(angle + spread), tip.y - len * sin(angle + spread))
-        val tri = Path().apply {
-            moveTo(tip.x, tip.y)
-            lineTo(p1.x, p1.y)
-            lineTo(p2.x, p2.y)
-            close()
+    private fun DrawScope.drawSmartAlignmentGuides(
+        guides: List<AlignmentGuideLine>,
+        zoom: Float,
+    ) {
+        val invZoom = (1f / zoom.coerceAtLeast(0.35f)).coerceIn(0.5f, 2.4f)
+        val guideDash = PathEffect.dashPathEffect(floatArrayOf(5f * invZoom, 3.5f * invZoom), 0f)
+        for (guide in guides) {
+            val guideColor = if (guide.isCenterAxis) Color(0xFF0284C7) else Color(0xFFE11D48)
+            drawLine(
+                color = guideColor,
+                start = guide.startWorld,
+                end = guide.endWorld,
+                strokeWidth = 1.25f * invZoom,
+                pathEffect = guideDash,
+            )
+            drawCircle(color = guideColor, radius = 2.6f * invZoom, center = guide.startWorld)
+            drawCircle(color = guideColor, radius = 2.6f * invZoom, center = guide.endWorld)
         }
-        drawPath(tri, color = if (filled) color else Color.White)
-        drawPath(tri, color = color, style = Stroke(1.5f))
-    }
-
-    private fun DrawScope.drawDiamondHead(tip: Offset, angle: Float, color: Color, filled: Boolean) {
-        val len = 9f
-        val spread = 0.45f
-        val p1 = Offset(tip.x + len * cos(angle - spread), tip.y + len * sin(angle - spread))
-        val p2 = Offset(tip.x + len * 1.8f * cos(angle), tip.y + len * 1.8f * sin(angle))
-        val p3 = Offset(tip.x + len * cos(angle + spread), tip.y + len * sin(angle + spread))
-        val diamond = Path().apply {
-            moveTo(tip.x, tip.y)
-            lineTo(p1.x, p1.y)
-            lineTo(p2.x, p2.y)
-            lineTo(p3.x, p3.y)
-            close()
-        }
-        drawPath(diamond, color = if (filled) color else Color.White)
-        drawPath(diamond, color = color, style = Stroke(1.5f))
     }
 
     private fun visibilitySymbol(scope: String): String = when (scope.lowercase()) {
@@ -708,36 +981,4 @@ object UmlDiagramRenderer {
         "package" -> "~"
         else -> "+"
     }
-}
-
-fun applyResizeDelta(
-    base: Rect,
-    handle: ResizeHandle,
-    delta: Offset,
-    minWidth: Float = 80f,
-    minHeight: Float = 50f,
-): Rect {
-    var l = base.left
-    var t = base.top
-    var r = base.right
-    var b = base.bottom
-    when (handle) {
-        ResizeHandle.TopLeft -> {
-            l = min(r - minWidth, l + delta.x)
-            t = min(b - minHeight, t + delta.y)
-        }
-        ResizeHandle.TopRight -> {
-            r = max(l + minWidth, r + delta.x)
-            t = min(b - minHeight, t + delta.y)
-        }
-        ResizeHandle.BottomLeft -> {
-            l = min(r - minWidth, l + delta.x)
-            b = max(t + minHeight, b + delta.y)
-        }
-        ResizeHandle.BottomRight -> {
-            r = max(l + minWidth, r + delta.x)
-            b = max(t + minHeight, b + delta.y)
-        }
-    }
-    return Rect(l, t, r, b)
 }

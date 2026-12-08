@@ -32,15 +32,25 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.komposearkiv.core.data.EaSqlQueryEngine
 import com.example.komposearkiv.core.data.ModelRepository
 import com.example.komposearkiv.core.data.SqlQueryResult
+import com.example.komposearkiv.i18n.LocalAppLanguage
+import com.example.komposearkiv.i18n.str
 import com.example.komposearkiv.theme.ArkivColors
 
 @Composable
@@ -49,17 +59,21 @@ fun SqlModelSearchPane(
     modelRevision: Int,
     modifier: Modifier = Modifier,
 ) {
+    val lang = LocalAppLanguage.current
     val presets = listOf(
-        "All Classes" to "SELECT Object_ID, Name, Object_Type, Stereotype, Package_ID FROM t_object WHERE Object_Type = 'Class' ORDER BY Name;",
-        "All Elements" to "SELECT Object_ID, Name, Object_Type, Stereotype, Status FROM t_object ORDER BY Object_ID;",
-        "Connectors" to "SELECT Connector_ID, Connector_Type, Name, Start_Object_ID, End_Object_ID FROM t_connector;",
-        "Diagrams" to "SELECT Diagram_ID, Name, Diagram_Type, Package_ID FROM t_diagram;",
-        "Tagged Values" to "SELECT PropertyID, Object_ID, Property, Value FROM t_objectproperties;",
-        "Packages" to "SELECT Package_ID, Name, Parent_ID, UMLVersion FROM t_package ORDER BY Parent_ID;",
+        lang.str("sql_preset_all_classes") to "SELECT Object_ID, Name, Object_Type, Stereotype, Package_ID FROM t_object WHERE Object_Type = 'Class' ORDER BY Name;",
+        lang.str("sql_preset_all_elements") to "SELECT Object_ID, Name, Object_Type, Stereotype, Status FROM t_object ORDER BY Object_ID;",
+        lang.str("sql_preset_connectors") to "SELECT Connector_ID, Connector_Type, Name, Start_Object_ID, End_Object_ID FROM t_connector;",
+        lang.str("sql_preset_diagrams") to "SELECT Diagram_ID, Name, Diagram_Type, Package_ID FROM t_diagram;",
+        lang.str("sql_preset_tagged_values") to "SELECT PropertyID, Object_ID, Property, Value FROM t_objectproperties;",
+        lang.str("sql_preset_packages") to "SELECT Package_ID, Name, Parent_ID, UMLVersion FROM t_package ORDER BY Parent_ID;",
     )
 
-    var sqlText by remember { mutableStateOf(presets.first().second) }
-    var result by remember(modelRevision) { mutableStateOf(EaSqlQueryEngine.execute(repo, sqlText)) }
+    var sqlField by remember {
+        val init = presets.first().second
+        mutableStateOf(TextFieldValue(init, TextRange(init.length)))
+    }
+    var result by remember(repo, modelRevision) { mutableStateOf(EaSqlQueryEngine.execute(repo, sqlField.text)) }
 
     Surface(
         modifier = modifier.fillMaxSize(),
@@ -71,12 +85,13 @@ fun SqlModelSearchPane(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
                     .padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
-                    text = "SQL Model Search",
+                    text = str("mode_sql_search"),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = ArkivColors.TextPrimary,
@@ -89,7 +104,7 @@ fun SqlModelSearchPane(
                             .background(ArkivColors.SurfaceSubtle)
                             .border(1.dp, ArkivColors.ControlBorder, RoundedCornerShape(4.dp))
                             .clickable {
-                                sqlText = query
+                                sqlField = TextFieldValue(query, TextRange(query.length))
                                 result = EaSqlQueryEngine.execute(repo, query)
                             }
                             .padding(horizontal = 8.dp, vertical = 4.dp),
@@ -116,15 +131,28 @@ fun SqlModelSearchPane(
                         .padding(10.dp),
                 ) {
                     BasicTextField(
-                        value = sqlText,
-                        onValueChange = { sqlText = it },
+                        value = sqlField,
+                        onValueChange = { sqlField = it },
                         textStyle = TextStyle(
                             fontFamily = FontFamily.Monospace,
                             fontSize = 12.sp,
                             color = ArkivColors.TextPrimary,
                         ),
                         cursorBrush = SolidColor(ArkivColors.AccentBlue),
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .onPreviewKeyEvent { ev ->
+                                if (ev.type == KeyEventType.KeyDown && ev.isCtrlPressed && ev.key == Key.Enter) {
+                                    result = EaSqlQueryEngine.execute(repo, sqlField.text)
+                                    true
+                                } else {
+                                    false
+                                }
+                            }
+                            .desktopTextFieldDeleteSupport(
+                                value = sqlField,
+                                onValueChange = { sqlField = it },
+                            ),
                     )
                 }
 
@@ -133,11 +161,11 @@ fun SqlModelSearchPane(
                         .height(36.dp)
                         .clip(RoundedCornerShape(6.dp))
                         .background(ArkivColors.AccentBlue)
-                        .clickable { result = EaSqlQueryEngine.execute(repo, sqlText) }
+                        .clickable { result = EaSqlQueryEngine.execute(repo, sqlField.text) }
                         .padding(horizontal = 16.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text("Run SQL", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+                    Text(str("sql_run_btn"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
                 }
             }
 
@@ -167,7 +195,7 @@ private fun SqlResultsTable(
 
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
-            text = "${result.rows.size} row(s)",
+            text = str("sql_rows_count", result.rows.size),
             fontSize = 11.sp,
             color = ArkivColors.TextMuted,
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),

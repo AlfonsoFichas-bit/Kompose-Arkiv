@@ -148,4 +148,89 @@ class Phase4To6Test {
         assertEquals("gRPC", stereo.properties["protocol"])
         assertEquals("Starter", tech.modelTemplates.single().name)
     }
+
+    @Test
+    fun multiLanguageCodegenSqlReverseEngineeringAndSvgExportWork() {
+        val (repo, initialDiagId) = SampleUmlModelFactory.createSeededRepository()
+        val user = repo.searchElements("User").first()
+        val attrs = repo.getAttributes(user.objectId)
+        val ops = repo.getOperations(user.objectId)
+
+        val ts = CodeEngineering.generateSource(user, attrs, ops, CodeLanguage.TYPESCRIPT)
+        assertTrue(ts.contains("export class User"))
+        assertTrue(ts.contains("authenticate(password: string): boolean"))
+
+        val py = CodeEngineering.generateSource(user, attrs, ops, CodeLanguage.PYTHON)
+        assertTrue(py.contains("class User:"))
+        assertTrue(py.contains("def authenticate(self, password: str) -> bool:"))
+
+        val usersTable = repo.searchElements("users").first { it.objectType == "Table" }
+        val ddl = CodeEngineering.generateSource(usersTable, repo.getAttributes(usersTable.objectId), emptyList(), CodeLanguage.SQL_DDL)
+        assertTrue(ddl.contains("CREATE TABLE users"))
+        assertTrue(ddl.contains("PRIMARY KEY"))
+
+        // Reverse engineer SQL DDL with FK relationship
+        val reversedTables = CodeEngineering.reverseEngineerSqlDdl(
+            sql = """
+                CREATE TABLE customers (
+                    id UUID PRIMARY KEY,
+                    email VARCHAR(255) UNIQUE NOT NULL
+                );
+                CREATE TABLE payments (
+                    id UUID PRIMARY KEY,
+                    customer_id UUID NOT NULL REFERENCES customers(id),
+                    amount NUMERIC(10,2) NOT NULL
+                );
+            """.trimIndent(),
+            packageId = usersTable.packageId,
+            repo = repo,
+        )
+        assertEquals(2, reversedTables.size)
+        val paymentsTbl = reversedTables.first { it.name == "payments" }
+        val paymentCols = repo.getAttributes(paymentsTbl.objectId)
+        assertEquals("PK", paymentCols.first { it.name == "id" }.stereotype)
+        assertEquals("FK", paymentCols.first { it.name == "customer_id" }.stereotype)
+        assertTrue(repo.getConnectorsForObject(paymentsTbl.objectId).any { it.connectorType == "EROneToMany" })
+
+        // Verify native SVG vector export
+        val placements = repo.getDiagramObjects(initialDiagId)
+        val elementsById = placements.mapNotNull { repo.getElement(it.objectId) }.associateBy { it.objectId }
+        val snapshot = com.example.komposearkiv.diagram.canvas.DiagramRenderSnapshot(
+            diagramObjects = placements,
+            elementsById = elementsById,
+            attributesByObjectId = elementsById.keys.associateWith { repo.getAttributes(it) },
+            operationsByObjectId = elementsById.keys.associateWith { repo.getOperations(it) },
+            connectors = repo.getAllConnectors().filter { it.startObjectId in elementsById && it.endObjectId in elementsById },
+        )
+        val svg = com.example.komposearkiv.diagram.export.DiagramSvgExporter.exportToSvg(snapshot, "Domain Class Diagram")
+        assertTrue(svg.contains("<svg"))
+        assertTrue(svg.contains("Order"))
+        assertTrue(svg.contains("</svg>"))
+
+        // Verify ERD & Starter Blueprints SVG export
+        val erdDiag = repo.getAllDiagrams().first { it.diagramType == "Data Modeling" }
+        val erdPlacements = repo.getDiagramObjects(erdDiag.diagramId)
+        val erdElements = erdPlacements.mapNotNull { repo.getElement(it.objectId) }.associateBy { it.objectId }
+        val erdSnapshot = com.example.komposearkiv.diagram.canvas.DiagramRenderSnapshot(
+            diagramObjects = erdPlacements,
+            elementsById = erdElements,
+            attributesByObjectId = erdElements.keys.associateWith { repo.getAttributes(it) },
+            operationsByObjectId = emptyMap(),
+            connectors = repo.getAllConnectors().filter { it.startObjectId in erdElements && it.endObjectId in erdElements },
+        )
+        val erdSvg = com.example.komposearkiv.diagram.export.DiagramSvgExporter.exportToSvg(erdSnapshot, erdDiag.name)
+        assertTrue(erdSvg.contains("TABLE"))
+        assertTrue(erdSvg.contains("PK"))
+        assertTrue(erdSvg.contains("FK"))
+        assertTrue(erdSvg.contains("orders"))
+
+        // Verify populateStarterDiagram for Sequence & Architecture
+        val blankRepo = com.example.komposearkiv.core.data.InMemoryModelRepository()
+        val pkg = blankRepo.savePackage(com.example.komposearkiv.core.model.EaPackage(name = "Domain", parentId = 0))
+        val seqDiag = blankRepo.saveDiagram(com.example.komposearkiv.core.model.EaDiagram(packageId = pkg.packageId, name = "Auth Flow", diagramType = "Sequence"))
+        SampleUmlModelFactory.populateStarterDiagram(blankRepo, seqDiag)
+        assertEquals(3, blankRepo.getDiagramObjects(seqDiag.diagramId).size)
+        assertEquals(3, blankRepo.getAllConnectors().size)
+    }
 }
+

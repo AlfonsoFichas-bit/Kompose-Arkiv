@@ -1,71 +1,83 @@
 package com.example.komposearkiv
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import com.example.komposearkiv.codegen.MdaModelTransformer
 import com.example.komposearkiv.core.data.ArkivProjectStorage
-import com.example.komposearkiv.core.data.ModelRepository
+import com.example.komposearkiv.core.data.ModelNavigationService
 import com.example.komposearkiv.core.data.TraceabilityMatrixBuilder
 import com.example.komposearkiv.core.model.EaAttribute
 import com.example.komposearkiv.core.model.EaConnector
-import com.example.komposearkiv.core.model.EaDiagram
-import com.example.komposearkiv.core.model.EaDiagramObject
-import com.example.komposearkiv.core.model.EaElement
-import com.example.komposearkiv.core.model.EaOperation
-import com.example.komposearkiv.diagram.canvas.AddConnectorCommand
-import com.example.komposearkiv.diagram.canvas.AddElementToDiagramCommand
 import com.example.komposearkiv.diagram.canvas.ConnectorRoutingMode
-import com.example.komposearkiv.diagram.canvas.DeleteDiagramObjectCommand
-import com.example.komposearkiv.diagram.canvas.DiagramCommandManager
-import com.example.komposearkiv.diagram.canvas.DiagramRenderSnapshot
-import com.example.komposearkiv.diagram.canvas.MoveDiagramObjectsCommand
-import com.example.komposearkiv.diagram.canvas.RenameElementCommand
-import com.example.komposearkiv.diagram.canvas.ViewportState
-import com.example.komposearkiv.diagram.export.DiagramPngExporter
-import com.example.komposearkiv.diagram.export.PngFileWriter
-import com.example.komposearkiv.diagram.layout.CLayoutManager
-import com.example.komposearkiv.diagram.layout.LayoutRect
-import com.example.komposearkiv.diagram.toolbox.ToolboxEntry
+import com.example.komposearkiv.diagram.canvas.UpdateConnectorCommand
+import com.example.komposearkiv.diagram.chen.ChenErGeometry
 import com.example.komposearkiv.diagram.toolbox.UmlToolboxCatalog
-import com.example.komposearkiv.model.NavRailDestination
-import com.example.komposearkiv.model.RibbonTab
+import com.example.komposearkiv.i18n.AppLanguage
+import com.example.komposearkiv.i18n.LocalAppLanguage
+import com.example.komposearkiv.i18n.UmlTerminology
+import com.example.komposearkiv.i18n.str
+import com.example.komposearkiv.model.EngineeringSubTab
+import com.example.komposearkiv.model.WorkspaceViewMode
 import com.example.komposearkiv.theme.ArkivColors
 import com.example.komposearkiv.theme.ArkivTheme
 import com.example.komposearkiv.ui.components.ArkivCommandHeader
-import com.example.komposearkiv.ui.components.ArkivNavRail
 import com.example.komposearkiv.ui.components.ArkivTitleBar
+import com.example.komposearkiv.ui.components.CanvasDragGhostOverlay
+import com.example.komposearkiv.ui.components.CanvasDragPayload
+import com.example.komposearkiv.ui.components.DockStripTab
+import com.example.komposearkiv.ui.components.ElementUsageDialog
+import androidx.compose.foundation.focusable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import com.example.komposearkiv.ui.components.FluentDiagramLauncherDialog
+import com.example.komposearkiv.ui.components.FluentDocumentTabBar
+import com.example.komposearkiv.ui.components.FluentGlobalStatusBar
+import com.example.komposearkiv.ui.components.FluentNewProjectDialog
+import com.example.komposearkiv.ui.components.FluentSettingsDialog
+import com.example.komposearkiv.ui.components.FluentStartPagePane
+import com.example.komposearkiv.ui.components.FluentVerticalDockStrip
 import com.example.komposearkiv.ui.components.PropertiesInspectorPane
 import com.example.komposearkiv.ui.components.ScriptingAndToolsPane
+import com.example.komposearkiv.ui.components.SettingsCategoryTab
+import com.example.komposearkiv.ui.components.SpecificationManagerPane
 import com.example.komposearkiv.ui.components.SqlModelSearchPane
 import com.example.komposearkiv.ui.components.TraceabilityMatrixPane
 import com.example.komposearkiv.ui.components.UmlCanvasPane
 import com.example.komposearkiv.ui.components.UmlPackageBrowserPane
 import com.example.komposearkiv.ui.components.UmlToolboxPane
-import kotlin.math.roundToInt
+import com.example.komposearkiv.ui.icons.FluentRibbonIconKind
+import com.example.komposearkiv.workspace.StressTestGenerator
+import com.example.komposearkiv.workspace.WorkspaceStateHolder
 
 @Composable
 @Preview
@@ -75,149 +87,158 @@ fun App(
     onClose: () -> Unit = {},
     titleBarWrapper: @Composable (@Composable () -> Unit) -> Unit = { content -> content() },
 ) {
-    ArkivTheme {
-        var openedProject by remember { mutableStateOf(ArkivProjectStorage.openDefaultProject()) }
-        val repo = openedProject.repository
-        val commandManager = remember(openedProject) { DiagramCommandManager() }
+    val state = remember { WorkspaceStateHolder.createWithPersistedSettings() }
+    val uiScope = rememberCoroutineScope()
+    SideEffect {
+        state.uiCoroutineScope = uiScope
+    }
+    DisposableEffect(state) {
+        onDispose {
+            state.uiCoroutineScope = null
+            state.dispose()
+        }
+    }
+    ArkivTheme(
+        uiFontFamilyName = state.appSettings.uiFontFamilyName,
+        uiFontScalePercent = state.appSettings.uiFontScalePercent,
+    ) {
         val exportTextMeasurer = rememberTextMeasurer()
+        val lang = state.appLanguage
 
-        var modelRevision by remember { mutableStateOf(0) }
-        var searchQuery by remember { mutableStateOf("") }
-        var selectedNav by remember { mutableStateOf(NavRailDestination.Mail) }
-        var selectedRibbonTab by remember { mutableStateOf(RibbonTab.Start) }
-        var showFolderPane by remember { mutableStateOf(true) }
-        var expandedPackageIds by remember { mutableStateOf(setOf(1, 2, 3, 4)) }
-        var openDiagramIds by remember { mutableStateOf(listOf(openedProject.initialDiagramId)) }
-        var selectedDiagramId by remember { mutableStateOf(openedProject.initialDiagramId) }
-        var selectedObjectIds by remember { mutableStateOf(emptySet<Int>()) }
-        var selectedConnectorId by remember { mutableStateOf<Int?>(null) }
-        var activeTool by remember { mutableStateOf<ToolboxEntry?>(null) }
-        var routingMode by remember { mutableStateOf(ConnectorRoutingMode.Orthogonal) }
-        var viewport by remember { mutableStateOf(ViewportState()) }
-        var stressTestActive by remember { mutableStateOf(false) }
-        var showPropertiesPane by remember { mutableStateOf(true) }
-        var matrixSourceFilter by remember { mutableStateOf<String?>(null) }
-        var matrixTargetFilter by remember { mutableStateOf<String?>(null) }
-        var statusMessage by remember { mutableStateOf<String?>(null) }
-
-        val packageTree = remember(modelRevision) {
-            repo.loadPackageTree()
+        val packageTree = remember(state.modelRevision, state.openedProject) {
+            state.repo.loadPackageTree()
         }
-        val activeDiagram = remember(selectedDiagramId, modelRevision) {
-            repo.getDiagram(selectedDiagramId)
+        val allPackages = remember(state.modelRevision, state.openedProject) {
+            state.repo.getAllPackages()
         }
-        val openDiagrams = remember(openDiagramIds, modelRevision) {
-            openDiagramIds.mapNotNull { repo.getDiagram(it) }
+        val allDiagrams = remember(state.modelRevision, state.openedProject) {
+            state.repo.getAllDiagrams()
         }
-        val toolboxCategories = remember(activeDiagram?.diagramType) {
-            UmlToolboxCatalog.categoriesForDiagramType(activeDiagram?.diagramType ?: "Logical")
+        // Only rescans projects/ directory when projects are created/opened/saved, never on element edits
+        val availableProjects = remember(state.projectListRevision, state.openedProject) {
+            ArkivProjectStorage.listAvailableProjects()
+        }
+        val diagramsById = remember(allDiagrams) {
+            allDiagrams.associateBy { it.diagramId }
+        }
+        val activeDiagram = remember(state.selectedDiagramId, diagramsById) {
+            if (state.selectedDiagramId > 0) diagramsById[state.selectedDiagramId] else null
+        }
+        val openDiagrams = remember(state.openDiagramIds, diagramsById) {
+            state.openDiagramIds.mapNotNull { diagramsById[it] }
+        }
+        val toolboxCategories = remember(activeDiagram?.diagramType, lang) {
+            UmlToolboxCatalog.categoriesForDiagramType(activeDiagram?.diagramType ?: "Logical", lang)
+        }
+        val activeFontSpec = remember(activeDiagram?.styleEx, state.defaultDiagramFontSpec) {
+            state.activeDiagramFontSpec(activeDiagram)
         }
 
-        val stressSnapshot = remember(stressTestActive) {
-            if (!stressTestActive) null else buildStressTestSnapshot(1000)
+        val stressSnapshot = remember(state.stressTestActive) {
+            if (!state.stressTestActive) null else StressTestGenerator.buildSnapshot(1000)
+        }
+        val activeSnapshot = remember(state.selectedDiagramId, state.modelRevision, stressSnapshot, state.openedProject) {
+            stressSnapshot ?: state.loadActiveDiagramSnapshot()
         }
 
-        val activeSnapshot = remember(selectedDiagramId, modelRevision, stressSnapshot) {
-            stressSnapshot ?: buildDiagramSnapshot(repo, selectedDiagramId)
+        val rootFocusRequester = remember { FocusRequester() }
+        val searchFocusRequester = remember { FocusRequester() }
+        val packageFilterFocusRequester = remember { FocusRequester() }
+        var rootOriginInWindowPx by remember { mutableStateOf(Offset.Zero) }
+
+        LaunchedEffect(Unit) {
+            runCatching { rootFocusRequester.requestFocus() }
         }
 
-        val runUndo = {
-            if (commandManager.undo(repo)) {
-                modelRevision++
-                statusMessage = "Undo"
-            }
+        val searchHits = remember(state.searchQuery, state.modelRevision, allDiagrams, activeDiagram, lang) {
+            state.buildQuickSearchHits(allDiagrams, activeDiagram, activeSnapshot, exportTextMeasurer)
         }
-        val runRedo = {
-            if (commandManager.redo(repo)) {
-                modelRevision++
-                statusMessage = "Redo"
-            }
+        val packageFilterHits = remember(state.packageFilterQuery, state.modelRevision, allPackages, allDiagrams, state.openedProject, lang) {
+            state.buildPackageFinderHits(allPackages, allDiagrams)
         }
-        val runDelete = {
-            val toDelete = activeSnapshot.diagramObjects.filter { it.objectId in selectedObjectIds }
-            if (toDelete.isNotEmpty() && !stressTestActive) {
-                toDelete.forEach { commandManager.execute(DeleteDiagramObjectCommand(it), repo) }
-                selectedObjectIds = emptySet()
-                modelRevision++
-                statusMessage = "Removed ${toDelete.size} item(s)"
-            } else if (selectedConnectorId != null && !stressTestActive) {
-                repo.deleteConnector(selectedConnectorId!!)
-                selectedConnectorId = null
-                modelRevision++
-                statusMessage = "Deleted connector"
-            }
+        val placedIdsOnActiveDiagram = remember(activeSnapshot) {
+            activeSnapshot.diagramObjects.map { it.objectId }.toSet()
         }
-        val runAutoLayout = {
-            if (!stressTestActive && activeDiagram != null && activeSnapshot.diagramObjects.isNotEmpty()) {
-                val lm = CLayoutManager()
-                lm.initialize()
-                lm.setDocumentSize(activeDiagram.cx, activeDiagram.cy)
-                val placements = activeSnapshot.diagramObjects
-                placements.forEachIndexed { idx, obj ->
-                    val el = activeSnapshot.elementsById[obj.objectId]
-                    lm.addObject(
-                        id = obj.objectId.toLong(),
-                        idx = idx,
-                        flag = obj.objectId in selectedObjectIds,
-                        name = el?.name.orEmpty(),
-                        rect = LayoutRect(obj.rectLeft, obj.rectTop, obj.rectRight, obj.rectBottom),
-                        objectType = el?.objectType ?: "Class",
-                    )
-                }
-                activeSnapshot.connectors.forEachIndexed { idx, conn ->
-                    lm.addLink(
-                        id = conn.connectorId.toLong(),
-                        srcIdx = idx,
-                        dstIdx = idx,
-                        label = conn.name,
-                        srcObj = conn.startObjectId.toLong(),
-                        dstObj = conn.endObjectId.toLong(),
-                    )
-                }
-                if (lm.doLayout("Hierarchical")) {
-                    val updated = placements.mapIndexedNotNull { idx, orig ->
-                        val res = lm.getObject(idx) ?: return@mapIndexedNotNull null
-                        orig.copy(
-                            rectLeft = res.rect.left,
-                            rectTop = res.rect.top,
-                            rectRight = res.rect.right,
-                            rectBottom = res.rect.bottom,
-                        )
-                    }
-                    commandManager.execute(MoveDiagramObjectsCommand(placements, updated), repo)
-                    modelRevision++
-                    statusMessage = "Auto-Layout applied (CLayoutManager)"
-                }
-            }
+        val compositeObjectIds = remember(allDiagrams) {
+            ModelNavigationService.computeCompositeElementIds(allDiagrams)
         }
-        val runExportPng = {
-            val diagramName = activeDiagram?.name ?: "diagram"
-            val bytes = DiagramPngExporter.exportToPngBytes(
-                snapshot = activeSnapshot,
-                textMeasurer = exportTextMeasurer,
-                routingMode = routingMode,
-            )
-            val savedPath = PngFileWriter.writePng(diagramName, bytes)
-            statusMessage = "Exported PNG -> $savedPath"
+        val ribbonAvailability = remember(
+            state.openedProject,
+            state.workspaceMode,
+            activeDiagram,
+            activeSnapshot,
+            state.selectedObjectIds,
+            state.selectedConnectorId,
+            state.browserSelectedElementId,
+            state.modelRevision,
+            state.stressTestActive,
+        ) {
+            state.resolveRibbonAvailability(activeDiagram, activeSnapshot)
         }
+        val canTransformMda = ribbonAvailability.canTransformToPhysicalErd
 
-        Column(
+        CompositionLocalProvider(LocalAppLanguage provides lang) {
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(ArkivColors.ShellHeaderBackground)
+                .focusRequester(rootFocusRequester)
+                .focusable()
+                .onGloballyPositioned { coords ->
+                    rootOriginInWindowPx = coords.positionInWindow()
+                }
                 .onPreviewKeyEvent { keyEvent ->
                     if (keyEvent.type == KeyEventType.KeyDown) {
+                        val ctrlOrMeta = keyEvent.isCtrlPressed || keyEvent.isMetaPressed
                         when {
-                            keyEvent.isCtrlPressed && keyEvent.key == Key.Z -> {
-                                runUndo()
+                            ctrlOrMeta && !keyEvent.isShiftPressed && keyEvent.key == Key.S -> {
+                                if (ribbonAvailability.canSaveProject) {
+                                    state.saveProject()
+                                }
                                 true
                             }
-                            keyEvent.isCtrlPressed && keyEvent.key == Key.Y -> {
-                                runRedo()
+                            ctrlOrMeta && keyEvent.key == Key.Comma -> {
+                                state.openSettingsDialog(SettingsCategoryTab.Language)
                                 true
                             }
-                            keyEvent.key == Key.Delete -> {
-                                runDelete()
+                            ctrlOrMeta && keyEvent.key == Key.Q -> {
+                                runCatching { searchFocusRequester.requestFocus() }
+                                true
+                            }
+                            ctrlOrMeta && keyEvent.key == Key.F -> {
+                                if (ribbonAvailability.canSearchModel) {
+                                    state.setBrowserPaneVisible(true)
+                                    runCatching { packageFilterFocusRequester.requestFocus() }
+                                }
+                                true
+                            }
+                            ctrlOrMeta && keyEvent.key == Key.N -> {
+                                if (ribbonAvailability.canCreateDiagram) {
+                                    state.openDiagramLauncherForType()
+                                } else {
+                                    state.showNewProjectDialog = true
+                                }
+                                true
+                            }
+                            ctrlOrMeta && !keyEvent.isShiftPressed && keyEvent.key == Key.U -> {
+                                if (ribbonAvailability.canFindInDiagrams) {
+                                    state.openFindInDiagramsDialog()
+                                }
+                                true
+                            }
+                            ctrlOrMeta && keyEvent.isShiftPressed && keyEvent.key == Key.P -> {
+                                if (ribbonAvailability.canExportDiagram) {
+                                    state.runExportPng(activeDiagram, activeSnapshot, exportTextMeasurer)
+                                }
+                                true
+                            }
+                            ctrlOrMeta && keyEvent.isShiftPressed && keyEvent.key == Key.S -> {
+                                if (ribbonAvailability.canExportDiagram) {
+                                    state.runExportSvg(activeDiagram, activeSnapshot)
+                                }
+                                true
+                            }
+                            keyEvent.key == Key.Escape && state.activeDragPayload != null -> {
+                                state.cancelCanvasDrag()
                                 true
                             }
                             else -> false
@@ -227,17 +248,60 @@ fun App(
                     }
                 },
         ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(ArkivColors.ShellBackground)
+                .onKeyEvent { keyEvent ->
+                    if (keyEvent.type == KeyEventType.KeyDown) {
+                        val ctrlOrMeta = keyEvent.isCtrlPressed || keyEvent.isMetaPressed
+                        val canRunCanvasShortcuts = state.workspaceMode == WorkspaceViewMode.DiagramEditor &&
+                            state.canvasHasFocus &&
+                            !state.isCanvasInlineEditing
+                        when {
+                            ctrlOrMeta && keyEvent.key == Key.Z && canRunCanvasShortcuts -> {
+                                state.runUndo()
+                                true
+                            }
+                            ctrlOrMeta && keyEvent.key == Key.Y && canRunCanvasShortcuts -> {
+                                state.runRedo()
+                                true
+                            }
+                            keyEvent.key == Key.Delete && canRunCanvasShortcuts -> {
+                                state.runDelete(activeSnapshot)
+                                true
+                            }
+                            else -> false
+                        }
+                    } else {
+                        false
+                    }
+                },
+        ) {
+            // 1. Dark Mica Fluent Window Title Bar
             titleBarWrapper {
                 ArkivTitleBar(
-                    searchQuery = searchQuery,
-                    onSearchQueryChange = { query ->
-                        searchQuery = query
-                        if (query.isNotBlank()) {
-                            val match = repo.searchElements(query).firstOrNull()
-                            if (match != null) {
-                                selectedObjectIds = setOf(match.objectId)
-                            }
-                        }
+                    projectName = state.activeProjectLabel,
+                    searchQuery = state.searchQuery,
+                    onSearchQueryChange = { state.searchQuery = it },
+                    searchHits = searchHits,
+                    searchFocusRequester = searchFocusRequester,
+                    hasActiveProject = ribbonAvailability.hasActiveProject,
+                    activePerspective = state.activePerspective,
+                    onSelectPerspective = state::selectPerspective,
+                    language = lang,
+                    onSelectLanguage = state::setLanguage,
+                    onNewProjectClick = { state.showNewProjectDialog = true },
+                    onOpenArkClick = state::promptOpenProject,
+                    onSaveDirectArkClick = { state.saveProject() },
+                    onSaveArkClick = state::saveProjectCopy,
+                    onOpenSettingsClick = { state.openSettingsDialog(SettingsCategoryTab.Language) },
+                    onOpenBaselinesClick = {
+                        state.activeEngineeringSubTab = EngineeringSubTab.Baselines
+                        state.pushHistory(WorkspaceViewMode.EngineeringTools, state.selectedDiagramId)
+                    },
+                    onOpenStartPageClick = {
+                        state.pushHistory(WorkspaceViewMode.StartPage, state.selectedDiagramId)
                     },
                     onMinimize = onMinimize,
                     onMaximize = onMaximize,
@@ -245,508 +309,757 @@ fun App(
                 )
             }
 
-            Row(modifier = Modifier.weight(1f)) {
-                ArkivNavRail(
-                    selectedDestination = selectedNav,
-                    onSelectDestination = { selectedNav = it },
+            // 2. Dark Ribbon Tab Strip + Single-Line White Action Ribbon
+            ArkivCommandHeader(
+                selectedTab = state.selectedRibbonTab,
+                onSelectTab = { state.selectedRibbonTab = it },
+                activePerspective = state.activePerspective,
+                onOpenStartPage = { state.pushHistory(WorkspaceViewMode.StartPage, state.selectedDiagramId) },
+                onOpenArkClick = state::promptOpenProject,
+                onNewProjectClick = { state.showNewProjectDialog = true },
+                onSaveDirectArkClick = { state.saveProject() },
+                onSaveArkClick = { state.saveProjectCopy() },
+                onOpenSettingsClick = { state.openSettingsDialog(SettingsCategoryTab.Language) },
+                onAddPackageClick = { state.addSubPackage(revealBrowserPane = true) },
+                onOpenDiagramLauncher = { state.openDiagramLauncherForType() },
+                onCreateDiagramOfType = { dType -> state.createDiagramDirectly(dType, null, null, false, null) },
+                onAddPrimaryElementClick = { state.addPrimaryElementToActiveDiagram(activeDiagram, activeSnapshot) },
+                onOpenSpecificationManager = {
+                    state.pushHistory(WorkspaceViewMode.SpecificationManager, state.selectedDiagramId)
+                },
+                onNavigateMatrixClick = {
+                    state.pushHistory(WorkspaceViewMode.RelationshipMatrix, state.selectedDiagramId)
+                },
+                onNavigateSqlClick = {
+                    state.pushHistory(WorkspaceViewMode.SqlModelSearch, state.selectedDiagramId)
+                },
+                onOpenEngineeringSubTab = { subTab ->
+                    state.activeEngineeringSubTab = subTab
+                    state.pushHistory(WorkspaceViewMode.EngineeringTools, state.selectedDiagramId)
+                },
+                onUndoClick = state::runUndo,
+                onRedoClick = state::runRedo,
+                onDeleteClick = { state.runDelete(activeSnapshot) },
+                onSelectPointerClick = {
+                    state.activeTool = null
+                    state.marqueeSelectMode = false
+                    state.statusMessage = lang.str("app_status_pointer_active")
+                },
+                diagramFontSpec = activeFontSpec,
+                onDiagramFontSpecChange = { nextSpec ->
+                    state.updateDiagramFontSpec(activeDiagram, nextSpec)
+                },
+                activeStylePreset = state.activeStylePreset,
+                onApplyStylePreset = { preset ->
+                    state.selectStylePreset(preset)
+                    val presetTitle = UmlTerminology.stylePresetLabel(preset, lang)
+                    state.applyStyleMutation(
+                        activeSnapshot = activeSnapshot,
+                        transform = { snap ->
+                            snap.copy(
+                                backcolor = preset.fillRgb,
+                                bordercolor = preset.borderRgb,
+                                fontcolor = preset.fontRgb,
+                            )
+                        },
+                        description = lang.str("app_status_applied_preset", presetTitle),
+                    )
+                },
+                onApplyFillColor = { rgb ->
+                    state.applyStyleMutation(
+                        activeSnapshot,
+                        { it.copy(backcolor = rgb) },
+                        lang.str("app_status_updated_fill"),
+                    )
+                },
+                onApplyBorderColor = { rgb ->
+                    state.applyStyleMutation(
+                        activeSnapshot,
+                        { it.copy(bordercolor = rgb) },
+                        lang.str("app_status_updated_border"),
+                    )
+                },
+                onApplyFontColor = { rgb ->
+                    state.applyStyleMutation(
+                        activeSnapshot,
+                        { it.copy(fontcolor = rgb) },
+                        lang.str("app_status_updated_text_color"),
+                    )
+                },
+                onApplyBorderWidth = { width ->
+                    state.applyStyleMutation(
+                        activeSnapshot,
+                        { it.copy(borderWidth = width) },
+                        lang.str("app_status_border_width", width),
+                    )
+                },
+                onAlignAction = { action -> state.runAlignment(activeSnapshot, action) },
+                routingMode = state.routingMode,
+                onSelectRoutingMode = state::selectRoutingMode,
+                onAutoLayoutClick = { directionLr -> state.runAutoLayout(activeDiagram, activeSnapshot, directionLr) },
+                onExportPngClick = { state.runExportPng(activeDiagram, activeSnapshot, exportTextMeasurer) },
+                onExportSvgClick = { state.runExportSvg(activeDiagram, activeSnapshot) },
+                onQuickGenerateCode = { langKey -> state.quickGenerateCode(activeDiagram, langKey) },
+                onToggleBrowserPane = state::toggleBrowserPane,
+                onToggleToolboxPane = state::toggleToolboxPane,
+                onTogglePropertiesPane = state::togglePropertiesPane,
+                onToggleStressClick = {
+                    state.stressTestActive = !state.stressTestActive
+                    state.selectedObjectIds = emptySet()
+                    if (state.workspaceMode != WorkspaceViewMode.DiagramEditor) {
+                        state.pushHistory(WorkspaceViewMode.DiagramEditor, state.selectedDiagramId)
+                    }
+                    state.statusMessage = if (state.stressTestActive) {
+                        lang.str("app_status_stress_on")
+                    } else {
+                        lang.str("app_status_stress_off")
+                    }
+                },
+                onResetZoomClick = state::resetZoom,
+                onToggleLanguage = { state.setLanguage(lang.toggled()) },
+                showBrowserPane = state.showBrowserPane,
+                showToolboxPane = state.showToolboxPane,
+                showPropertiesPane = state.showPropertiesPane,
+                showMinimap = state.showMinimap,
+                canTransformToPhysicalErd = canTransformMda,
+                onToggleMinimap = state::toggleMinimap,
+                onTransformMdaClick = { state.runMdaTransformToPhysicalErd(activeDiagram) },
+                onFindInDiagramsClick = { state.openFindInDiagramsDialog() },
+                stressTestActive = state.stressTestActive,
+                hasSelection = state.selectedObjectIds.isNotEmpty() || state.selectedConnectorId != null,
+                availability = ribbonAvailability,
+            )
+
+            // 3. Document Address & Tab Bar
+            FluentDocumentTabBar(
+                workspaceMode = state.workspaceMode,
+                openDiagrams = openDiagrams,
+                selectedDiagramId = state.selectedDiagramId,
+                canNavigateBack = state.navIndex > 0,
+                canNavigateForward = state.navIndex < state.navHistory.lastIndex,
+                onNavigateBack = state::navigateBack,
+                onNavigateForward = state::navigateForward,
+                onSelectStartPage = { state.pushHistory(WorkspaceViewMode.StartPage, state.selectedDiagramId) },
+                onSelectDiagramTab = state::selectDiagramTab,
+                onCloseDiagramTab = state::closeDiagramTab,
+                onCloseToolView = state::closeToolView,
+                packageFilterQuery = state.packageFilterQuery,
+                onPackageFilterChange = state::updatePackageFilter,
+                packageFilterHits = packageFilterHits,
+                packageFilterFocusRequester = packageFilterFocusRequester,
+                showGrid = state.showGrid,
+                onToggleGrid = state::toggleGrid,
+                hasActiveProject = ribbonAvailability.hasActiveProject,
+                hasActiveDiagram = ribbonAvailability.hasActiveDiagram,
+            )
+
+            // 4. Main Center Workspace with Left & Right Fluent Vertical Docks
+            Row(modifier = Modifier.weight(1f).fillMaxHeight()) {
+                FluentVerticalDockStrip(
+                    isLeftSide = true,
+                    tabs = listOf(
+                        DockStripTab(
+                            id = "browser",
+                            label = lang.str("dock_browser"),
+                            active = state.showBrowserPane,
+                            icon = FluentRibbonIconKind.BrowserTree,
+                            enabled = ribbonAvailability.canToggleBrowserPane,
+                            onClick = state::toggleBrowserPane,
+                        ),
+                        DockStripTab(
+                            id = "toolbox",
+                            label = lang.str("dock_toolbox"),
+                            active = state.hasActiveProject && state.showToolboxPane && state.workspaceMode == WorkspaceViewMode.DiagramEditor,
+                            icon = FluentRibbonIconKind.ToolboxShapes,
+                            enabled = state.hasActiveProject,
+                            onClick = {
+                                if (state.workspaceMode != WorkspaceViewMode.DiagramEditor) {
+                                    if (state.openDiagramIds.isNotEmpty()) {
+                                        state.pushHistory(WorkspaceViewMode.DiagramEditor, state.openDiagramIds.last())
+                                        state.setToolboxPaneVisible(true)
+                                    } else {
+                                        state.openDiagramLauncherForType()
+                                    }
+                                } else {
+                                    state.toggleToolboxPane()
+                                }
+                            },
+                        ),
+                    ),
                 )
 
-                Column(
+                if (state.showBrowserPane) {
+                    UmlPackageBrowserPane(
+                        roots = if (state.hasActiveProject) packageTree else emptyList(),
+                        expandedPackageIds = state.expandedPackageIds,
+                        selectedPackageId = state.selectedPackageId,
+                        selectedDiagramId = if (state.workspaceMode == WorkspaceViewMode.DiagramEditor) state.selectedDiagramId else -1,
+                        hasActiveProject = state.hasActiveProject,
+                        activeProjectLabel = state.activeProjectLabel,
+                        activeDiagramType = if (state.workspaceMode == WorkspaceViewMode.DiagramEditor) activeDiagram?.diagramType else null,
+                        selectedElementId = state.selectedObjectIds.singleOrNull() ?: state.browserSelectedElementId,
+                        placedObjectIdsOnDiagram = placedIdsOnActiveDiagram,
+                        filterQuery = state.packageFilterQuery,
+                        onFilterChange = state::updatePackageFilter,
+                        onTogglePackage = { pkgId ->
+                            state.expandedPackageIds = if (pkgId in state.expandedPackageIds) {
+                                state.expandedPackageIds - pkgId
+                            } else {
+                                state.expandedPackageIds + pkgId
+                            }
+                        },
+                        onSelectPackage = { state.selectedPackageId = it },
+                        onExpandAllPackages = state::expandAllPackages,
+                        onCollapseSubpackages = state::collapseSubpackages,
+                        onSelectDiagram = state::openDiagramInEditor,
+                        onSelectElement = { el ->
+                            state.browserSelectedElementId = el.objectId
+                            if (el.objectId in placedIdsOnActiveDiagram) {
+                                state.selectedObjectIds = setOf(el.objectId)
+                            }
+                            state.selectedConnectorId = null
+                        },
+                        onPlaceElementOnDiagram = { el ->
+                            state.placeExistingElementOnDiagram(activeDiagram, activeSnapshot, el)
+                        },
+                        onStartDragPayload = state::startCanvasDrag,
+                        onUpdateDrag = state::updateCanvasDrag,
+                        onEndDrag = { winPos -> state.completeCanvasDrag(winPos, activeDiagram, activeSnapshot) },
+                        onCancelDrag = state::cancelCanvasDrag,
+                        onAddSubPackage = { state.addSubPackage(revealBrowserPane = false) },
+                        onCreateSubPackageIn = { parentPkgId, customName ->
+                            state.addSubPackage(
+                                revealBrowserPane = false,
+                                parentPackageId = parentPkgId,
+                                customName = customName,
+                            )
+                        },
+                        onCreateSubPackageUnderRoot = { customName ->
+                            state.addSubPackageUnderPrincipalRoot(customName = customName, revealBrowserPane = false)
+                        },
+                        onRenamePackage = state::renamePackage,
+                        onRenameDiagram = state::renameDiagram,
+                        onOpenDiagramLauncher = { state.openDiagramLauncherForType() },
+                        onOpenDiagramLauncherForPackage = { pkgId ->
+                            state.openDiagramLauncherForPackage(pkgId)
+                        },
+                        onCreateDiagram = { dType ->
+                            state.createDiagramDirectly(dType, null, state.selectedPackageId, false, null)
+                        },
+                        onDeleteDiagram = state::deleteDiagram,
+                        onDeletePackage = state::deletePackage,
+                        onOpenNewProjectModal = { state.showNewProjectDialog = true },
+                        onOpenExistingProject = state::promptOpenProject,
+                    )
+                }
+
+                if (state.hasActiveProject && state.showToolboxPane && state.workspaceMode == WorkspaceViewMode.DiagramEditor) {
+                    UmlToolboxPane(
+                        diagramType = activeDiagram?.diagramType ?: "Logical",
+                        categories = toolboxCategories,
+                        activeTool = state.activeTool,
+                        marqueeSelectMode = state.marqueeSelectMode,
+                        onSelectTool = { state.activeTool = it },
+                        onToggleMarqueeMode = { state.marqueeSelectMode = it },
+                        onStartNodeDrag = { nodeTool, winPos ->
+                            state.startCanvasDrag(CanvasDragPayload.ToolboxNode(nodeTool), winPos)
+                        },
+                        onUpdateDrag = state::updateCanvasDrag,
+                        onEndDrag = { winPos -> state.completeCanvasDrag(winPos, activeDiagram, activeSnapshot) },
+                        onCancelDrag = state::cancelCanvasDrag,
+                    )
+                }
+
+                Box(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
-                        .clip(RoundedCornerShape(topStart = 10.dp))
-                        .background(Color(0xFFF5F7FB)),
+                        .onGloballyPositioned { coords ->
+                            state.centerBoundsInWindowPx = coords.boundsInWindow()
+                        },
                 ) {
-                    val createNewDiagram: (String) -> Unit = { diagramType ->
-                        val targetPkgId = activeDiagram?.packageId
-                            ?: repo.getAllPackages().firstOrNull()?.packageId
-                            ?: 1
-                        val num = repo.getAllDiagrams().size + 1
-                        val label = if (diagramType == "Use Case") "Use Case Diagram $num" else "Class Diagram $num"
-                        val created = repo.saveDiagram(
-                            EaDiagram(
-                                packageId = targetPkgId,
-                                name = label,
-                                diagramType = diagramType,
-                            ),
-                        )
-                        expandedPackageIds = expandedPackageIds + targetPkgId
-                        openDiagramIds = (openDiagramIds + created.diagramId).distinct()
-                        selectedDiagramId = created.diagramId
-                        selectedObjectIds = emptySet()
-                        selectedConnectorId = null
-                        activeTool = null
-                        stressTestActive = false
-                        selectedNav = NavRailDestination.Mail
-                        viewport = ViewportState()
-                        modelRevision++
-                        statusMessage = "Created ${created.name}"
-                    }
-
-                    ArkivCommandHeader(
-                        selectedTab = selectedRibbonTab,
-                        onSelectTab = { selectedRibbonTab = it },
-                        onToggleFolderPane = { showFolderPane = !showFolderPane },
-                        onNewClassClick = {
-                            val diagram = activeDiagram ?: return@ArkivCommandHeader
-                            val count = activeSnapshot.diagramObjects.size + 1
-                            val offset = 70 + (count % 6) * 36
-                            val el = EaElement(
-                                packageId = diagram.packageId,
-                                objectType = "Class",
-                                name = "Class$count",
-                            )
-                            val placement = EaDiagramObject(
-                                diagramId = diagram.diagramId,
-                                objectId = 0,
-                                rectLeft = offset,
-                                rectTop = offset,
-                                rectRight = offset + 180,
-                                rectBottom = offset + 120,
-                                sequence = count,
-                            )
-                            commandManager.execute(AddElementToDiagramCommand(diagram.diagramId, el, placement), repo)
-                            modelRevision++
-                            statusMessage = "Added Class$count"
-                        },
-                        onNewClassDiagramClick = { createNewDiagram("Logical") },
-                        onNewUseCaseDiagramClick = { createNewDiagram("Use Case") },
-                        onUndoClick = runUndo,
-                        onRedoClick = runRedo,
-                        onDeleteClick = runDelete,
-                        onAutoLayoutClick = runAutoLayout,
-                        onToggleRoutingClick = {
-                            routingMode = if (routingMode == ConnectorRoutingMode.Orthogonal) {
-                                ConnectorRoutingMode.Direct
-                            } else {
-                                ConnectorRoutingMode.Orthogonal
-                            }
-                        },
-                        onExportPngClick = runExportPng,
-                        onOpenArkClick = {
-                            ArkivProjectStorage.pickAndOpenProject()?.let { next ->
-                                openedProject = next
-                                openDiagramIds = listOf(next.initialDiagramId)
-                                selectedDiagramId = next.initialDiagramId
-                                selectedObjectIds = emptySet()
-                                selectedConnectorId = null
-                                modelRevision++
-                                statusMessage = "Opened ${next.projectLabel}"
-                            }
-                        },
-                        onSaveArkClick = {
-                            val savedPath = ArkivProjectStorage.pickAndSaveProjectCopy(repo)
-                            if (savedPath != null) {
-                                statusMessage = "Saved -> $savedPath"
-                            }
-                        },
-                        onTogglePropertiesClick = { showPropertiesPane = !showPropertiesPane },
-                        onToggleStressClick = {
-                            stressTestActive = !stressTestActive
-                            selectedObjectIds = emptySet()
-                            statusMessage = if (stressTestActive) "Stress Test: 1000 nodes active" else "Returned to diagram"
-                        },
-                        onResetZoomClick = { viewport = ViewportState() },
-                        onNavigateMatrixClick = { selectedNav = NavRailDestination.OrgChart },
-                        onNavigateSqlClick = { selectedNav = NavRailDestination.Feed },
-                        onNavigateToolsClick = { selectedNav = NavRailDestination.ToDo },
-                        isOrthogonalRouting = routingMode == ConnectorRoutingMode.Orthogonal,
-                        showPropertiesPane = showPropertiesPane,
-                        stressTestActive = stressTestActive,
-                        activeDiagramName = "${openedProject.projectLabel} • ${activeDiagram?.name ?: "No Diagram"}",
-                    )
-
-                    Row(
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(start = 6.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
-                    ) {
-                        if (showFolderPane) {
-                            UmlPackageBrowserPane(
-                                roots = packageTree,
-                                expandedPackageIds = expandedPackageIds,
-                                selectedDiagramId = selectedDiagramId,
-                                onTogglePackage = { pkgId ->
-                                    expandedPackageIds = if (pkgId in expandedPackageIds) {
-                                        expandedPackageIds - pkgId
+                    when (state.workspaceMode) {
+                        WorkspaceViewMode.StartPage -> {
+                            FluentStartPagePane(
+                                hasActiveProject = state.hasActiveProject,
+                                activeProjectPath = state.activeProjectPath,
+                                activeProjectLabel = state.activeProjectLabel,
+                                availableProjects = availableProjects,
+                                pinnedPaths = state.pinnedProjectPaths,
+                                existingDiagrams = allDiagrams,
+                                onOpenFilePicker = state::promptOpenProject,
+                                onOpenSampleReference = {
+                                    if (state.openedProject?.projectLabel == "kompose-arkiv.ark") {
+                                        state.switchProject(state.openedProject!!)
                                     } else {
-                                        expandedPackageIds + pkgId
+                                        val sampleProj = ArkivProjectStorage.openDefaultProject()
+                                        state.switchProject(sampleProj)
                                     }
                                 },
-                                onSelectDiagram = { diagram ->
-                                    openDiagramIds = (openDiagramIds + diagram.diagramId).distinct()
-                                    selectedDiagramId = diagram.diagramId
-                                    selectedObjectIds = emptySet()
-                                    selectedConnectorId = null
-                                    activeTool = null
-                                    stressTestActive = false
-                                    selectedNav = NavRailDestination.Mail
-                                    viewport = ViewportState()
-                                    statusMessage = "Opened ${diagram.name}"
+                                onSaveProjectCopy = state::saveProjectCopy,
+                                onOpenProjectPath = { path ->
+                                    if (state.openedProject?.projectPath == path) {
+                                        state.switchProject(state.openedProject!!)
+                                    } else {
+                                        ArkivProjectStorage.openProjectAtPath(path)?.let(state::switchProject)
+                                    }
                                 },
-                                onCreateDiagram = { diagramType ->
-                                    createNewDiagram(diagramType)
+                                onTogglePinProject = state::togglePinProject,
+                                onOpenNewProjectModal = { state.showNewProjectDialog = true },
+                                onOpenDiagramLauncher = state::openDiagramLauncherForType,
+                                onToggleBrowserPane = state::toggleBrowserPane,
+                                onOpenExistingDiagram = state::openDiagramInEditor,
+                                onOpenSpecification = {
+                                    state.pushHistory(WorkspaceViewMode.SpecificationManager, state.selectedDiagramId)
+                                },
+                                onOpenMatrix = {
+                                    state.pushHistory(WorkspaceViewMode.RelationshipMatrix, state.selectedDiagramId)
+                                },
+                                onOpenSqlSearch = {
+                                    state.pushHistory(WorkspaceViewMode.SqlModelSearch, state.selectedDiagramId)
+                                },
+                                onOpenCodeWorkbench = {
+                                    state.activeEngineeringSubTab = EngineeringSubTab.CodeEngineering
+                                    state.pushHistory(WorkspaceViewMode.EngineeringTools, state.selectedDiagramId)
                                 },
                             )
-                            Spacer(Modifier.width(4.dp))
                         }
 
-                        when (selectedNav) {
-                            NavRailDestination.OrgChart -> {
-                                val matrixData = remember(modelRevision, matrixSourceFilter, matrixTargetFilter) {
-                                    TraceabilityMatrixBuilder.build(
-                                        repo = repo,
-                                        sourceTypeFilter = matrixSourceFilter,
-                                        targetTypeFilter = matrixTargetFilter,
-                                    )
-                                }
-                                TraceabilityMatrixPane(
-                                    matrix = matrixData,
-                                    sourceTypeFilter = matrixSourceFilter,
-                                    targetTypeFilter = matrixTargetFilter,
-                                    onSourceFilterChange = { matrixSourceFilter = it },
-                                    onTargetFilterChange = { matrixTargetFilter = it },
-                                    onToggleRelationship = { srcId, dstId, connType ->
-                                        val existing = repo.getConnectorsForObject(srcId)
-                                            .firstOrNull { it.startObjectId == srcId && it.endObjectId == dstId && it.connectorType == connType }
-                                        if (existing != null) {
-                                            repo.deleteConnector(existing.connectorId)
-                                            statusMessage = "Removed $connType"
-                                        } else {
-                                            repo.saveConnector(
-                                                EaConnector(
-                                                    connectorType = connType,
-                                                    startObjectId = srcId,
-                                                    endObjectId = dstId,
-                                                    diagramId = selectedDiagramId,
-                                                ),
-                                            )
-                                            statusMessage = "Linked $connType"
-                                        }
-                                        modelRevision++
-                                    },
-                                    modifier = Modifier.weight(1f),
+                        WorkspaceViewMode.SpecificationManager -> {
+                            SpecificationManagerPane(
+                                repo = state.repo,
+                                selectedPackageId = state.selectedPackageId,
+                                modelRevision = state.modelRevision,
+                                selectedElementId = state.selectedObjectIds.singleOrNull() ?: state.browserSelectedElementId,
+                                onSelectElement = { el ->
+                                    state.browserSelectedElementId = el.objectId
+                                    state.selectedObjectIds = emptySet()
+                                    state.selectedConnectorId = null
+                                },
+                                onModelMutated = { state.modelRevision++ },
+                            )
+                        }
+
+                        WorkspaceViewMode.RelationshipMatrix -> {
+                            val matrixData = remember(state.modelRevision, state.matrixSourceFilter, state.matrixTargetFilter, state.openedProject) {
+                                TraceabilityMatrixBuilder.build(
+                                    repo = state.repo,
+                                    sourceTypeFilter = state.matrixSourceFilter,
+                                    targetTypeFilter = state.matrixTargetFilter,
                                 )
                             }
-
-                            NavRailDestination.Feed -> {
-                                SqlModelSearchPane(
-                                    repo = repo,
-                                    modelRevision = modelRevision,
-                                    modifier = Modifier.weight(1f),
-                                )
-                            }
-
-                            NavRailDestination.ToDo -> {
-                                ScriptingAndToolsPane(
-                                    repo = repo,
-                                    selectedPackageId = activeDiagram?.packageId ?: 2,
-                                    selectedElementId = selectedObjectIds.singleOrNull(),
-                                    onModelMutated = { modelRevision++ },
-                                    modifier = Modifier.weight(1f),
-                                )
-                            }
-
-                            else -> {
-                                UmlToolboxPane(
-                                    diagramType = activeDiagram?.diagramType ?: "Logical",
-                                    categories = toolboxCategories,
-                                    activeTool = activeTool,
-                                    onSelectTool = { activeTool = it },
-                                )
-
-                                Spacer(Modifier.width(8.dp))
-
-                                UmlCanvasPane(
-                                    diagram = activeDiagram,
-                                    openDiagrams = openDiagrams,
-                                    onSelectDiagramTab = { diagId ->
-                                        selectedDiagramId = diagId
-                                        selectedObjectIds = emptySet()
-                                        selectedConnectorId = null
-                                        activeTool = null
-                                        stressTestActive = false
-                                    },
-                                    onCloseDiagramTab = { diagId ->
-                                        val remaining = openDiagramIds.filterNot { it == diagId }
-                                        openDiagramIds = remaining
-                                        if (selectedDiagramId == diagId) {
-                                            selectedDiagramId = remaining.lastOrNull() ?: -1
-                                            selectedObjectIds = emptySet()
-                                            selectedConnectorId = null
-                                        }
-                                    },
-                                    snapshot = activeSnapshot,
-                                    selectedObjectIds = selectedObjectIds,
-                                    selectedConnectorId = selectedConnectorId,
-                                    activeTool = activeTool,
-                                    routingMode = routingMode,
-                                    viewport = viewport,
-                                    onViewportChange = { viewport = it },
-                                    onSelectObjects = { selectedObjectIds = it },
-                                    onSelectConnector = { selectedConnectorId = it },
-                                    onPlaceNodeAt = { nodeTool, worldPos ->
-                                        val diagram = activeDiagram ?: return@UmlCanvasPane
-                                        val count = activeSnapshot.diagramObjects.size + 1
-                                        val left = (worldPos.x - nodeTool.defaultWidth * 0.5f).roundToInt()
-                                        val top = (worldPos.y - nodeTool.defaultHeight * 0.5f).roundToInt()
-                                        val el = EaElement(
-                                            packageId = diagram.packageId,
-                                            objectType = nodeTool.objectType,
-                                            name = "${nodeTool.label}$count",
-                                            stereotype = nodeTool.stereotype,
-                                        )
-                                        val placement = EaDiagramObject(
-                                            diagramId = diagram.diagramId,
-                                            objectId = 0,
-                                            rectLeft = left,
-                                            rectTop = top,
-                                            rectRight = left + nodeTool.defaultWidth,
-                                            rectBottom = top + nodeTool.defaultHeight,
-                                            sequence = count,
-                                        )
-                                        commandManager.execute(AddElementToDiagramCommand(diagram.diagramId, el, placement), repo)
-                                        activeTool = null
-                                        modelRevision++
-                                        statusMessage = "Placed ${el.name}"
-                                    },
-                                    onCreateConnector = { connTool, srcId, dstId ->
-                                        val diagram = activeDiagram ?: return@UmlCanvasPane
-                                        val conn = EaConnector(
-                                            connectorType = connTool.connectorType,
-                                            stereotype = connTool.stereotype,
-                                            startObjectId = srcId,
-                                            endObjectId = dstId,
-                                            diagramId = diagram.diagramId,
-                                        )
-                                        commandManager.execute(AddConnectorCommand(conn), repo)
-                                        activeTool = null
-                                        modelRevision++
-                                        statusMessage = "Created ${connTool.label}"
-                                    },
-                                    onQuicklinkConnect = { srcId, dstId, suggestion ->
-                                        val diagram = activeDiagram ?: return@UmlCanvasPane
-                                        val conn = EaConnector(
-                                            connectorType = suggestion.connectorType,
-                                            stereotype = suggestion.stereotype,
-                                            startObjectId = srcId,
-                                            endObjectId = dstId,
-                                            diagramId = diagram.diagramId,
-                                        )
-                                        commandManager.execute(AddConnectorCommand(conn), repo)
-                                        modelRevision++
-                                        statusMessage = "Quicklink: ${suggestion.connectorType}"
-                                    },
-                                    onQuicklinkCreateAndConnect = { srcId, worldPos, suggestion ->
-                                        val diagram = activeDiagram ?: return@UmlCanvasPane
-                                        val count = activeSnapshot.diagramObjects.size + 1
-                                        val left = (worldPos.x - suggestion.defaultWidth * 0.5f).roundToInt()
-                                        val top = (worldPos.y - suggestion.defaultHeight * 0.5f).roundToInt()
-                                        val el = repo.saveElement(
-                                            EaElement(
-                                                packageId = diagram.packageId,
-                                                objectType = suggestion.targetObjectType,
-                                                name = "${suggestion.targetLabel}$count",
+                            TraceabilityMatrixPane(
+                                matrix = matrixData,
+                                sourceTypeFilter = state.matrixSourceFilter,
+                                targetTypeFilter = state.matrixTargetFilter,
+                                onSourceFilterChange = { state.matrixSourceFilter = it },
+                                onTargetFilterChange = { state.matrixTargetFilter = it },
+                                onToggleRelationship = { srcId, dstId, connType ->
+                                    val existing = state.repo.getConnectorsForObject(srcId)
+                                        .firstOrNull { it.startObjectId == srcId && it.endObjectId == dstId && it.connectorType == connType }
+                                    if (existing != null) {
+                                        state.repo.deleteConnector(existing.connectorId)
+                                        state.statusMessage = lang.str("app_status_removed_rel", UmlTerminology.connectorTypeLabel(connType, "", lang))
+                                    } else {
+                                        state.repo.saveConnector(
+                                            EaConnector(
+                                                connectorType = connType,
+                                                startObjectId = srcId,
+                                                endObjectId = dstId,
+                                                diagramId = state.selectedDiagramId,
                                             ),
                                         )
-                                        repo.saveDiagramObject(
-                                            EaDiagramObject(
-                                                diagramId = diagram.diagramId,
-                                                objectId = el.objectId,
-                                                rectLeft = left,
-                                                rectTop = top,
-                                                rectRight = left + suggestion.defaultWidth,
-                                                rectBottom = top + suggestion.defaultHeight,
-                                                sequence = count,
-                                            ),
-                                        )
-                                        val conn = EaConnector(
-                                            connectorType = suggestion.connectorType,
-                                            stereotype = suggestion.stereotype,
-                                            startObjectId = srcId,
-                                            endObjectId = el.objectId,
-                                            diagramId = diagram.diagramId,
-                                        )
-                                        commandManager.execute(AddConnectorCommand(conn), repo)
-                                        selectedObjectIds = setOf(el.objectId)
-                                        modelRevision++
-                                        statusMessage = "Quicklink: ${el.name}"
-                                    },
-                                    onCommitMove = { movedObjs, deltaWorld ->
-                                        if (stressTestActive) return@UmlCanvasPane
-                                        val dx = deltaWorld.x.roundToInt()
-                                        val dy = deltaWorld.y.roundToInt()
-                                        val after = movedObjs.map {
-                                            it.copy(
-                                                rectLeft = it.rectLeft + dx,
-                                                rectTop = it.rectTop + dy,
-                                                rectRight = it.rectRight + dx,
-                                                rectBottom = it.rectBottom + dy,
-                                            )
-                                        }
-                                        commandManager.execute(MoveDiagramObjectsCommand(movedObjs, after), repo)
-                                        modelRevision++
-                                    },
-                                    onCommitResize = { beforeObj, afterObj ->
-                                        if (stressTestActive) return@UmlCanvasPane
-                                        commandManager.execute(MoveDiagramObjectsCommand(listOf(beforeObj), listOf(afterObj)), repo)
-                                        modelRevision++
-                                    },
-                                    onRenameElement = { objectId, oldName, newName ->
-                                        if (stressTestActive) return@UmlCanvasPane
-                                        commandManager.execute(RenameElementCommand(objectId, oldName, newName), repo)
-                                        modelRevision++
-                                        statusMessage = "Renamed to $newName"
-                                    },
-                                    onToggleRoutingMode = {
-                                        routingMode = if (routingMode == ConnectorRoutingMode.Orthogonal) {
-                                            ConnectorRoutingMode.Direct
-                                        } else {
-                                            ConnectorRoutingMode.Orthogonal
-                                        }
-                                    },
-                                    onAutoLayoutClick = runAutoLayout,
-                                    onExportPngClick = runExportPng,
-                                    stressTestActive = stressTestActive,
-                                    onToggleStressTest = {
-                                        stressTestActive = !stressTestActive
-                                        selectedObjectIds = emptySet()
-                                        statusMessage = if (stressTestActive) "Stress Test: 1000 nodes active" else "Returned to diagram"
-                                    },
-                                    statusMessage = statusMessage,
-                                    modifier = Modifier.weight(1f),
-                                )
+                                        state.statusMessage = lang.str("app_status_created_rel", UmlTerminology.connectorTypeLabel(connType, "", lang))
+                                    }
+                                    state.modelRevision++
+                                },
+                            )
+                        }
 
-                                if (showPropertiesPane) {
-                                    Spacer(Modifier.width(8.dp))
-                                    val inspectedElementId = selectedObjectIds.singleOrNull()
-                                    val inspectedElement = remember(inspectedElementId, modelRevision) {
-                                        inspectedElementId?.let { repo.getElement(it) }
-                                    }
-                                    val inspectedConnector = remember(selectedConnectorId, modelRevision) {
-                                        selectedConnectorId?.let { repo.getConnector(it) }
-                                    }
-                                    val attrs = remember(inspectedElementId, modelRevision) {
-                                        inspectedElementId?.let { repo.getAttributes(it) }.orEmpty()
-                                    }
-                                    val ops = remember(inspectedElementId, modelRevision) {
-                                        inspectedElementId?.let { repo.getOperations(it) }.orEmpty()
-                                    }
-                                    val tags = remember(inspectedElementId, modelRevision) {
-                                        inspectedElementId?.let { repo.getTaggedValues(it) }.orEmpty()
-                                    }
-                                    PropertiesInspectorPane(
-                                        selectedElement = inspectedElement,
-                                        selectedConnector = inspectedConnector,
-                                        attributes = attrs,
-                                        operations = ops,
-                                        taggedValues = tags,
-                                        onUpdateElement = { updated ->
-                                            repo.saveElement(updated)
-                                            modelRevision++
-                                        },
-                                        onUpdateConnector = { updated ->
-                                            repo.saveConnector(updated)
-                                            modelRevision++
-                                        },
-                                        onAddAttribute = { objId, attrName, attrType ->
-                                            repo.saveAttribute(EaAttribute(objectId = objId, name = attrName, type = attrType))
-                                            modelRevision++
-                                        },
-                                        onUpdateAttribute = { attr ->
-                                            repo.saveAttribute(attr)
-                                            modelRevision++
-                                        },
-                                        onDeleteAttribute = { attrId ->
-                                            repo.deleteAttribute(attrId)
-                                            modelRevision++
-                                        },
-                                        onAddOperation = { objId, opName, retType ->
-                                            repo.saveOperation(EaOperation(objectId = objId, name = opName, returnType = retType))
-                                            modelRevision++
-                                        },
-                                        onUpdateOperation = { op ->
-                                            repo.saveOperation(op)
-                                            modelRevision++
-                                        },
-                                        onDeleteOperation = { opId ->
-                                            repo.deleteOperation(opId)
-                                            modelRevision++
-                                        },
-                                        onSaveTaggedValue = { tv ->
-                                            repo.saveTaggedValue(tv)
-                                            modelRevision++
-                                        },
-                                        onDeleteTaggedValue = { propId ->
-                                            repo.deleteTaggedValue(propId)
-                                            modelRevision++
-                                        },
-                                    )
-                                }
-                            }
+                        WorkspaceViewMode.SqlModelSearch -> {
+                            SqlModelSearchPane(
+                                repo = state.repo,
+                                modelRevision = state.modelRevision,
+                            )
+                        }
+
+                        WorkspaceViewMode.EngineeringTools -> {
+                            ScriptingAndToolsPane(
+                                repo = state.repo,
+                                selectedPackageId = state.selectedPackageId,
+                                selectedElementId = state.selectedObjectIds.singleOrNull() ?: state.browserSelectedElementId,
+                                activeSubTab = state.activeEngineeringSubTab,
+                                onSelectSubTab = { state.activeEngineeringSubTab = it },
+                                securityManager = state.securityManager,
+                                defaultSaveDirectoryPath = state.preferredSaveDirectoryPath,
+                                generatedCodeOverride = state.pendingGeneratedCodePreview,
+                                onModelMutated = { state.modelRevision++ },
+                            )
+                        }
+
+                        WorkspaceViewMode.DiagramEditor -> {
+                            UmlCanvasPane(
+                                diagram = activeDiagram,
+                                snapshot = activeSnapshot,
+                                selectedObjectIds = state.selectedObjectIds,
+                                selectedConnectorId = state.selectedConnectorId,
+                                activeTool = state.activeTool,
+                                marqueeSelectMode = state.marqueeSelectMode,
+                                onToggleMarqueeMode = { state.marqueeSelectMode = it },
+                                showGrid = state.showGrid,
+                                routingMode = state.routingMode,
+                                diagramFontSpec = activeFontSpec,
+                                viewport = state.viewport,
+                                onViewportChange = state::updateViewport,
+                                onSelectObjects = { ids ->
+                                    state.selectedObjectIds = ids
+                                    if (ids.isNotEmpty()) state.browserSelectedElementId = ids.first()
+                                },
+                                onSelectConnector = { connId ->
+                                    state.selectedConnectorId = connId
+                                    if (connId != null) state.browserSelectedElementId = null
+                                },
+                                onPlaceNodeAt = { nodeTool, worldPos ->
+                                    state.placeToolboxNodeAt(activeDiagram, activeSnapshot, nodeTool, worldPos)
+                                },
+                                onCreateConnector = { connTool, srcId, dstId ->
+                                    state.createToolboxConnector(activeDiagram, activeSnapshot, connTool, srcId, dstId)
+                                },
+                                onQuicklinkConnect = { srcId, dstId, suggestion ->
+                                    state.quicklinkConnect(activeDiagram, activeSnapshot, srcId, dstId, suggestion)
+                                },
+                                onQuicklinkCreateAndConnect = { srcId, worldPos, suggestion ->
+                                    state.quicklinkCreateAndConnect(activeDiagram, activeSnapshot, srcId, worldPos, suggestion)
+                                },
+                                onCommitMove = state::commitMove,
+                                onCommitResize = state::commitResize,
+                                onRenameElement = state::renameElement,
+                                onRenameConnector = state::renameConnector,
+                                onCycleRoutingMode = state::cycleRoutingMode,
+                                onAutoLayoutClick = { state.runAutoLayout(activeDiagram, activeSnapshot, false) },
+                                onAutoLayoutLrClick = { state.runAutoLayout(activeDiagram, activeSnapshot, true) },
+                                onExportPngClick = { state.runExportPng(activeDiagram, activeSnapshot, exportTextMeasurer) },
+                                onExportSvgClick = { state.runExportSvg(activeDiagram, activeSnapshot) },
+                                onInlineEditingChange = { state.isCanvasInlineEditing = it },
+                                onCanvasFocusChange = { state.canvasHasFocus = it },
+                                onDeleteSelection = { state.runDelete(activeSnapshot) },
+                                showMinimap = state.showMinimap,
+                                onToggleGrid = state::toggleGrid,
+                                onToggleMinimap = state::toggleMinimap,
+                                onResetZoomClick = state::resetZoom,
+                                canTransformMda = canTransformMda,
+                                onTransformMdaClick = { state.runMdaTransformToPhysicalErd(activeDiagram) },
+                                compositeObjectIds = compositeObjectIds,
+                                allDiagrams = allDiagrams,
+                                onOpenOrCreateComposite = { objId ->
+                                    state.openOrCreateCompositeDiagram(objId, activeDiagram?.diagramType, createIfMissing = true)
+                                },
+                                onUnlinkComposite = state::unlinkCompositeDiagram,
+                                onFindInDiagrams = { objId -> state.openFindInDiagramsDialog(objId) },
+                                onBringToFront = { state.bringSelectionToFront(activeSnapshot) },
+                                onSendToBack = { state.sendSelectionToBack(activeSnapshot) },
+                                onUpdateConnectorWaypoints = state::updateConnectorWaypoints,
+                                onResetConnectorWaypoints = state::resetConnectorWaypoints,
+                                onReverseConnector = state::reverseConnector,
+                                activeDragPayload = state.activeDragPayload,
+                                dragWindowPosPx = state.dragWindowPosPx,
+                                onCanvasBoundsInWindowChange = { state.canvasBoundsInWindowPx = it },
+                            )
                         }
                     }
                 }
+
+                if (state.hasActiveProject && state.showPropertiesPane) {
+                    val inspectedElementId = if (state.selectedConnectorId != null && state.selectedObjectIds.isEmpty()) {
+                        null
+                    } else {
+                        state.selectedObjectIds.singleOrNull() ?: state.browserSelectedElementId
+                    }
+                    val inspectedElement = remember(inspectedElementId, state.modelRevision, state.openedProject, activeSnapshot) {
+                        inspectedElementId?.let { id ->
+                            activeSnapshot.elementsById[id] ?: state.repo.getElement(id)
+                        }
+                    }
+                    val inspectedConnector = remember(state.selectedConnectorId, state.modelRevision, state.openedProject) {
+                        state.selectedConnectorId?.let { state.repo.getConnector(it) }
+                    }
+                    val inspectedConnectorSourceType = remember(inspectedConnector, state.modelRevision, activeSnapshot) {
+                        inspectedConnector?.let { conn ->
+                            (activeSnapshot.elementsById[conn.startObjectId] ?: state.repo.getElement(conn.startObjectId))?.objectType
+                        }
+                    }
+                    val inspectedConnectorTargetType = remember(inspectedConnector, state.modelRevision, activeSnapshot) {
+                        inspectedConnector?.let { conn ->
+                            (activeSnapshot.elementsById[conn.endObjectId] ?: state.repo.getElement(conn.endObjectId))?.objectType
+                        }
+                    }
+                    val attrs = remember(inspectedElementId, state.modelRevision, state.openedProject, activeSnapshot) {
+                        inspectedElementId?.let { id ->
+                            activeSnapshot.attributesByObjectId[id] ?: state.repo.getAttributes(id)
+                        }.orEmpty()
+                    }
+                    val ops = remember(inspectedElementId, state.modelRevision, state.openedProject, activeSnapshot) {
+                        inspectedElementId?.let { id ->
+                            activeSnapshot.operationsByObjectId[id] ?: state.repo.getOperations(id)
+                        }.orEmpty()
+                    }
+                    val tags = remember(inspectedElementId, state.modelRevision, state.openedProject) {
+                        inspectedElementId?.let { state.repo.getTaggedValues(it) }.orEmpty()
+                    }
+                    val attachedChenAntennas = remember(inspectedElementId, state.modelRevision, activeSnapshot) {
+                        if (inspectedElementId == null) {
+                            emptyList()
+                        } else {
+                            val pinIds = ChenErGeometry.collectAttachedAttributeIds(
+                                parentObjectIds = setOf(inspectedElementId),
+                                connectors = activeSnapshot.connectors,
+                                elementsById = activeSnapshot.elementsById,
+                            )
+                            pinIds.mapNotNull { activeSnapshot.elementsById[it] }
+                        }
+                    }
+
+                    PropertiesInspectorPane(
+                        selectedElement = inspectedElement,
+                        selectedConnector = inspectedConnector,
+                        attributes = attrs,
+                        operations = ops,
+                        taggedValues = tags,
+                        activeRightTab = state.activeRightTab,
+                        onSelectRightTab = state::selectRightInspectorTab,
+                        onUpdateElement = { updated ->
+                            state.repo.saveElement(updated)
+                            state.modelRevision++
+                        },
+                        onUpdateConnector = { updated ->
+                            val previous = state.repo.getConnector(updated.connectorId) ?: inspectedConnector
+                            if (previous != null && previous != updated) {
+                                state.commandManager.execute(UpdateConnectorCommand(previous, updated), state.repo)
+                                state.modelRevision++
+                            } else if (previous == null) {
+                                state.repo.saveConnector(updated)
+                                state.modelRevision++
+                            }
+                        },
+                        onAddAttribute = { objId, attrName, attrType, stereo ->
+                            state.repo.saveAttribute(
+                                EaAttribute(
+                                    objectId = objId,
+                                    name = attrName,
+                                    type = attrType,
+                                    stereotype = stereo,
+                                    pos = attrs.size + 1,
+                                ),
+                            )
+                            state.modelRevision++
+                        },
+                        onUpdateAttribute = { attr ->
+                            state.repo.saveAttribute(attr)
+                            state.modelRevision++
+                        },
+                        onDeleteAttribute = { attrId ->
+                            state.repo.deleteAttribute(attrId)
+                            state.modelRevision++
+                        },
+                        onAddOperationWithParams = { op ->
+                            state.repo.saveOperation(op.copy(pos = ops.size + 1))
+                            state.modelRevision++
+                        },
+                        onUpdateOperation = { op ->
+                            state.repo.saveOperation(op)
+                            state.modelRevision++
+                        },
+                        onDeleteOperation = { opId ->
+                            state.repo.deleteOperation(opId)
+                            state.modelRevision++
+                        },
+                        onSaveTaggedValue = { tv ->
+                            state.repo.saveTaggedValue(tv)
+                            state.modelRevision++
+                        },
+                        onDeleteTaggedValue = { propId ->
+                            state.repo.deleteTaggedValue(propId)
+                            state.modelRevision++
+                        },
+                        attachedChenAntennas = attachedChenAntennas,
+                        onAddChenAntennaAttribute = { parentId, attrName, isFkFilled ->
+                            state.addChenAntennaAttribute(activeDiagram, activeSnapshot, parentId, attrName, isFkFilled)
+                        },
+                        onDeleteChenAntennaAttribute = { attrId ->
+                            state.deleteChenAntennaAttribute(activeSnapshot, attrId)
+                        },
+                        activeDiagramType = activeDiagram?.diagramType,
+                        selectedConnectorSourceType = inspectedConnectorSourceType,
+                        selectedConnectorTargetType = inspectedConnectorTargetType,
+                        compositeChildDiagram = remember(inspectedElementId, allDiagrams) {
+                            inspectedElementId?.let { id -> allDiagrams.firstOrNull { it.parentId == id } }
+                        },
+                        onOpenOrCreateCompositeDiagram = { objId ->
+                            state.openOrCreateCompositeDiagram(objId, activeDiagram?.diagramType, createIfMissing = true)
+                        },
+                        onUnlinkCompositeDiagram = state::unlinkCompositeDiagram,
+                        onFindInDiagramsClick = { objId -> state.openFindInDiagramsDialog(objId) },
+                        onResetConnectorWaypoints = state::resetConnectorWaypoints,
+                        onReverseConnector = state::reverseConnector,
+                    )
+                }
+
+                FluentVerticalDockStrip(
+                    isLeftSide = false,
+                    tabs = listOf(
+                        DockStripTab(
+                            id = "properties",
+                            label = lang.str("dock_properties"),
+                            active = state.hasActiveProject && state.showPropertiesPane && state.activeRightTab == "Properties",
+                            icon = FluentRibbonIconKind.PropertiesSliders,
+                            enabled = ribbonAvailability.canTogglePropertiesPane,
+                            onClick = { state.toggleRightDockTab("Properties") },
+                        ),
+                        DockStripTab(
+                            id = "notes",
+                            label = lang.str("dock_notes"),
+                            active = state.hasActiveProject && state.showPropertiesPane && state.activeRightTab == "Notes",
+                            icon = FluentRibbonIconKind.NoteSticky,
+                            enabled = ribbonAvailability.canTogglePropertiesPane,
+                            onClick = { state.toggleRightDockTab("Notes") },
+                        ),
+                    ),
+                )
+            }
+
+            // 5. Global Fluent Status Bar
+            FluentGlobalStatusBar(
+                perspective = state.activePerspective,
+                projectLabel = state.activeProjectLabel,
+                nodeCount = activeSnapshot.diagramObjects.size,
+                connectorCount = activeSnapshot.connectors.size,
+                selectedCount = state.selectedObjectIds.size + (if (state.selectedConnectorId != null) 1 else 0),
+                statusMessage = state.statusMessage,
+                viewport = state.viewport,
+                onViewportChange = state::updateViewport,
+                zoomEnabled = ribbonAvailability.canResetZoom,
+            )
+        }
+
+        // Cross-Pane Fluent Drag-and-Drop Ghost Overlay
+        val dragPayload = state.activeDragPayload
+        if (dragPayload != null) {
+            CanvasDragGhostOverlay(
+                payload = dragPayload,
+                windowPosPx = state.dragWindowPosPx,
+                rootOriginInWindowPx = rootOriginInWindowPx,
+                canvasBoundsInWindowPx = state.canvasBoundsInWindowPx,
+                centerBoundsInWindowPx = state.centerBoundsInWindowPx,
+                viewport = state.viewport,
+                activeDiagram = if (state.workspaceMode == WorkspaceViewMode.DiagramEditor) activeDiagram else null,
+                placedObjectIds = placedIdsOnActiveDiagram,
+            )
+        }
+        }
+
+        if (state.showNewProjectDialog) {
+            val activeDefaultDir = state.effectiveProjectDirectory
+            val suggestedProjName = remember(state.projectListRevision, state.openedProject, activeDefaultDir) {
+                ArkivProjectStorage.suggestUniqueProjectName("proyecto-uml", activeDefaultDir)
+            }
+            FluentNewProjectDialog(
+                suggestedProjectName = suggestedProjName,
+                initialDirectoryPath = activeDefaultDir,
+                uiFontFamilyName = state.appSettings.uiFontFamilyName,
+                uiFontScalePercent = state.appSettings.uiFontScalePercent,
+                onDismiss = { state.showNewProjectDialog = false },
+                onCreateProject = { projName, targetDirPath, seedReference, openLauncherAfter ->
+                    state.createNewProjectInDirectory(
+                        projectName = projName,
+                        targetDirectoryPath = targetDirPath,
+                        seedReference = seedReference,
+                        openLauncherAfter = openLauncherAfter,
+                    )
+                },
+            )
+        }
+
+        if (state.showDiagramLauncher) {
+            val activeDefaultDir = state.effectiveProjectDirectory
+            val suggestedProjName = remember(state.projectListRevision, state.openedProject, activeDefaultDir) {
+                ArkivProjectStorage.suggestUniqueProjectName("proyecto-uml", activeDefaultDir)
+            }
+            FluentDiagramLauncherDialog(
+                initialDiagramType = state.launcherInitialDiagramType,
+                initialPerspective = state.activePerspective,
+                hasActiveProject = state.hasActiveProject,
+                activeProjectLabel = state.activeProjectLabel,
+                packages = allPackages,
+                defaultPackageId = state.selectedPackageId,
+                suggestedProjectName = suggestedProjName,
+                initialProjectDirectoryPath = activeDefaultDir,
+                uiFontFamilyName = state.appSettings.uiFontFamilyName,
+                uiFontScalePercent = state.appSettings.uiFontScalePercent,
+                onDismiss = { state.showDiagramLauncher = false },
+                onConfirmCreate = { diagType, diagName, targetPkgId, seedStarter, newProjName, targetProjDir ->
+                    state.showDiagramLauncher = false
+                    state.createDiagramDirectly(
+                        diagramType = diagType,
+                        customName = diagName,
+                        requestedPkgId = targetPkgId,
+                        seedBlueprint = seedStarter,
+                        fallbackProjName = newProjName,
+                        targetProjectDir = targetProjDir,
+                    )
+                },
+            )
+        }
+
+        if (state.showSettingsDialog) {
+            FluentSettingsDialog(
+                settings = state.appSettings,
+                hasActiveProject = state.hasActiveProject,
+                activeProjectLabel = state.activeProjectLabel,
+                activeProjectPath = state.activeProjectPath,
+                onSelectLanguage = state::setLanguage,
+                onSelectUiFontFamily = state::setUiFontFamily,
+                onSelectUiFontScale = state::setUiFontScalePercent,
+                onDefaultDiagramFontChange = state::setDefaultDiagramFontFromSettings,
+                onToggleAutoCheckpoint = state::setAutoCheckpointOnEdit,
+                onDefaultProjectDirectoryChange = state::setDefaultProjectDirectory,
+                onSaveProjectNow = { state.saveProject() },
+                onResetDefaults = state::resetSettingsToDefaults,
+                onSaveAndClose = {
+                    state.saveSettingsExplicitly()
+                    state.showSettingsDialog = false
+                },
+                onDismiss = {
+                    state.saveSettingsExplicitly()
+                    state.showSettingsDialog = false
+                },
+                initialCategory = state.settingsInitialCategory,
+            )
+        }
+
+        val usageTargetId = state.usageDialogElementId
+        if (usageTargetId != null) {
+            val usageTargetElement = remember(usageTargetId, state.modelRevision, state.openedProject) {
+                state.repo.getElement(usageTargetId)
+            }
+            if (usageTargetElement != null) {
+                val usages = remember(usageTargetId, state.modelRevision, state.openedProject) {
+                    ModelNavigationService.findDiagramsContainingElement(state.repo, usageTargetId)
+                }
+                ElementUsageDialog(
+                    element = usageTargetElement,
+                    usages = usages,
+                    activeDiagramId = state.selectedDiagramId,
+                    uiFontFamilyName = state.appSettings.uiFontFamilyName,
+                    uiFontScalePercent = state.appSettings.uiFontScalePercent,
+                    onOpenDiagramAndFocus = { diag ->
+                        state.focusElementInDiagram(diag, usageTargetId)
+                    },
+                    onDismiss = state::dismissFindInDiagramsDialog,
+                )
+            } else {
+                state.dismissFindInDiagramsDialog()
             }
         }
+        }
     }
-}
-
-private fun buildDiagramSnapshot(repo: ModelRepository, diagramId: Int): DiagramRenderSnapshot {
-    val placements = repo.getDiagramObjects(diagramId)
-    val elementsById = placements
-        .mapNotNull { repo.getElement(it.objectId) }
-        .associateBy { it.objectId }
-    val attrsByObj = elementsById.keys.associateWith { repo.getAttributes(it) }
-    val opsByObj = elementsById.keys.associateWith { repo.getOperations(it) }
-    val objectIds = elementsById.keys
-    val connectors = objectIds
-        .flatMap { repo.getConnectorsForObject(it) }
-        .distinctBy { it.connectorId }
-        .filter { it.startObjectId in objectIds && it.endObjectId in objectIds }
-
-    return DiagramRenderSnapshot(
-        diagramObjects = placements,
-        elementsById = elementsById,
-        attributesByObjectId = attrsByObj,
-        operationsByObjectId = opsByObj,
-        connectors = connectors,
-    )
-}
-
-private fun buildStressTestSnapshot(count: Int): DiagramRenderSnapshot {
-    val cols = 40
-    val placements = ArrayList<EaDiagramObject>(count)
-    val elements = HashMap<Int, EaElement>(count)
-    for (i in 0 until count) {
-        val id = 10_000 + i
-        val col = i % cols
-        val row = i / cols
-        val x = 40 + col * 210
-        val y = 40 + row * 140
-        placements += EaDiagramObject(
-            instanceId = id,
-            diagramId = -1,
-            objectId = id,
-            rectLeft = x,
-            rectTop = y,
-            rectRight = x + 170,
-            rectBottom = y + 100,
-            sequence = i,
-        )
-        elements[id] = EaElement(
-            objectId = id,
-            packageId = 0,
-            objectType = if (i % 5 == 0) "Component" else "Class",
-            name = "Node_$i",
-        )
-    }
-    return DiagramRenderSnapshot(
-        diagramObjects = placements,
-        elementsById = elements,
-        attributesByObjectId = emptyMap(),
-        operationsByObjectId = emptyMap(),
-        connectors = emptyList(),
-    )
 }

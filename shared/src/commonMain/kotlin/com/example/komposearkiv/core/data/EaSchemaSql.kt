@@ -95,9 +95,21 @@ object EaSchemaSql {
             Stereotype TEXT DEFAULT '',
             SourceCard TEXT DEFAULT '',
             DestCard TEXT DEFAULT '',
+            SourceRole TEXT DEFAULT '',
+            DestRole TEXT DEFAULT '',
+            SourceIsNavigable INTEGER NOT NULL DEFAULT 0,
             DestIsNavigable INTEGER NOT NULL DEFAULT 1,
+            SourceIsAggregate INTEGER NOT NULL DEFAULT 0,
+            DestIsAggregate INTEGER NOT NULL DEFAULT 0,
             LineStyle INTEGER NOT NULL DEFAULT 0,
             RouteStyle INTEGER NOT NULL DEFAULT 3,
+            LineColor INTEGER NOT NULL DEFAULT -1,
+            SeqNo INTEGER NOT NULL DEFAULT 0,
+            PtStartX INTEGER NOT NULL DEFAULT 0,
+            PtStartY INTEGER NOT NULL DEFAULT 0,
+            PtEndX INTEGER NOT NULL DEFAULT 0,
+            PtEndY INTEGER NOT NULL DEFAULT 0,
+            StyleEx TEXT DEFAULT '',
             ea_guid TEXT NOT NULL UNIQUE
         );
         """.trimIndent(),
@@ -112,6 +124,7 @@ object EaSchemaSql {
             cy INTEGER NOT NULL DEFAULT 900,
             Scale INTEGER NOT NULL DEFAULT 100,
             Notes TEXT DEFAULT '',
+            StyleEx TEXT DEFAULT '',
             TPos INTEGER NOT NULL DEFAULT 0,
             ea_guid TEXT NOT NULL UNIQUE
         );
@@ -192,6 +205,8 @@ object EaSchemaSql {
         "CREATE INDEX IF NOT EXISTS idx_connector_end ON t_connector(End_Object_ID);",
         "CREATE INDEX IF NOT EXISTS idx_diagram_package ON t_diagram(Package_ID);",
         "CREATE INDEX IF NOT EXISTS idx_diagramobjects_diagram ON t_diagramobjects(Diagram_ID);",
+        "CREATE INDEX IF NOT EXISTS idx_diagramobjects_object ON t_diagramobjects(Object_ID);",
+        "CREATE INDEX IF NOT EXISTS idx_operationparams_op ON t_operationparams(OperationID);",
         "CREATE INDEX IF NOT EXISTS idx_diagramlinks_diagram ON t_diagramlinks(DiagramID);",
         "CREATE INDEX IF NOT EXISTS idx_objectproperties_object ON t_objectproperties(Object_ID);",
         "CREATE INDEX IF NOT EXISTS idx_xref_client ON t_xref(Client);",

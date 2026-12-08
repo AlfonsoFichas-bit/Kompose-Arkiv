@@ -89,4 +89,54 @@ interface ModelRepository {
     fun getAllDiagrams(): List<EaDiagram>
     fun getAllTaggedValues(): List<EaTaggedValue>
     fun getAllXRefs(): List<EaXRef>
+
+    /**
+     * Executes multiple repository writes inside a single atomic transaction when backed by SQLite.
+     */
+    fun <T> runInTransaction(block: () -> T): T = block()
+
+    /**
+     * Loads all placements, elements, attributes, operations, and connectors for [diagramId] in bulk
+     * to avoid N+1 individual queries on large diagrams.
+     */
+    fun loadDiagramBundle(diagramId: Int): DiagramModelBundle {
+        val placements = getDiagramObjects(diagramId)
+        if (placements.isEmpty()) return DiagramModelBundle.EMPTY
+        val elementsById = placements
+            .mapNotNull { getElement(it.objectId) }
+            .associateBy { it.objectId }
+        val objectIds = elementsById.keys
+        val attrsByObj = objectIds.associateWith { getAttributes(it) }
+        val opsByObj = objectIds.associateWith { getOperations(it) }
+        val connectors = objectIds
+            .flatMap { getConnectorsForObject(it) }
+            .distinctBy { it.connectorId }
+            .filter { it.startObjectId in objectIds && it.endObjectId in objectIds }
+        return DiagramModelBundle(
+            diagramObjects = placements,
+            elementsById = elementsById,
+            attributesByObjectId = attrsByObj,
+            operationsByObjectId = opsByObj,
+            connectors = connectors,
+        )
+    }
 }
+
+data class DiagramModelBundle(
+    val diagramObjects: List<EaDiagramObject>,
+    val elementsById: Map<Int, EaElement>,
+    val attributesByObjectId: Map<Int, List<EaAttribute>>,
+    val operationsByObjectId: Map<Int, List<EaOperation>>,
+    val connectors: List<EaConnector>,
+) {
+    companion object {
+        val EMPTY = DiagramModelBundle(
+            diagramObjects = emptyList(),
+            elementsById = emptyMap(),
+            attributesByObjectId = emptyMap(),
+            operationsByObjectId = emptyMap(),
+            connectors = emptyList(),
+        )
+    }
+}
+

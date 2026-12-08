@@ -13,10 +13,11 @@ import com.example.komposearkiv.diagram.canvas.DiagramRenderSnapshot
 import com.example.komposearkiv.diagram.canvas.TextMeasureCache
 import com.example.komposearkiv.diagram.canvas.UmlDiagramRenderer
 import com.example.komposearkiv.diagram.canvas.ViewportState
+import com.example.komposearkiv.diagram.chen.ChenErGeometry
+import com.example.komposearkiv.diagram.typography.DiagramFontSpec
 import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Surface
 import kotlin.math.max
-import kotlin.math.min
 
 actual object DiagramPngExporter {
     actual fun exportToPngBytes(
@@ -24,18 +25,15 @@ actual object DiagramPngExporter {
         textMeasurer: TextMeasurer,
         routingMode: ConnectorRoutingMode,
         paddingPx: Int,
+        fontSpec: DiagramFontSpec,
+        compositeObjectIds: Set<Int>,
     ): ByteArray {
         val objects = snapshot.diagramObjects
-        var minX = 0
-        var minY = 0
-        var maxX = 800
-        var maxY = 500
-        if (objects.isNotEmpty()) {
-            minX = objects.minOf { min(it.rectLeft, it.rectRight) }
-            minY = objects.minOf { min(it.rectTop, it.rectBottom) }
-            maxX = objects.maxOf { max(it.rectLeft, it.rectRight) }
-            maxY = objects.maxOf { max(it.rectTop, it.rectBottom) }
-        }
+        val bounds = ChenErGeometry.computeExpandedDiagramBounds(objects, snapshot.elementsById)
+        val minX = bounds[0]
+        val minY = bounds[1]
+        val maxX = bounds[2]
+        val maxY = bounds[3]
 
         val width = max(320, (maxX - minX) + paddingPx * 2)
         val height = max(240, (maxY - minY) + paddingPx * 2)
@@ -65,6 +63,8 @@ actual object DiagramPngExporter {
                 textMeasurer = textMeasurer,
                 textCache = textCache,
                 routingMode = routingMode,
+                fontSpec = fontSpec,
+                compositeObjectIds = compositeObjectIds,
             )
         }
 

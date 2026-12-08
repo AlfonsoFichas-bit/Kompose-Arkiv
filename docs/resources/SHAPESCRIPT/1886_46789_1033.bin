@@ -347,7 +347,7 @@ shape ChildElement
 					SetCompartmentName("properties");
 			}
 			else
-			{	// NFC: stereotype must be in «»
+			{	// NFC: stereotype must be in ï¿½ï¿½
 				SetCompartmentName("#SS##stereotype##ES#");
 			}
 			
