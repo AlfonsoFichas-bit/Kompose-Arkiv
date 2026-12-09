@@ -7,6 +7,8 @@ import com.example.komposearkiv.settings.AppSettingsStorage
 import io.github.vinceglb.filekit.FileKit
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.dialogs.FileKitDialogSettings
+import io.github.vinceglb.filekit.dialogs.FileKitType
+import io.github.vinceglb.filekit.dialogs.openFilePicker
 import io.github.vinceglb.filekit.dialogs.openFileSaver
 import io.github.vinceglb.filekit.path
 import java.awt.GraphicsEnvironment
@@ -142,5 +144,29 @@ actual object PngFileWriter {
         val target = ensureFileWithExtension(picked.path, startDir, cleanExt)
         target.writeText(content, Charsets.UTF_8)
         return target.absolutePath
+    }
+
+    actual suspend fun openTextFileWithDialogAsync(
+        extensions: List<String>,
+        dialogTitle: String,
+        initialDirectoryPath: String,
+    ): Pair<String, String>? {
+        if (GraphicsEnvironment.isHeadless()) return null
+        val startDir = resolveInitialSaveDirectory(initialDirectoryPath)
+        val cleanExts = extensions.map { it.trimStart('.').lowercase() }.filter { it.isNotBlank() }
+        val effectiveTitle = dialogTitle.ifBlank {
+            activeRuntimeLanguage.str("filedlg_open_interchange")
+        }
+        val picked = FileKit.openFilePicker(
+            type = if (cleanExts.isEmpty()) FileKitType.File() else FileKitType.File(extensions = cleanExts),
+            directory = PlatformFile(startDir.absolutePath),
+            dialogSettings = FileKitDialogSettings(title = effectiveTitle),
+        ) ?: return null
+
+        val file = File(picked.path)
+        if (!file.exists() || !file.isFile) return null
+        file.parentFile?.let { lastExportDirectoryPath = it.absolutePath }
+        val text = runCatching { file.readText(Charsets.UTF_8) }.getOrNull() ?: return null
+        return file.absolutePath to text
     }
 }

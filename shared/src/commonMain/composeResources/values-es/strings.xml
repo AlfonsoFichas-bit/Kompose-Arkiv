@@ -1216,4 +1216,49 @@
     <string name="insp_composite_section">Subdiagrama Compuesto</string>
     <string name="insp_waypoints_count">Puntos de Quiebre Manuales: %1$d</string>
     <string name="ws_cmd_open_ark">Abrir Proyecto (.ark)</string>
+
+    <!-- Diagram Clipboard (Copy, Paste as New, Paste as Link, Duplicate) -->
+    <string name="ribbon_copy">Copiar</string>
+    <string name="ribbon_paste_new">Pegar</string>
+    <string name="ribbon_paste_link">Pegar Vínculo</string>
+    <string name="ribbon_duplicate">Duplicar</string>
+    <string name="ctx_copy_ctrl_c">Copiar Selección (Ctrl+C)</string>
+    <string name="ctx_duplicate_ctrl_d">Duplicar en el Diagrama (Ctrl+D)</string>
+    <string name="ctx_paste_new_ctrl_v">Pegar como Nuevo Elemento (Ctrl+V)</string>
+    <string name="ctx_paste_link_ctrl_shift_v">Pegar como Vínculo (Ctrl+Shift+V)</string>
+    <string name="ws_status_copied_elements">%1$d elemento(s) copiado(s) al portapapeles del diagrama</string>
+    <string name="ws_status_pasted_new">%1$d elemento(s) clonado(s) en el diagrama</string>
+    <string name="ws_status_pasted_link">%1$d elemento(s) existente(s) vinculado(s) en el diagrama</string>
+    <string name="ws_status_duplicated">%1$d elemento(s) duplicado(s)</string>
+    <string name="ws_status_paste_link_already_present">Los elementos copiados ya están en este diagrama — use Pegar como Nuevo (Ctrl+V) para clonar</string>
+    <string name="ws_status_paste_incompatible">Los tipos de elemento copiados no son compatibles con esta notación de diagrama</string>
+    <string name="ws_status_clipboard_empty">El portapapeles está vacío — seleccione elementos y pulse Ctrl+C primero</string>
+    <string name="ws_cmd_copy_selection">Copiar Elementos Seleccionados (Ctrl+C)</string>
+    <string name="ws_cmd_paste_new">Pegar como Nuevos Elementos (Ctrl+V)</string>
+    <string name="ws_cmd_paste_link">Pegar como Vínculo al Elemento (Ctrl+Shift+V)</string>
+    <string name="ws_cmd_duplicate_selection">Duplicar Elementos Seleccionados (Ctrl+D)</string>
+
+    <!-- Model Interchange (XMI 2.5, PlantUML, Mermaid) -->
+    <string name="eng_interchange">XMI / PlantUML</string>
+    <string name="ribbon_interchange_xmi">XMI / PlantUML</string>
+    <string name="ws_cmd_interchange">Intercambio de Modelos (XMI 2.5, PlantUML y Mermaid)</string>
+    <string name="wb_ic_title">Intercambio Estándar de Modelos (XMI 2.5 • PlantUML • Mermaid)</string>
+    <string name="wb_ic_subtitle">Exporte o importe especificaciones UML, ER y Secuencia con disposición automática del diagrama.</string>
+    <string name="wb_ic_format_label">Formato:</string>
+    <string name="wb_ic_scope_diagram">Diagrama Activo</string>
+    <string name="wb_ic_scope_package">Paquete Seleccionado</string>
+    <string name="wb_ic_export_btn">Generar Exportación</string>
+    <string name="wb_ic_import_btn">Importar al Paquete</string>
+    <string name="wb_ic_load_file_btn">Abrir Archivo...</string>
+    <string name="wb_ic_save_file_btn">Guardar en Disco...</string>
+    <string name="wb_ic_open_diagram_chk">Abrir diagrama importado</string>
+    <string name="wb_ic_status_exported_diag">Diagrama «%1$s» exportado como %2$s</string>
+    <string name="wb_ic_status_exported_pkg">Paquete «%1$s» exportado como %2$s</string>
+    <string name="wb_ic_status_imported">Importado %1$s: %2$d elemento(s), %3$d relación(es)</string>
+    <string name="wb_ic_status_loaded_file">Archivo cargado ← %1$s</string>
+    <string name="wb_ic_status_saved_file">Archivo guardado → %1$s</string>
+    <string name="wb_ic_status_empty">Pegue o abra contenido XMI, PlantUML o Mermaid antes de importar</string>
+    <string name="wb_ic_status_no_active_diag">No hay diagrama activo — exportando el paquete seleccionado</string>
+    <string name="filedlg_open_interchange">Abrir Modelo XMI, PlantUML o Mermaid</string>
+    <string name="filedlg_save_interchange">Guardar Archivo %1$s</string>
 </resources>

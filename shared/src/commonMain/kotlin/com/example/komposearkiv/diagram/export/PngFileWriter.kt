@@ -20,4 +20,9 @@ expect object PngFileWriter {
         dialogTitle: String = "",
         initialDirectoryPath: String = "",
     ): String?
+    suspend fun openTextFileWithDialogAsync(
+        extensions: List<String>,
+        dialogTitle: String = "",
+        initialDirectoryPath: String = "",
+    ): Pair<String, String>?
 }

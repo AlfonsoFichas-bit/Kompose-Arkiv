@@ -513,6 +513,10 @@ fun ArkivCommandHeader(
     onUndoClick: () -> Unit = {},
     onRedoClick: () -> Unit = {},
     onDeleteClick: () -> Unit = {},
+    onCopyClick: () -> Unit = {},
+    onPasteNewClick: () -> Unit = {},
+    onPasteLinkClick: () -> Unit = {},
+    onDuplicateClick: () -> Unit = {},
     onSelectPointerClick: () -> Unit = {},
     diagramFontSpec: DiagramFontSpec = DiagramFontSpec.DEFAULT,
     onDiagramFontSpecChange: (DiagramFontSpec) -> Unit = {},
@@ -879,6 +883,31 @@ fun ArkivCommandHeader(
                                 enabled = availability.canRedo,
                                 onClick = onRedoClick,
                             )
+                            ToolbarVerticalDivider()
+                            RibbonPillButton(
+                                label = str("ribbon_copy"),
+                                icon = FluentRibbonIconKind.SaveCopy,
+                                enabled = availability.canCopySelection,
+                                onClick = onCopyClick,
+                            )
+                            RibbonPillButton(
+                                label = str("ribbon_paste_new"),
+                                icon = FluentRibbonIconKind.AddElement,
+                                enabled = availability.canPasteClipboard,
+                                onClick = onPasteNewClick,
+                            )
+                            RibbonPillButton(
+                                label = str("ribbon_paste_link"),
+                                icon = FluentRibbonIconKind.RouteOrthogonal,
+                                enabled = availability.canPasteClipboard,
+                                onClick = onPasteLinkClick,
+                            )
+                            RibbonPillButton(
+                                label = str("ribbon_duplicate"),
+                                icon = FluentRibbonIconKind.SaveCopy,
+                                enabled = availability.canDuplicateSelection,
+                                onClick = onDuplicateClick,
+                            )
                             RibbonIconButton(
                                 FluentRibbonIconKind.DeleteTrash,
                                 tint = Color(0xFFDC2626),
@@ -1156,6 +1185,12 @@ fun ArkivCommandHeader(
                             )
                             ToolbarVerticalDivider()
                             RibbonPillButton(
+                                label = str("ribbon_interchange_xmi"),
+                                icon = FluentRibbonIconKind.CodeBraces,
+                                enabled = availability.canOpenInterchange,
+                                onClick = { onOpenEngineeringSubTab(EngineeringSubTab.Interchange) },
+                            )
+                            RibbonPillButton(
                                 label = str("ribbon_generate_report"),
                                 icon = FluentRibbonIconKind.DocReport,
                                 enabled = availability.canGenerateReport,
@@ -1193,6 +1228,12 @@ fun ArkivCommandHeader(
                                 onClick = { onOpenEngineeringSubTab(EngineeringSubTab.MdgProfiles) },
                             )
                             ToolbarVerticalDivider()
+                            RibbonPillButton(
+                                label = str("ribbon_interchange_xmi"),
+                                icon = FluentRibbonIconKind.CodeBraces,
+                                enabled = availability.canOpenInterchange,
+                                onClick = { onOpenEngineeringSubTab(EngineeringSubTab.Interchange) },
+                            )
                             RibbonPillButton(
                                 label = str("ribbon_ea_scripts"),
                                 icon = FluentRibbonIconKind.ScriptTerminal,

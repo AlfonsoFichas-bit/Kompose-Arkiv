@@ -48,6 +48,7 @@ import com.example.komposearkiv.api.EaApiSession
 import com.example.komposearkiv.codegen.CodeEngineering
 import com.example.komposearkiv.codegen.CodeLanguage
 import com.example.komposearkiv.core.data.ModelRepository
+import com.example.komposearkiv.core.model.EaDiagram
 import com.example.komposearkiv.diagram.export.PngFileWriter
 import com.example.komposearkiv.docsgen.DocumentFormat
 import com.example.komposearkiv.docsgen.EaDocumentGenerator
@@ -70,6 +71,9 @@ fun ScriptingAndToolsPane(
     securityManager: SecurityAndVersioningManager = remember { SecurityAndVersioningManager() },
     defaultSaveDirectoryPath: String = "",
     generatedCodeOverride: Pair<CodeLanguage, String>? = null,
+    activeDiagram: EaDiagram? = null,
+    defaultDiagramStyleEx: String = "",
+    onOpenImportedDiagram: (EaDiagram) -> Unit = {},
     onModelMutated: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -129,6 +133,15 @@ fun ScriptingAndToolsPane(
                     defaultSaveDirectoryPath = defaultSaveDirectoryPath,
                     generatedCodeOverride = generatedCodeOverride,
                     onModelMutated = onModelMutated,
+                )
+                EngineeringSubTab.Interchange -> ModelInterchangeTab(
+                    repo = repo,
+                    selectedPackageId = selectedPackageId,
+                    activeDiagram = activeDiagram,
+                    defaultDiagramStyleEx = defaultDiagramStyleEx,
+                    defaultSaveDirectoryPath = defaultSaveDirectoryPath,
+                    onModelMutated = onModelMutated,
+                    onOpenImportedDiagram = onOpenImportedDiagram,
                 )
                 EngineeringSubTab.Documentation -> DocsGeneratorTab(repo, selectedPackageId, defaultSaveDirectoryPath)
                 EngineeringSubTab.Scripting -> ScriptRunnerTab(repo, selectedPackageId, onModelMutated)

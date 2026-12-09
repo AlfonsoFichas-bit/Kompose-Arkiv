@@ -155,6 +155,11 @@ fun UmlCanvasPane(
     onUpdateConnectorWaypoints: (connectorId: Int, waypoints: List<Offset>, statusKey: String) -> Unit = { _, _, _ -> },
     onResetConnectorWaypoints: (Int) -> Unit = {},
     onReverseConnector: (Int) -> Unit = {},
+    hasClipboard: Boolean = false,
+    onCopySelection: () -> Unit = {},
+    onDuplicateSelection: () -> Unit = {},
+    onPasteNewAt: (Offset) -> Unit = {},
+    onPasteLinkAt: (Offset) -> Unit = {},
     activeDragPayload: CanvasDragPayload? = null,
     dragWindowPosPx: Offset = Offset.Zero,
     onCanvasBoundsInWindowChange: (Rect) -> Unit = {},
@@ -296,6 +301,7 @@ fun UmlCanvasPane(
     val currentCompositeObjectIds by rememberUpdatedState(compositeObjectIds)
     val currentAllDiagrams by rememberUpdatedState(allDiagrams)
     val currentCanTransformMda by rememberUpdatedState(canTransformMda)
+    val currentHasClipboard by rememberUpdatedState(hasClipboard)
     val currentOnViewportChange by rememberUpdatedState(onViewportChange)
     val currentOnSelectObjects by rememberUpdatedState(onSelectObjects)
     val currentOnSelectConnector by rememberUpdatedState(onSelectConnector)
@@ -833,6 +839,7 @@ fun UmlCanvasPane(
                                                     target = CanvasContextTarget.EmptyCanvasTarget(
                                                         worldPos = worldPos,
                                                         canTransformMda = currentCanTransformMda,
+                                                        hasClipboard = currentHasClipboard,
                                                     ),
                                                 )
                                             }
@@ -1256,6 +1263,8 @@ fun UmlCanvasPane(
                         onDismiss = { contextMenuState = null },
                         onOpenOrCreateComposite = onOpenOrCreateComposite,
                         onUnlinkComposite = onUnlinkComposite,
+                        onCopySelection = onCopySelection,
+                        onDuplicateSelection = onDuplicateSelection,
                         onRenameElement = { objId -> startInlineRename(objId) },
                         onFindInDiagrams = onFindInDiagrams,
                         onBringToFront = onBringToFront,
@@ -1285,6 +1294,8 @@ fun UmlCanvasPane(
                         onResetBendPoints = onResetConnectorWaypoints,
                         onReverseConnector = onReverseConnector,
                         onRenameConnector = { connId -> startInlineConnectorRename(connId) },
+                        onPasteNewAt = onPasteNewAt,
+                        onPasteLinkAt = onPasteLinkAt,
                         onAutoLayoutTb = onAutoLayoutClick,
                         onAutoLayoutLr = onAutoLayoutLrClick,
                         onTransformMda = onTransformMdaClick,

@@ -54,6 +54,7 @@ sealed interface CanvasContextTarget {
     data class EmptyCanvasTarget(
         val worldPos: Offset,
         val canTransformMda: Boolean,
+        val hasClipboard: Boolean = false,
     ) : CanvasContextTarget
 }
 
@@ -79,6 +80,8 @@ fun CanvasContextMenuOverlay(
     // Element callbacks
     onOpenOrCreateComposite: (objectId: Int) -> Unit,
     onUnlinkComposite: (objectId: Int) -> Unit,
+    onCopySelection: () -> Unit = {},
+    onDuplicateSelection: () -> Unit = {},
     onRenameElement: (objectId: Int) -> Unit,
     onFindInDiagrams: (objectId: Int) -> Unit,
     onBringToFront: () -> Unit,
@@ -91,6 +94,8 @@ fun CanvasContextMenuOverlay(
     onReverseConnector: (connectorId: Int) -> Unit,
     onRenameConnector: (connectorId: Int) -> Unit,
     // Canvas callbacks
+    onPasteNewAt: (worldPos: Offset) -> Unit = {},
+    onPasteLinkAt: (worldPos: Offset) -> Unit = {},
     onAutoLayoutTb: () -> Unit,
     onAutoLayoutLr: () -> Unit,
     onTransformMda: () -> Unit,
@@ -159,6 +164,15 @@ fun CanvasContextMenuOverlay(
                         ContextMenuDivider()
                     }
 
+                    ContextMenuItem(iconGlyph = "⎘", label = str("ctx_copy_ctrl_c")) {
+                        onDismiss()
+                        onCopySelection()
+                    }
+                    ContextMenuItem(iconGlyph = "⧉", label = str("ctx_duplicate_ctrl_d")) {
+                        onDismiss()
+                        onDuplicateSelection()
+                    }
+                    ContextMenuDivider()
                     ContextMenuItem(iconGlyph = "✎", label = str("ctx_rename_f2")) {
                         onDismiss()
                         onRenameElement(target.objectId)
@@ -238,6 +252,24 @@ fun CanvasContextMenuOverlay(
 
                 is CanvasContextTarget.EmptyCanvasTarget -> {
                     ContextMenuHeader(title = str("ctx_header_canvas"), subtitle = null)
+                    if (target.hasClipboard) {
+                        ContextMenuItem(
+                            iconGlyph = "⎘",
+                            label = str("ctx_paste_new_ctrl_v"),
+                            accent = true,
+                        ) {
+                            onDismiss()
+                            onPasteNewAt(target.worldPos)
+                        }
+                        ContextMenuItem(
+                            iconGlyph = "⛓",
+                            label = str("ctx_paste_link_ctrl_shift_v"),
+                        ) {
+                            onDismiss()
+                            onPasteLinkAt(target.worldPos)
+                        }
+                        ContextMenuDivider()
+                    }
                     ContextMenuItem(iconGlyph = "⇣", label = str("ctx_autolayout_tb")) {
                         onDismiss()
                         onAutoLayoutTb()

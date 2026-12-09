@@ -39,6 +39,7 @@ import com.example.komposearkiv.core.model.EaConnector
 import com.example.komposearkiv.diagram.canvas.ConnectorRoutingMode
 import com.example.komposearkiv.diagram.canvas.UpdateConnectorCommand
 import com.example.komposearkiv.diagram.chen.ChenErGeometry
+import com.example.komposearkiv.diagram.clipboard.PasteMode
 import com.example.komposearkiv.diagram.toolbox.UmlToolboxCatalog
 import com.example.komposearkiv.i18n.AppLanguage
 import com.example.komposearkiv.i18n.LocalAppLanguage
@@ -170,6 +171,7 @@ fun App(
             state.selectedObjectIds,
             state.selectedConnectorId,
             state.browserSelectedElementId,
+            state.clipboardPayload,
             state.modelRevision,
             state.stressTestActive,
         ) {
@@ -259,12 +261,28 @@ fun App(
                             state.canvasHasFocus &&
                             !state.isCanvasInlineEditing
                         when {
-                            ctrlOrMeta && keyEvent.key == Key.Z && canRunCanvasShortcuts -> {
+                            ctrlOrMeta && !keyEvent.isShiftPressed && keyEvent.key == Key.Z && canRunCanvasShortcuts -> {
                                 state.runUndo()
                                 true
                             }
                             ctrlOrMeta && keyEvent.key == Key.Y && canRunCanvasShortcuts -> {
                                 state.runRedo()
+                                true
+                            }
+                            ctrlOrMeta && !keyEvent.isShiftPressed && keyEvent.key == Key.C && canRunCanvasShortcuts -> {
+                                state.copySelectionToClipboard(activeDiagram, activeSnapshot)
+                                true
+                            }
+                            ctrlOrMeta && !keyEvent.isShiftPressed && keyEvent.key == Key.V && canRunCanvasShortcuts -> {
+                                state.pasteFromClipboard(activeDiagram, activeSnapshot, PasteMode.AsNew)
+                                true
+                            }
+                            ctrlOrMeta && keyEvent.isShiftPressed && keyEvent.key == Key.V && canRunCanvasShortcuts -> {
+                                state.pasteFromClipboard(activeDiagram, activeSnapshot, PasteMode.AsLink)
+                                true
+                            }
+                            ctrlOrMeta && !keyEvent.isShiftPressed && keyEvent.key == Key.D && canRunCanvasShortcuts -> {
+                                state.duplicateSelection(activeDiagram, activeSnapshot)
                                 true
                             }
                             keyEvent.key == Key.Delete && canRunCanvasShortcuts -> {
@@ -340,6 +358,10 @@ fun App(
                 onUndoClick = state::runUndo,
                 onRedoClick = state::runRedo,
                 onDeleteClick = { state.runDelete(activeSnapshot) },
+                onCopyClick = { state.copySelectionToClipboard(activeDiagram, activeSnapshot) },
+                onPasteNewClick = { state.pasteFromClipboard(activeDiagram, activeSnapshot, PasteMode.AsNew) },
+                onPasteLinkClick = { state.pasteFromClipboard(activeDiagram, activeSnapshot, PasteMode.AsLink) },
+                onDuplicateClick = { state.duplicateSelection(activeDiagram, activeSnapshot) },
                 onSelectPointerClick = {
                     state.activeTool = null
                     state.marqueeSelectMode = false
@@ -693,6 +715,9 @@ fun App(
                                 securityManager = state.securityManager,
                                 defaultSaveDirectoryPath = state.preferredSaveDirectoryPath,
                                 generatedCodeOverride = state.pendingGeneratedCodePreview,
+                                activeDiagram = activeDiagram,
+                                defaultDiagramStyleEx = activeFontSpec.mergeIntoStyleEx(""),
+                                onOpenImportedDiagram = state::openDiagramInEditor,
                                 onModelMutated = { state.modelRevision++ },
                             )
                         }
@@ -761,6 +786,15 @@ fun App(
                                 onUpdateConnectorWaypoints = state::updateConnectorWaypoints,
                                 onResetConnectorWaypoints = state::resetConnectorWaypoints,
                                 onReverseConnector = state::reverseConnector,
+                                hasClipboard = ribbonAvailability.canPasteClipboard,
+                                onCopySelection = { state.copySelectionToClipboard(activeDiagram, activeSnapshot) },
+                                onDuplicateSelection = { state.duplicateSelection(activeDiagram, activeSnapshot) },
+                                onPasteNewAt = { worldPos ->
+                                    state.pasteFromClipboard(activeDiagram, activeSnapshot, PasteMode.AsNew, worldPos)
+                                },
+                                onPasteLinkAt = { worldPos ->
+                                    state.pasteFromClipboard(activeDiagram, activeSnapshot, PasteMode.AsLink, worldPos)
+                                },
                                 activeDragPayload = state.activeDragPayload,
                                 dragWindowPosPx = state.dragWindowPosPx,
                                 onCanvasBoundsInWindowChange = { state.canvasBoundsInWindowPx = it },

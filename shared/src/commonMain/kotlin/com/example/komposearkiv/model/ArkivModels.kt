@@ -47,6 +47,7 @@ enum class WorkspaceViewMode(val tabTitle: String) {
  */
 enum class EngineeringSubTab(val label: String) {
     CodeEngineering("Code Engineering"),
+    Interchange("XMI / PlantUML"),
     Documentation("Documentation"),
     Scripting("EA Scripting"),
     Simulation("BPSim Simulator"),

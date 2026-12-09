@@ -38,6 +38,7 @@ data class RibbonActionAvailability(
     val canOpenMdgTechnologies: Boolean = false,
     val canOpenScripting: Boolean = false,
     val canOpenBaselines: Boolean = false,
+    val canOpenInterchange: Boolean = false,
     val canTogglePropertiesPane: Boolean = false,
     val canRunBenchmark: Boolean = false,
     // Active-diagram canvas actions (require an open project AND an active diagram in DiagramEditor)
@@ -59,6 +60,9 @@ data class RibbonActionAvailability(
     val canDeleteSelection: Boolean = false,
     val canFindInDiagrams: Boolean = false,
     val canAlignElements: Boolean = false,
+    val canCopySelection: Boolean = false,
+    val canPasteClipboard: Boolean = false,
+    val canDuplicateSelection: Boolean = false,
 ) {
     /**
      * Returns true if [tab] contains at least one currently enabled action.
@@ -101,6 +105,7 @@ data class RibbonActionAvailability(
             hasBrowserSelectedElement: Boolean,
             canUndoHistory: Boolean,
             canRedoHistory: Boolean,
+            hasClipboardPayload: Boolean = false,
             stressTestActive: Boolean = false,
         ): RibbonActionAvailability {
             if (!hasActiveProject) {
@@ -131,6 +136,7 @@ data class RibbonActionAvailability(
                 canOpenMdgTechnologies = true,
                 canOpenScripting = true,
                 canOpenBaselines = true,
+                canOpenInterchange = true,
                 canTogglePropertiesPane = true,
                 canRunBenchmark = true,
                 canToggleToolboxPane = inDiagramEditor,
@@ -150,6 +156,9 @@ data class RibbonActionAvailability(
                 canDeleteSelection = editableCanvas && hasSelectionOnCanvas,
                 canFindInDiagrams = selectedElementCount > 0 || hasBrowserSelectedElement,
                 canAlignElements = editableCanvas && selectedElementCount >= 2,
+                canCopySelection = editableCanvas && selectedElementCount > 0,
+                canPasteClipboard = editableCanvas && hasClipboardPayload,
+                canDuplicateSelection = editableCanvas && selectedElementCount > 0,
             )
         }
 
@@ -167,6 +176,7 @@ data class RibbonActionAvailability(
             hasBrowserSelectedElement = state.browserSelectedElementId != null,
             canUndoHistory = state.commandManager.canUndo,
             canRedoHistory = state.commandManager.canRedo,
+            hasClipboardPayload = state.clipboardPayload?.isEmpty == false,
             stressTestActive = state.stressTestActive,
         )
     }

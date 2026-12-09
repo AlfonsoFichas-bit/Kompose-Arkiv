@@ -311,6 +311,7 @@ object UmlTerminology {
 
     fun engineeringSubTabLabel(subTab: EngineeringSubTab, lang: AppLanguage = AppLanguage.EN): String = when (subTab) {
         EngineeringSubTab.CodeEngineering -> lang.str("eng_code")
+        EngineeringSubTab.Interchange -> lang.str("eng_interchange")
         EngineeringSubTab.Documentation -> lang.str("eng_docs")
         EngineeringSubTab.Scripting -> lang.str("eng_scripting")
         EngineeringSubTab.Simulation -> lang.str("eng_simulation")

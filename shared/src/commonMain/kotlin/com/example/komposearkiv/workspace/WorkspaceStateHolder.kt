@@ -42,6 +42,10 @@ import com.example.komposearkiv.diagram.canvas.UpdateElementsStyleCommand
 import com.example.komposearkiv.diagram.canvas.ViewportState
 import com.example.komposearkiv.diagram.canvas.toRect
 import com.example.komposearkiv.diagram.chen.ChenErGeometry
+import com.example.komposearkiv.diagram.clipboard.DiagramClipboardPayload
+import com.example.komposearkiv.diagram.clipboard.DiagramClipboardService
+import com.example.komposearkiv.diagram.clipboard.PasteMode
+import com.example.komposearkiv.diagram.clipboard.PastePreparationResult
 import com.example.komposearkiv.diagram.export.DiagramPngExporter
 import com.example.komposearkiv.diagram.export.DiagramSvgExporter
 import com.example.komposearkiv.diagram.export.PngFileWriter
@@ -352,6 +356,9 @@ class WorkspaceStateHolder(
     var selectedObjectIds by mutableStateOf(emptySet<Int>())
     var browserSelectedElementId by mutableStateOf<Int?>(null)
     var selectedConnectorId by mutableStateOf<Int?>(null)
+    var clipboardPayload by mutableStateOf<DiagramClipboardPayload?>(null)
+        private set
+    private var clipboardPasteStep: Int = 0
     var activeTool by mutableStateOf<ToolboxEntry?>(null)
     var routingMode by mutableStateOf(appSettings.routingMode)
     var viewport by mutableStateOf(ViewportState())
@@ -665,6 +672,8 @@ class WorkspaceStateHolder(
         selectedObjectIds = emptySet()
         browserSelectedElementId = null
         selectedConnectorId = null
+        clipboardPayload = null
+        clipboardPasteStep = 0
         activeTool = null
         marqueeSelectMode = false
         stressTestActive = false
@@ -1572,6 +1581,90 @@ class WorkspaceStateHolder(
         }
     }
 
+    fun copySelectionToClipboard(activeDiagram: EaDiagram?, activeSnapshot: DiagramRenderSnapshot): Boolean {
+        if (!hasActiveProject || stressTestActive || activeDiagram == null) return false
+        val captured = DiagramClipboardService.captureSelection(
+            repo = repo,
+            sourceDiagram = activeDiagram,
+            snapshot = activeSnapshot,
+            selectedObjectIds = selectedObjectIds,
+        ) ?: return false
+        clipboardPayload = captured
+        clipboardPasteStep = 0
+        statusMessage = appLanguage.str("ws_status_copied_elements", captured.entries.size)
+        return true
+    }
+
+    fun pasteFromClipboard(
+        activeDiagram: EaDiagram?,
+        activeSnapshot: DiagramRenderSnapshot,
+        mode: PasteMode,
+        targetWorldOrigin: Offset? = null,
+    ): Boolean {
+        if (!hasActiveProject || stressTestActive || activeDiagram == null) return false
+        val nextStep = clipboardPasteStep + 1
+        val outcome = DiagramClipboardService.preparePaste(
+            payload = clipboardPayload,
+            targetDiagram = activeDiagram,
+            targetSnapshot = activeSnapshot,
+            mode = mode,
+            pasteStep = nextStep,
+            targetWorldOrigin = targetWorldOrigin,
+        )
+        return when (outcome) {
+            PastePreparationResult.EmptyClipboard -> {
+                statusMessage = appLanguage.str("ws_status_clipboard_empty")
+                false
+            }
+            PastePreparationResult.NoCompatibleElements -> {
+                statusMessage = appLanguage.str("ws_status_paste_incompatible")
+                false
+            }
+            PastePreparationResult.AllElementsAlreadyOnDiagram -> {
+                statusMessage = appLanguage.str("ws_status_paste_link_already_present")
+                false
+            }
+            is PastePreparationResult.Ready -> {
+                commandManager.execute(outcome.command, repo)
+                clipboardPasteStep = nextStep
+                selectedObjectIds = outcome.command.pastedObjectIds
+                browserSelectedElementId = outcome.command.pastedObjectIds.firstOrNull()
+                selectedConnectorId = null
+                expandedPackageIds = expandedPackageIds + activeDiagram.packageId
+                modelRevision++
+                statusMessage = if (mode == PasteMode.AsLink) {
+                    appLanguage.str("ws_status_pasted_link", outcome.command.pastedCount)
+                } else {
+                    appLanguage.str("ws_status_pasted_new", outcome.command.pastedCount)
+                }
+                true
+            }
+        }
+    }
+
+    fun duplicateSelection(activeDiagram: EaDiagram?, activeSnapshot: DiagramRenderSnapshot): Boolean {
+        if (!hasActiveProject || stressTestActive || activeDiagram == null) return false
+        val outcome = DiagramClipboardService.prepareDuplicate(
+            repo = repo,
+            diagram = activeDiagram,
+            snapshot = activeSnapshot,
+            selectedObjectIds = selectedObjectIds,
+        )
+        return when (outcome) {
+            is PastePreparationResult.Ready -> {
+                commandManager.execute(outcome.command, repo)
+                selectedObjectIds = outcome.command.pastedObjectIds
+                browserSelectedElementId = outcome.command.pastedObjectIds.firstOrNull()
+                selectedConnectorId = null
+                expandedPackageIds = expandedPackageIds + activeDiagram.packageId
+                modelRevision++
+                statusMessage = appLanguage.str("ws_status_duplicated", outcome.command.pastedCount)
+                true
+            }
+            else -> false
+        }
+    }
+
     fun openFindInDiagramsDialog(explicitObjectId: Int? = null) {
         val targetId = explicitObjectId
             ?: selectedObjectIds.singleOrNull()
@@ -1998,8 +2091,8 @@ class WorkspaceStateHolder(
             add(Triple(lang.str("ws_cmd_open_settings"), lang.str("ws_cmd_sub_prefs"), { openSettingsDialog(SettingsCategoryTab.Language) }))
             add(Triple(lang.str("ws_cmd_change_ui_font"), lang.str("ws_cmd_sub_typo"), { openSettingsDialog(SettingsCategoryTab.Typography) }))
             if (availability.canSaveProject) {
-                add(Triple(lang.str("ws_cmd_save_ark"), lang.str("ws_cmd_sub_repo"), { saveProject(); Unit }))
-                add(Triple(lang.str("ws_cmd_save_copy"), lang.str("ws_cmd_sub_repo"), { saveProjectCopy() }))
+                add(Triple(lang.str("ws_cmd_save_ark"), lang.str("ws_cmd_sub_repo")) { saveProject() })
+                add(Triple(lang.str("ws_cmd_save_copy"), lang.str("ws_cmd_sub_repo")) { saveProjectCopy() })
             }
             if (availability.canCreateDiagram) {
                 add(Triple(lang.str("ws_cmd_open_launcher"), lang.str("ws_cmd_sub_new_diag"), { openDiagramLauncherForType("Logical") }))
@@ -2025,6 +2118,20 @@ class WorkspaceStateHolder(
                     activeEngineeringSubTab = EngineeringSubTab.CodeEngineering
                     pushHistory(WorkspaceViewMode.EngineeringTools, selectedDiagramId)
                 }))
+            }
+            if (availability.canOpenInterchange) {
+                add(Triple(lang.str("ws_cmd_interchange"), lang.str("ws_cmd_sub_publish"), {
+                    activeEngineeringSubTab = EngineeringSubTab.Interchange
+                    pushHistory(WorkspaceViewMode.EngineeringTools, selectedDiagramId)
+                }))
+            }
+            if (availability.canCopySelection) {
+                add(Triple(lang.str("ws_cmd_copy_selection"), lang.str("ws_cmd_sub_design")) { copySelectionToClipboard(activeDiagram, activeSnapshot) })
+                add(Triple(lang.str("ws_cmd_duplicate_selection"), lang.str("ws_cmd_sub_design")) { duplicateSelection(activeDiagram, activeSnapshot) })
+            }
+            if (availability.canPasteClipboard) {
+                add(Triple(lang.str("ws_cmd_paste_new"), lang.str("ws_cmd_sub_design")) { pasteFromClipboard(activeDiagram, activeSnapshot, PasteMode.AsNew) })
+                add(Triple(lang.str("ws_cmd_paste_link"), lang.str("ws_cmd_sub_design")) { pasteFromClipboard(activeDiagram, activeSnapshot, PasteMode.AsLink) })
             }
             if (availability.canAutoLayout) {
                 add(Triple(lang.str("ws_cmd_autolayout"), lang.str("ws_cmd_sub_layout"), { runAutoLayout(activeDiagram, activeSnapshot, false) }))
