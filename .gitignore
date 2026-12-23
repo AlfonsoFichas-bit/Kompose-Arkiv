@@ -19,5 +19,6 @@ captures
 node_modules/
 .kompose-arkiv
 .aistudio
+.thinkrail
 
 
