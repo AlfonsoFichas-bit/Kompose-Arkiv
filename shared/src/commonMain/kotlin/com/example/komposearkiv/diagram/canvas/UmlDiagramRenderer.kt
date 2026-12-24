@@ -45,6 +45,8 @@ import com.example.komposearkiv.diagram.chen.ChenErRenderer.drawChenConnector
 import com.example.komposearkiv.diagram.chen.ChenErRenderer.drawChenEntity
 import com.example.komposearkiv.diagram.chen.ChenErRenderer.drawChenRelationship
 import com.example.komposearkiv.diagram.chen.ChenErRenderer.drawChenSpecialization
+import com.example.komposearkiv.diagram.theme.DiagramThemePalette
+import com.example.komposearkiv.diagram.theme.DiagramVisualTheme
 import com.example.komposearkiv.diagram.typography.DiagramFontSpec
 import com.example.komposearkiv.theme.ArkivColors
 import kotlin.math.ceil
@@ -61,7 +63,11 @@ import kotlin.math.min
 object UmlDiagramRenderer {
     private val dashedEffect = PathEffect.dashPathEffect(floatArrayOf(7f, 5f), 0f)
 
-    fun drawGrid(drawScope: DrawScope, viewport: ViewportState) = with(drawScope) {
+    fun drawGrid(
+        drawScope: DrawScope,
+        viewport: ViewportState,
+        theme: DiagramVisualTheme = DiagramVisualTheme.DEFAULT,
+    ) = with(drawScope) {
         val visible = viewport.visibleWorldRect(size.width, size.height)
         val step = if (viewport.zoom < 0.45f) 100f else 24f
         val startX = floor(visible.left / step) * step
@@ -69,8 +75,9 @@ object UmlDiagramRenderer {
         val startY = floor(visible.top / step) * step
         val endY = ceil(visible.bottom / step) * step
 
-        val minorColor = Color(0xFFEAEFF6)
-        val majorColor = Color(0xFFD6E0EE)
+        val palette = theme.palette
+        val minorColor = palette.gridMinor
+        val majorColor = palette.gridMajor
 
         withTransform({
             translate(viewport.panX, viewport.panY)
@@ -127,7 +134,9 @@ object UmlDiagramRenderer {
         draggingWaypointsConnectorId: Int? = null,
         draggingWaypointsOverride: List<Offset>? = null,
         activeWaypointIndex: Int? = null,
+        theme: DiagramVisualTheme = DiagramVisualTheme.DEFAULT,
     ) = with(drawScope) {
+        val palette = theme.palette
         textCache.activeFontSpec = fontSpec
 
         val movingObjectIds = if (resizingObjectId == null && dragDeltaWorld != Offset.Zero) {
@@ -209,6 +218,7 @@ object UmlDiagramRenderer {
                     textMeasurer = textMeasurer,
                     textCache = textCache,
                     subtypeCenters = subtypeCenters,
+                    palette = palette,
                 )
             }
 
@@ -233,6 +243,7 @@ object UmlDiagramRenderer {
                     routingMode = routingMode,
                     textMeasurer = textMeasurer,
                     textCache = textCache,
+                    palette = palette,
                 )
             }
 
@@ -250,6 +261,7 @@ object UmlDiagramRenderer {
                     showQuicklinkHandle = false,
                     textMeasurer = textMeasurer,
                     textCache = textCache,
+                    palette = palette,
                 )
             }
 
@@ -300,6 +312,7 @@ object UmlDiagramRenderer {
                         targetElement = dstEl,
                         parallelSpec = pSpec,
                         manualWaypointsOverride = wpOverride,
+                        palette = palette,
                     )
                 } else {
                     drawUmlConnector(
@@ -316,6 +329,7 @@ object UmlDiagramRenderer {
                         targetType = dstType,
                         parallelSpec = pSpec,
                         manualWaypointsOverride = wpOverride,
+                        palette = palette,
                     )
                 }
             }
@@ -396,36 +410,28 @@ object UmlDiagramRenderer {
         textCache: TextMeasureCache,
         subtypeCenters: List<Offset> = emptyList(),
         isComposite: Boolean = false,
+        palette: DiagramThemePalette = DiagramVisualTheme.DEFAULT.palette,
     ) {
-        val defaultFill = when (element.objectType) {
-            "Note", "Comment" -> Color(0xFFFFF9DB)
-            "Package" -> Color(0xFFF6F9FE)
-            "Boundary" -> Color(0xFFFAFBFD)
-            "State", "Action", "Activity" -> Color(0xFFF3F8FF)
-            "Requirement" -> Color(0xFFFAFCFF)
-            "Lifeline" -> Color(0xFFF8FAFC)
-            else -> Color(0xFFFFFFFF)
-        }
-        val fill = decodeElementColor(element.backcolor, defaultFill)
-        val baseBorder = decodeElementColor(element.bordercolor, Color(0xFF4B6280))
-        val textColor = decodeElementColor(element.fontcolor, ArkivColors.TextPrimary)
+        val fill = palette.resolveNodeFill(element.objectType, element.backcolor)
+        val baseBorder = palette.resolveBorderColor(element.bordercolor)
+        val textColor = palette.resolveTextColor(element.fontcolor)
         val strokeColor = if (isSelected) ArkivColors.AccentBlue else baseBorder
         val baseWidth = element.borderWidth.coerceIn(1, 5).toFloat()
         val strokeWidth = if (isSelected) max(2.2f, baseWidth + 0.6f) else baseWidth * 1.25f
 
         when (element.objectType) {
-            ChenErGeometry.OBJ_CHEN_ENTITY -> drawChenEntity(rect, element, isSelected, textMeasurer, textCache)
-            ChenErGeometry.OBJ_CHEN_RELATIONSHIP -> drawChenRelationship(rect, element, isSelected, textMeasurer, textCache)
-            ChenErGeometry.OBJ_CHEN_SPECIALIZATION -> drawChenSpecialization(rect, element, subtypeCenters, isSelected, textMeasurer, textCache)
+            ChenErGeometry.OBJ_CHEN_ENTITY -> drawChenEntity(rect, element, isSelected, textMeasurer, textCache, palette)
+            ChenErGeometry.OBJ_CHEN_RELATIONSHIP -> drawChenRelationship(rect, element, isSelected, textMeasurer, textCache, palette)
+            ChenErGeometry.OBJ_CHEN_SPECIALIZATION -> drawChenSpecialization(rect, element, subtypeCenters, isSelected, textMeasurer, textCache, palette)
             ChenErGeometry.OBJ_CHEN_ATTRIBUTE -> {
-                drawChenAttribute(rect, element, isSelected, textMeasurer, textCache)
+                drawChenAttribute(rect, element, isSelected, textMeasurer, textCache, palette)
                 return
             }
             "Actor" -> drawActorShape(rect, element.name, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
             "UseCase" -> drawUseCaseShape(rect, element, fill, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
             "Note", "Comment", "Constraint" -> drawNoteShape(rect, element, fill, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
             "Component" -> drawComponentShape(rect, element, fill, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
-            "Node", "Device" -> drawDeploymentNodeShape(rect, element, fill, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
+            "Node", "Device" -> drawDeploymentNodeShape(rect, element, fill, palette.headerFill, palette.secondarySurfaceFill, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
             "Package" -> drawPackageShape(rect, element, fill, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
             "Decision" -> drawDiamondShape(rect, fill, strokeColor, strokeWidth)
             "InitialState", "StateNode", "FinalState", "FlowFinal" -> drawStatePseudoNode(rect, element.objectType, strokeColor)
@@ -433,20 +439,20 @@ object UmlDiagramRenderer {
             "SignalSend" -> drawSignalShape(rect, element, isSend = true, fill, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
             "SignalReceive" -> drawSignalShape(rect, element, isSend = false, fill, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
             "State", "Action", "Activity" -> drawRoundedStateWithCompartments(rect, element, operations, fill, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
-            "Lifeline" -> drawLifelineShape(rect, element, fill, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
-            "Fragment" -> drawCombinedFragmentShape(rect, element, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
-            "Table" -> drawErTableShape(rect, element, attributes, fill, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
-            "Database" -> drawDatabaseCylinderShape(rect, element, fill, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
+            "Lifeline" -> drawLifelineShape(rect, element, fill, palette.secondarySurfaceFill, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
+            "Fragment" -> drawCombinedFragmentShape(rect, element, palette.containerFill, palette.headerFill, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
+            "Table" -> drawErTableShape(rect, element, attributes, fill, palette.headerFill, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
+            "Database" -> drawDatabaseCylinderShape(rect, element, fill, palette.headerFill, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
             "Requirement" -> drawRequirementShape(rect, element, fill, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
             "Artifact" -> drawArtifactShape(rect, element, fill, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
-            "Boundary", "Swimlane" -> drawBoundaryOrSwimlaneShape(rect, element, fill, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
+            "Boundary", "Swimlane" -> drawBoundaryOrSwimlaneShape(rect, element, fill, palette.headerFill, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
             "ProvidedInterface" -> drawInterfaceLollipopOrSocket(rect, element, isSocket = false, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
             "RequiredInterface" -> drawInterfaceLollipopOrSocket(rect, element, isSocket = true, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
             "Port" -> {
                 drawRect(fill, rect.topLeft, rect.size)
                 drawRect(strokeColor, rect.topLeft, rect.size, style = Stroke(strokeWidth))
             }
-            else -> drawClassBoxShape(rect, element, attributes, operations, fill, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
+            else -> drawClassBoxShape(rect, element, attributes, operations, fill, palette.headerFill, strokeColor, textColor, strokeWidth, textMeasurer, textCache)
         }
 
         if (isComposite) {

@@ -42,6 +42,7 @@ import com.example.komposearkiv.diagram.canvas.DiagramRenderSnapshot
 import com.example.komposearkiv.diagram.canvas.ViewportState
 import com.example.komposearkiv.diagram.canvas.toRect
 import com.example.komposearkiv.diagram.chen.ChenErGeometry
+import com.example.komposearkiv.diagram.theme.DiagramVisualTheme
 import com.example.komposearkiv.i18n.str
 import com.example.komposearkiv.theme.ArkivColors
 import kotlin.math.max
@@ -151,8 +152,10 @@ fun CanvasMinimapOverlay(
     canvasHeightPx: Float,
     onViewportChange: (ViewportState) -> Unit,
     onHide: () -> Unit,
+    diagramTheme: DiagramVisualTheme = DiagramVisualTheme.DEFAULT,
     modifier: Modifier = Modifier,
 ) {
+    val palette = diagramTheme.palette
     val safeCanvasW = max(320f, canvasWidthPx)
     val safeCanvasH = max(240f, canvasHeightPx)
     val visibleWorld = viewport.visibleWorldRect(safeCanvasW, safeCanvasH)
@@ -232,7 +235,7 @@ fun CanvasMinimapOverlay(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(112.dp)
-                    .background(Color(0xFFF8FAFC))
+                    .background(palette.minimapSurface)
                     .clipToBounds()
                     .pointerInput(Unit) {
                         awaitEachGesture {
@@ -301,15 +304,15 @@ fun CanvasMinimapOverlay(
                     drawRoundRect(
                         color = when {
                             isSelected -> ArkivColors.AccentBlue.copy(alpha = 0.36f)
-                            isContainer -> Color(0xFFE2E8F0).copy(alpha = 0.55f)
-                            else -> Color(0xFFCBD5E1)
+                            isContainer -> palette.minimapContainerFill.copy(alpha = 0.6f)
+                            else -> palette.minimapNodeFill
                         },
                         topLeft = tl,
                         size = Size(w, h),
                         cornerRadius = CornerRadius(1.5f, 1.5f),
                     )
                     drawRoundRect(
-                        color = if (isSelected) ArkivColors.AccentBlue else Color(0xFF64748B),
+                        color = if (isSelected) ArkivColors.AccentBlue else palette.borderStroke.copy(alpha = 0.68f),
                         topLeft = tl,
                         size = Size(w, h),
                         cornerRadius = CornerRadius(1.5f, 1.5f),

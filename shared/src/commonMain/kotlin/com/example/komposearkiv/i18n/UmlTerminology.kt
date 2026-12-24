@@ -8,6 +8,7 @@ import com.example.komposearkiv.model.RibbonTab
 import com.example.komposearkiv.model.WorkspaceViewMode
 
 import com.example.komposearkiv.diagram.chen.ChenErGeometry
+import com.example.komposearkiv.diagram.theme.DiagramVisualTheme
 
 /**
  * Canonical UML 2.5, Crow's Foot ERD, Chen ER, C4 Architecture, and SysML
@@ -335,5 +336,15 @@ object UmlTerminology {
         ElementStylePreset.ServiceViolet -> lang.str("preset_service_violet")
         ElementStylePreset.AlertRose -> lang.str("preset_alert_rose")
         ElementStylePreset.DarkSlate -> lang.str("preset_dark_slate")
+    }
+
+    fun diagramThemeLabel(theme: DiagramVisualTheme, lang: AppLanguage = AppLanguage.EN): String = when (theme) {
+        DiagramVisualTheme.HighContrastInk -> lang.str("diag_theme_high_contrast_ink")
+        DiagramVisualTheme.FluentSlateBlue -> lang.str("diag_theme_fluent_slate_blue")
+    }
+
+    fun diagramThemeDescription(theme: DiagramVisualTheme, lang: AppLanguage = AppLanguage.EN): String = when (theme) {
+        DiagramVisualTheme.HighContrastInk -> lang.str("diag_theme_high_contrast_ink_desc")
+        DiagramVisualTheme.FluentSlateBlue -> lang.str("diag_theme_fluent_slate_blue_desc")
     }
 }

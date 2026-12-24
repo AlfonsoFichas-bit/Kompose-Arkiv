@@ -3,6 +3,7 @@ package com.example.komposearkiv.workspace
 import com.example.komposearkiv.core.data.ArkivProjectStorage
 import com.example.komposearkiv.core.model.EaDiagram
 import com.example.komposearkiv.diagram.canvas.ConnectorRoutingMode
+import com.example.komposearkiv.diagram.theme.DiagramVisualTheme
 import com.example.komposearkiv.diagram.typography.DiagramFontSpec
 import com.example.komposearkiv.i18n.AppLanguage
 import com.example.komposearkiv.i18n.UmlTerminology
@@ -28,6 +29,7 @@ internal class WorkspaceSettingsController(
         state.defaultDiagramFontSpec = next.defaultDiagramFontSpec
         state.activePerspective = next.activePerspective
         state.activeStylePreset = next.activeStylePreset
+        state.diagramTheme = next.diagramTheme
         state.showBrowserPane = next.showBrowserPane
         state.showToolboxPane = next.showToolboxPane
         state.showPropertiesPane = next.showPropertiesPane
@@ -106,6 +108,7 @@ internal class WorkspaceSettingsController(
         showGrid = state.showGrid,
         routingMode = state.routingMode,
         activeStylePreset = state.activeStylePreset,
+        diagramTheme = state.diagramTheme,
         showBrowserPane = state.showBrowserPane,
         showToolboxPane = state.showToolboxPane,
         showPropertiesPane = state.showPropertiesPane,
@@ -163,6 +166,14 @@ internal class WorkspaceSettingsController(
 
     fun selectStylePreset(preset: ElementStylePreset) {
         updateAndSaveSettings(snapshotCurrentSettings().copy(activeStylePreset = preset))
+    }
+
+    fun selectDiagramTheme(theme: DiagramVisualTheme) {
+        updateAndSaveSettings(snapshotCurrentSettings().copy(diagramTheme = theme))
+        state.statusMessage = state.appLanguage.str(
+            "app_status_diagram_theme",
+            UmlTerminology.diagramThemeLabel(theme, state.appLanguage),
+        )
     }
 
     fun selectRoutingMode(mode: ConnectorRoutingMode) {

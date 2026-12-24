@@ -14,6 +14,7 @@ import com.example.komposearkiv.diagram.canvas.TextMeasureCache
 import com.example.komposearkiv.diagram.canvas.UmlDiagramRenderer
 import com.example.komposearkiv.diagram.canvas.ViewportState
 import com.example.komposearkiv.diagram.chen.ChenErGeometry
+import com.example.komposearkiv.diagram.theme.DiagramVisualTheme
 import com.example.komposearkiv.diagram.typography.DiagramFontSpec
 import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Surface
@@ -27,6 +28,7 @@ actual object DiagramPngExporter {
         paddingPx: Int,
         fontSpec: DiagramFontSpec,
         compositeObjectIds: Set<Int>,
+        theme: DiagramVisualTheme,
     ): ByteArray {
         val objects = snapshot.diagramObjects
         val bounds = ChenErGeometry.computeExpandedDiagramBounds(objects, snapshot.elementsById)
@@ -65,6 +67,7 @@ actual object DiagramPngExporter {
                 routingMode = routingMode,
                 fontSpec = fontSpec,
                 compositeObjectIds = compositeObjectIds,
+                theme = theme,
             )
         }
 

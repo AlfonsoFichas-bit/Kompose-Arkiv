@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.komposearkiv.diagram.canvas.ConnectorRoutingMode
 import com.example.komposearkiv.diagram.canvas.DiagramAlignmentAction
+import com.example.komposearkiv.diagram.theme.DiagramVisualTheme
 import com.example.komposearkiv.diagram.typography.DiagramFontSpec
 import com.example.komposearkiv.i18n.AppLanguage
 import com.example.komposearkiv.i18n.UmlTerminology
@@ -44,6 +45,7 @@ internal fun LayoutRibbonTabContent(
     availability: RibbonActionAvailability,
     showMinimap: Boolean,
     diagramFontSpec: DiagramFontSpec,
+    diagramTheme: DiagramVisualTheme,
     activeStylePreset: ElementStylePreset,
     routingMode: ConnectorRoutingMode,
     colorPalette: List<Pair<String, Int>>,
@@ -52,6 +54,7 @@ internal fun LayoutRibbonTabContent(
     onSelectPointerClick: () -> Unit,
     onToggleMinimap: () -> Unit,
     onDiagramFontSpecChange: (DiagramFontSpec) -> Unit,
+    onSelectDiagramTheme: (DiagramVisualTheme) -> Unit,
     onApplyStylePreset: (ElementStylePreset) -> Unit,
     onApplyFillColor: (Int) -> Unit,
     onApplyBorderColor: (Int) -> Unit,
@@ -110,6 +113,17 @@ internal fun LayoutRibbonTabContent(
         onFontSpecChange = onDiagramFontSpecChange,
         compact = false,
         enabled = availability.canEditDiagramFont,
+    )
+
+    ToolbarVerticalDivider()
+
+    // Global Unified Diagram Visual Theme ComboBox
+    RibbonDiagramThemeComboBox(
+        selectedTheme = diagramTheme,
+        onSelectTheme = onSelectDiagramTheme,
+        lang = lang,
+        enabled = availability.hasActiveDiagram,
+        compact = false,
     )
 
     ToolbarVerticalDivider()

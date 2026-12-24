@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.komposearkiv.diagram.canvas.ConnectorRoutingMode
 import com.example.komposearkiv.diagram.canvas.DiagramAlignmentAction
+import com.example.komposearkiv.diagram.theme.DiagramVisualTheme
 import com.example.komposearkiv.diagram.typography.DiagramFontSpec
 import com.example.komposearkiv.i18n.LocalAppLanguage
 import com.example.komposearkiv.i18n.UmlTerminology
@@ -63,6 +64,8 @@ fun ArkivCommandHeader(
     onSelectPointerClick: () -> Unit = {},
     diagramFontSpec: DiagramFontSpec = DiagramFontSpec.DEFAULT,
     onDiagramFontSpecChange: (DiagramFontSpec) -> Unit = {},
+    diagramTheme: DiagramVisualTheme = DiagramVisualTheme.DEFAULT,
+    onSelectDiagramTheme: (DiagramVisualTheme) -> Unit = {},
     activeStylePreset: ElementStylePreset = ElementStylePreset.Default,
     onApplyStylePreset: (ElementStylePreset) -> Unit = {},
     onApplyFillColor: (Int) -> Unit = {},
@@ -196,6 +199,7 @@ fun ArkivCommandHeader(
                             hasSelection = hasSelection,
                             showToolboxPane = showToolboxPane,
                             diagramFontSpec = diagramFontSpec,
+                            diagramTheme = diagramTheme,
                             canTransformToPhysicalErd = canTransformToPhysicalErd,
                             onNavigateSqlClick = onNavigateSqlClick,
                             onFindInDiagramsClick = onFindInDiagramsClick,
@@ -206,6 +210,7 @@ fun ArkivCommandHeader(
                             onOpenSpecificationManager = onOpenSpecificationManager,
                             onToggleToolboxPane = onToggleToolboxPane,
                             onDiagramFontSpecChange = onDiagramFontSpecChange,
+                            onSelectDiagramTheme = onSelectDiagramTheme,
                             onNavigateMatrixClick = onNavigateMatrixClick,
                             onTransformMdaClick = onTransformMdaClick,
                             onUndoClick = onUndoClick,
@@ -222,6 +227,7 @@ fun ArkivCommandHeader(
                             availability = availability,
                             showMinimap = showMinimap,
                             diagramFontSpec = diagramFontSpec,
+                            diagramTheme = diagramTheme,
                             activeStylePreset = activeStylePreset,
                             routingMode = routingMode,
                             colorPalette = colorPalette,
@@ -230,6 +236,7 @@ fun ArkivCommandHeader(
                             onSelectPointerClick = onSelectPointerClick,
                             onToggleMinimap = onToggleMinimap,
                             onDiagramFontSpecChange = onDiagramFontSpecChange,
+                            onSelectDiagramTheme = onSelectDiagramTheme,
                             onApplyStylePreset = onApplyStylePreset,
                             onApplyFillColor = onApplyFillColor,
                             onApplyBorderColor = onApplyBorderColor,
@@ -282,7 +289,10 @@ fun ArkivCommandHeader(
                         )
 
                         RibbonTab.Configure -> ConfigureRibbonTabContent(
+                            lang = lang,
                             availability = availability,
+                            diagramTheme = diagramTheme,
+                            onSelectDiagramTheme = onSelectDiagramTheme,
                             onOpenSettingsClick = onOpenSettingsClick,
                             onSaveDirectArkClick = onSaveDirectArkClick,
                             onSaveArkClick = onSaveArkClick,

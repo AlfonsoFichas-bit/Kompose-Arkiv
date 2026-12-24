@@ -25,6 +25,7 @@ data class RibbonActionAvailability(
     val canOpenSettings: Boolean = true,
     val canToggleLanguage: Boolean = true,
     val canToggleBrowserPane: Boolean = true,
+    val canChangeDiagramTheme: Boolean = true,
     // Project-level actions (require an open .ark repository)
     val canSaveProject: Boolean = false,
     val canCreateDiagram: Boolean = false,

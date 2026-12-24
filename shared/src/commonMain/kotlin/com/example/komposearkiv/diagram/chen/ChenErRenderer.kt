@@ -19,7 +19,8 @@ import com.example.komposearkiv.core.model.EaConnector
 import com.example.komposearkiv.core.model.EaElement
 import com.example.komposearkiv.diagram.canvas.ConnectorRoutingMode
 import com.example.komposearkiv.diagram.canvas.TextMeasureCache
-import com.example.komposearkiv.diagram.canvas.decodeElementColor
+import com.example.komposearkiv.diagram.theme.DiagramThemePalette
+import com.example.komposearkiv.diagram.theme.DiagramVisualTheme
 import com.example.komposearkiv.theme.ArkivColors
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -30,54 +31,44 @@ import kotlin.math.sin
 /**
  * Native Compose Canvas renderer for Conceptual Chen ER diagrams:
  * - `ChenEntity`: Clean rectangular entity box (supports weak entity double border).
- * - `ChenRelationship`: Yellow diamond with centered verb and bold red `N:M` / `1:N` ratio on top.
- * - `ChenAttribute`: Refined smaller antenna dot (`●` filled when PK/FK, `○` hollow when common attribute) + label.
- * - `ChenSpecialization`: Yellow inverted triangle (`▽`) with curved exclusivity arc (`⌣`) across subtype branches
+ * - `ChenRelationship`: Diamond with centered verb and `N:M` / `1:N` ratio badge on top.
+ * - `ChenAttribute`: Refined antenna dot (`●` filled when PK/FK, `○` hollow when common attribute) + label.
+ * - `ChenSpecialization`: Inverted triangle (`▽`) with curved exclusivity arc (`⌣`) across subtype branches
  *   and horizontal discriminator attribute antenna (`──○ Tipo`).
  * - `ChenLink`, `ChenAttrLink`, `ChenSpecLink`: Exact perimeter-clipped connectors with optional user-editable role labels.
  */
 object ChenErRenderer {
-    val DefaultEntityFill = Color(0xFFE4E6F6)
-    val DefaultRelationshipFill = Color(0xFFF6FCD2)
-    val DefaultAttributeHollowFill = Color(0xFFE4E6F6)
-    val DefaultInkNavy = Color(0xFF12102E)
-    val CardinalityRatioRed = Color(0xFFEA0000)
-    val RoleVerbGreen = Color(0xFF008000)
+    val DefaultInkNavy = DiagramVisualTheme.DEFAULT.palette.borderStroke
+    val DefaultAttributeHollowFill = DiagramVisualTheme.DEFAULT.palette.chenAttributeHollowFill
 
     private val entityTitleStyle = TextStyle(
         fontSize = 13.5.sp,
         fontWeight = FontWeight.Medium,
-        color = DefaultInkNavy,
     )
 
     private val relationshipVerbStyle = TextStyle(
         fontSize = 13.sp,
         fontWeight = FontWeight.Normal,
-        color = DefaultInkNavy,
     )
 
-    private val ratioRedStyle = TextStyle(
+    private val ratioBadgeStyle = TextStyle(
         fontSize = 12.sp,
         fontWeight = FontWeight.Bold,
-        color = CardinalityRatioRed,
     )
 
     private val attributeNameStyle = TextStyle(
         fontSize = 12.sp,
         fontWeight = FontWeight.Normal,
-        color = DefaultInkNavy,
     )
 
-    private val greenRoleStyle = TextStyle(
+    private val roleLabelStyle = TextStyle(
         fontSize = 12.sp,
         fontWeight = FontWeight.Bold,
-        color = RoleVerbGreen,
     )
 
     private val participationStyle = TextStyle(
         fontSize = 11.5.sp,
         fontWeight = FontWeight.Normal,
-        color = DefaultInkNavy,
     )
 
     fun DrawScope.drawChenEntity(
@@ -86,13 +77,14 @@ object ChenErRenderer {
         isSelected: Boolean,
         textMeasurer: TextMeasurer,
         textCache: TextMeasureCache,
+        palette: DiagramThemePalette = DiagramVisualTheme.DEFAULT.palette,
     ) {
-        val fill = decodeElementColor(element.backcolor, DefaultEntityFill)
-        val baseBorder = decodeElementColor(element.bordercolor, DefaultInkNavy)
-        val textColor = decodeElementColor(element.fontcolor, DefaultInkNavy)
+        val fill = palette.resolveNodeFill(ChenErGeometry.OBJ_CHEN_ENTITY, element.backcolor)
+        val baseBorder = palette.resolveBorderColor(element.bordercolor)
+        val textColor = palette.resolveTextColor(element.fontcolor)
         val strokeColor = if (isSelected) ArkivColors.AccentBlue else baseBorder
         val baseWidth = element.borderWidth.coerceIn(1, 5).toFloat()
-        val strokeWidth = if (isSelected) max(2.2f, baseWidth + 0.6f) else max(1.45f, baseWidth * 1.3f)
+        val strokeWidth = if (isSelected) max(2.2f, baseWidth + 0.6f) else max(1.45f, baseWidth * 1.25f)
 
         drawRect(
             color = Color(0x100F172A),
@@ -138,13 +130,14 @@ object ChenErRenderer {
         isSelected: Boolean,
         textMeasurer: TextMeasurer,
         textCache: TextMeasureCache,
+        palette: DiagramThemePalette = DiagramVisualTheme.DEFAULT.palette,
     ) {
-        val fill = decodeElementColor(element.backcolor, DefaultRelationshipFill)
-        val baseBorder = decodeElementColor(element.bordercolor, DefaultInkNavy)
-        val textColor = decodeElementColor(element.fontcolor, DefaultInkNavy)
+        val fill = palette.resolveNodeFill(ChenErGeometry.OBJ_CHEN_RELATIONSHIP, element.backcolor)
+        val baseBorder = palette.resolveBorderColor(element.bordercolor)
+        val textColor = palette.resolveTextColor(element.fontcolor)
         val strokeColor = if (isSelected) ArkivColors.AccentBlue else baseBorder
         val baseWidth = element.borderWidth.coerceIn(1, 5).toFloat()
-        val strokeWidth = if (isSelected) max(2.2f, baseWidth + 0.6f) else max(1.45f, baseWidth * 1.3f)
+        val strokeWidth = if (isSelected) max(2.2f, baseWidth + 0.6f) else max(1.45f, baseWidth * 1.25f)
 
         val diamond = Path().apply {
             moveTo(rect.center.x, rect.top)
@@ -189,7 +182,7 @@ object ChenErRenderer {
             val ratioLayout = textCache.measure(
                 measurer = textMeasurer,
                 text = ratioText,
-                style = ratioRedStyle,
+                style = ratioBadgeStyle.copy(color = palette.chenRatioAccent),
                 maxWidthPx = 96,
             )
             drawRoundRect(
@@ -218,13 +211,14 @@ object ChenErRenderer {
         isSelected: Boolean,
         textMeasurer: TextMeasurer,
         textCache: TextMeasureCache,
+        palette: DiagramThemePalette = DiagramVisualTheme.DEFAULT.palette,
     ) {
-        val fill = decodeElementColor(element.backcolor, DefaultRelationshipFill)
-        val baseBorder = decodeElementColor(element.bordercolor, DefaultInkNavy)
-        val textColor = decodeElementColor(element.fontcolor, DefaultInkNavy)
+        val fill = palette.resolveNodeFill(ChenErGeometry.OBJ_CHEN_SPECIALIZATION, element.backcolor)
+        val baseBorder = palette.resolveBorderColor(element.bordercolor)
+        val textColor = palette.resolveTextColor(element.fontcolor)
         val strokeColor = if (isSelected) ArkivColors.AccentBlue else baseBorder
         val baseWidth = element.borderWidth.coerceIn(1, 5).toFloat()
-        val strokeWidth = if (isSelected) max(2.2f, baseWidth + 0.6f) else max(1.45f, baseWidth * 1.3f)
+        val strokeWidth = if (isSelected) max(2.2f, baseWidth + 0.6f) else max(1.45f, baseWidth * 1.25f)
 
         // Subtle drop shadow
         val shadowTri = Path().apply {
@@ -273,7 +267,7 @@ object ChenErRenderer {
                 cap = StrokeCap.Round,
             )
             drawCircle(
-                color = DefaultAttributeHollowFill,
+                color = palette.chenAttributeHollowFill,
                 radius = r,
                 center = circleCenter,
             )
@@ -311,15 +305,16 @@ object ChenErRenderer {
         isSelected: Boolean,
         textMeasurer: TextMeasurer,
         textCache: TextMeasureCache,
+        palette: DiagramThemePalette = DiagramVisualTheme.DEFAULT.palette,
     ) {
         val center = rect.center
         val radius = ChenErGeometry.CHEN_ATTR_CIRCLE_RADIUS
         val isFilledKey = ChenErGeometry.isFilledFkOrKeyAttribute(element.stereotype)
         val isPrimaryKey = ChenErGeometry.isPrimaryKeyAttribute(element.stereotype)
 
-        val baseInk = decodeElementColor(element.bordercolor, DefaultInkNavy)
-        val textColor = decodeElementColor(element.fontcolor, DefaultInkNavy)
-        val hollowFill = decodeElementColor(element.backcolor, DefaultAttributeHollowFill)
+        val baseInk = palette.resolveBorderColor(element.bordercolor)
+        val textColor = palette.resolveTextColor(element.fontcolor)
+        val hollowFill = palette.resolveNodeFill(ChenErGeometry.OBJ_CHEN_ATTRIBUTE, element.backcolor)
         val ringColor = if (isSelected) ArkivColors.AccentBlue else baseInk
 
         if (isFilledKey) {
@@ -399,6 +394,7 @@ object ChenErRenderer {
         parallelSpec: com.example.komposearkiv.diagram.canvas.ParallelConnectorSpec =
             com.example.komposearkiv.diagram.canvas.ParallelConnectorSpec.SINGLE,
         manualWaypointsOverride: List<Offset>? = null,
+        palette: DiagramThemePalette = DiagramVisualTheme.DEFAULT.palette,
     ) {
         val pts = ChenErGeometry.computeWaypoints(
             sourceRect = sourceRect,
@@ -412,7 +408,7 @@ object ChenErRenderer {
         )
         if (pts.size < 2) return
 
-        val baseColor = decodeElementColor(connector.lineColor, DefaultInkNavy)
+        val baseColor = palette.resolveConnectorColor(connector.lineColor)
         val lineColor = if (isSelected) ArkivColors.AccentBlue else baseColor
         val isAntenna = connector.connectorType == ChenErGeometry.CONN_CHEN_ATTR_LINK ||
             sourceType == ChenErGeometry.OBJ_CHEN_ATTRIBUTE ||
@@ -490,7 +486,7 @@ object ChenErRenderer {
                 (pts[midIdx - 1].x + pts[midIdx].x) * 0.5f,
                 (pts[midIdx - 1].y + pts[midIdx].y) * 0.5f,
             )
-            val roleLayout = textCache.measure(textMeasurer, roleText, greenRoleStyle, 210)
+            val roleLayout = textCache.measure(textMeasurer, roleText, roleLabelStyle.copy(color = palette.chenRoleAccent), 210)
             val rx = midPt.x - roleLayout.size.width * 0.5f
             val ry = midPt.y - roleLayout.size.height - 4f
             drawRoundRect(
@@ -514,7 +510,7 @@ object ChenErRenderer {
         // Participation cardinality `(1,n)`, `(0,n)`, `(1,1)` placed cleanly below the line near the Entity
         val cardText = connector.destCard.ifBlank { connector.sourceCard }.trim()
         if (cardText.isNotEmpty()) {
-            val cLayout = textCache.measure(textMeasurer, cardText, participationStyle, 96)
+            val cLayout = textCache.measure(textMeasurer, cardText, participationStyle.copy(color = palette.secondaryText), 96)
             val entityAtStart = sourceType == ChenErGeometry.OBJ_CHEN_ENTITY && targetType != ChenErGeometry.OBJ_CHEN_ENTITY
             val anchorPt = if (entityAtStart) {
                 val a = atan2(secondPt.y - startPt.y, secondPt.x - startPt.x)

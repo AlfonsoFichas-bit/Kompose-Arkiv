@@ -10,6 +10,7 @@ import com.example.komposearkiv.diagram.canvas.ParallelConnectorSpec
 import com.example.komposearkiv.diagram.canvas.toRect
 import com.example.komposearkiv.diagram.chen.ChenErGeometry
 import com.example.komposearkiv.diagram.chen.ChenErSvgExporter
+import com.example.komposearkiv.diagram.theme.DiagramVisualTheme
 import com.example.komposearkiv.diagram.typography.DiagramFontSpec
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -31,7 +32,9 @@ object DiagramSvgExporter {
         routingMode: ConnectorRoutingMode = ConnectorRoutingMode.Orthogonal,
         fontSpec: DiagramFontSpec = DiagramFontSpec.DEFAULT,
         compositeObjectIds: Set<Int> = emptySet(),
+        theme: DiagramVisualTheme = DiagramVisualTheme.DEFAULT,
     ): String {
+        val palette = theme.palette
         val objects = snapshot.diagramObjects
         val bounds = ChenErGeometry.computeExpandedDiagramBounds(objects, snapshot.elementsById)
         val minX = bounds[0]
@@ -80,9 +83,11 @@ object DiagramSvgExporter {
                 val y = min(obj.rectTop, obj.rectBottom)
                 val w = max(20, kotlin.math.abs(obj.rectRight - obj.rectLeft))
                 val h = max(14, kotlin.math.abs(obj.rectBottom - obj.rectTop))
-                val fillHex = rgbIntToHex(el.backcolor, "#FFFFFF")
-                val strokeHex = rgbIntToHex(el.bordercolor, "#334155")
-                val textHex = rgbIntToHex(el.fontcolor, "#0F172A")
+                val fillHex = palette.resolveNodeFillHex(el.objectType, el.backcolor)
+                val strokeHex = palette.resolveBorderHex(el.bordercolor)
+                val textHex = palette.resolveTextHex(el.fontcolor)
+                val mutedHex = palette.mutedTextHex
+                val secondaryTextHex = palette.secondaryTextHex
                 val strokeW = el.borderWidth.coerceIn(1, 5)
 
                 when (el.objectType) {
@@ -101,24 +106,23 @@ object DiagramSvgExporter {
                         } else {
                             emptyList()
                         }
-                        ChenErSvgExporter.appendNodeSvg(this, el, x, y, w, h, fontSpec.fontScale, subtypeCenters)
+                        ChenErSvgExporter.appendNodeSvg(this, el, x, y, w, h, fontSpec.fontScale, subtypeCenters, palette)
                     }
 
                     "Lifeline" -> {
                         val cx = x + w / 2
                         val headH = min(46, h)
-                        val headFill = rgbIntToHex(el.backcolor, "#EFF6FF")
-                        val headStroke = rgbIntToHex(el.bordercolor, "#0078D4")
-                        appendLine("""  <rect x="$x" y="$y" width="$w" height="$headH" rx="5" fill="$headFill" stroke="$headStroke" stroke-width="$strokeW" filter="url(#fluentShadow)" />""")
+                        val headFill = palette.resolveHeaderFillHex(el.backcolor)
+                        appendLine("""  <rect x="$x" y="$y" width="$w" height="$headH" rx="5" fill="$headFill" stroke="$strokeHex" stroke-width="$strokeW" filter="url(#fluentShadow)" />""")
                         if (el.stereotype.isNotBlank()) {
-                            appendLine("""  <text x="$cx" y="${y + 16}" text-anchor="middle" font-size="10" fill="#475569">«${escapeXml(el.stereotype)}»</text>""")
+                            appendLine("""  <text x="$cx" y="${y + 16}" text-anchor="middle" font-size="10" fill="$mutedHex">«${escapeXml(el.stereotype)}»</text>""")
                             appendLine("""  <text x="$cx" y="${y + 32}" text-anchor="middle" font-size="12" font-weight="600" fill="$textHex">:${escapeXml(el.name)}</text>""")
                         } else {
                             appendLine("""  <text x="$cx" y="${y + 27}" text-anchor="middle" font-size="12" font-weight="600" fill="$textHex">:${escapeXml(el.name)}</text>""")
                         }
-                        appendLine("""  <line x1="$cx" y1="${y + headH}" x2="$cx" y2="${y + h}" stroke="#64748B" stroke-width="1.5" stroke-dasharray="6,5" />""")
+                        appendLine("""  <line x1="$cx" y1="${y + headH}" x2="$cx" y2="${y + h}" stroke="$strokeHex" stroke-opacity="0.85" stroke-width="1.4" stroke-dasharray="6,5" />""")
                         if (h > headH + 40) {
-                            appendLine("""  <rect x="${cx - 6}" y="${y + headH + 18}" width="12" height="${h - headH - 36}" rx="2" fill="#DBEAFE" stroke="#0078D4" stroke-width="1.2" />""")
+                            appendLine("""  <rect x="${cx - 6}" y="${y + headH + 18}" width="12" height="${h - headH - 36}" rx="2" fill="${palette.secondarySurfaceFillHex}" stroke="$strokeHex" stroke-width="1.15" />""")
                         }
                     }
 
@@ -126,23 +130,21 @@ object DiagramSvgExporter {
                         val op = el.stereotype.ifBlank { "alt" }
                         val tagW = max(46, op.length * 9 + 18)
                         val tagH = 22
-                        appendLine("""  <rect x="$x" y="$y" width="$w" height="$h" rx="3" fill="#F8FAFC" fill-opacity="0.35" stroke="#475569" stroke-width="1.4" />""")
-                        appendLine("""  <polygon points="$x,$y ${x + tagW},$y ${x + tagW},${y + tagH - 7} ${x + tagW - 8},${y + tagH} $x,${y + tagH}" fill="#E2E8F0" stroke="#475569" stroke-width="1.2" />""")
-                        appendLine("""  <text x="${x + 8}" y="${y + 15}" font-size="11" font-weight="700" fill="#1E293B">${escapeXml(op)}</text>""")
+                        appendLine("""  <rect x="$x" y="$y" width="$w" height="$h" rx="3" fill="${palette.containerFillHex}" fill-opacity="0.42" stroke="$strokeHex" stroke-width="1.4" />""")
+                        appendLine("""  <polygon points="$x,$y ${x + tagW},$y ${x + tagW},${y + tagH - 7} ${x + tagW - 8},${y + tagH} $x,${y + tagH}" fill="${palette.headerFillHex}" stroke="$strokeHex" stroke-width="1.2" />""")
+                        appendLine("""  <text x="${x + 8}" y="${y + 15}" font-size="11" font-weight="700" fill="$textHex">${escapeXml(op)}</text>""")
                         val guard = el.note.ifBlank { if (el.name.isNotBlank()) "[${el.name}]" else "" }
                         if (guard.isNotBlank()) {
-                            appendLine("""  <text x="${x + tagW + 10}" y="${y + 15}" font-size="11" fill="#334155">${escapeXml(guard)}</text>""")
+                            appendLine("""  <text x="${x + tagW + 10}" y="${y + 15}" font-size="11" fill="$secondaryTextHex">${escapeXml(guard)}</text>""")
                         }
                     }
 
                     "UseCase" -> {
                         val cx = x + w / 2
                         val cy = y + h / 2
-                        val ucFill = rgbIntToHex(el.backcolor, "#EFF6FF")
-                        val ucStroke = rgbIntToHex(el.bordercolor, "#0078D4")
-                        appendLine("""  <ellipse cx="$cx" cy="$cy" rx="${w / 2}" ry="${h / 2}" fill="$ucFill" stroke="$ucStroke" stroke-width="$strokeW" filter="url(#fluentShadow)" />""")
+                        appendLine("""  <ellipse cx="$cx" cy="$cy" rx="${w / 2}" ry="${h / 2}" fill="$fillHex" stroke="$strokeHex" stroke-width="$strokeW" filter="url(#fluentShadow)" />""")
                         if (el.stereotype.isNotBlank()) {
-                            appendLine("""  <text x="$cx" y="${cy - 5}" text-anchor="middle" font-size="10" fill="#475569">«${escapeXml(el.stereotype)}»</text>""")
+                            appendLine("""  <text x="$cx" y="${cy - 5}" text-anchor="middle" font-size="10" fill="$mutedHex">«${escapeXml(el.stereotype)}»</text>""")
                             appendLine("""  <text x="$cx" y="${cy + 10}" text-anchor="middle" font-size="12" font-weight="600" fill="$textHex">${escapeXml(el.name)}</text>""")
                         } else {
                             appendLine("""  <text x="$cx" y="${cy + 4}" text-anchor="middle" font-size="12" font-weight="600" fill="$textHex">${escapeXml(el.name)}</text>""")
@@ -151,12 +153,11 @@ object DiagramSvgExporter {
 
                     "Actor" -> {
                         val cx = x + w / 2
-                        val actorStroke = rgbIntToHex(el.bordercolor, "#1E293B")
-                        appendLine("""  <circle cx="$cx" cy="${y + 14}" r="9" fill="#FFFFFF" stroke="$actorStroke" stroke-width="1.9" />""")
-                        appendLine("""  <line x1="$cx" y1="${y + 23}" x2="$cx" y2="${y + 49}" stroke="$actorStroke" stroke-width="1.9" />""")
-                        appendLine("""  <line x1="${cx - 15}" y1="${y + 33}" x2="${cx + 15}" y2="${y + 33}" stroke="$actorStroke" stroke-width="1.9" />""")
-                        appendLine("""  <line x1="$cx" y1="${y + 49}" x2="${cx - 13}" y2="${y + 68}" stroke="$actorStroke" stroke-width="1.9" />""")
-                        appendLine("""  <line x1="$cx" y1="${y + 49}" x2="${cx + 13}" y2="${y + 68}" stroke="$actorStroke" stroke-width="1.9" />""")
+                        appendLine("""  <circle cx="$cx" cy="${y + 14}" r="9" fill="#FFFFFF" stroke="$strokeHex" stroke-width="1.9" />""")
+                        appendLine("""  <line x1="$cx" y1="${y + 23}" x2="$cx" y2="${y + 49}" stroke="$strokeHex" stroke-width="1.9" />""")
+                        appendLine("""  <line x1="${cx - 15}" y1="${y + 33}" x2="${cx + 15}" y2="${y + 33}" stroke="$strokeHex" stroke-width="1.9" />""")
+                        appendLine("""  <line x1="$cx" y1="${y + 49}" x2="${cx - 13}" y2="${y + 68}" stroke="$strokeHex" stroke-width="1.9" />""")
+                        appendLine("""  <line x1="$cx" y1="${y + 49}" x2="${cx + 13}" y2="${y + 68}" stroke="$strokeHex" stroke-width="1.9" />""")
                         appendLine("""  <text x="$cx" y="${y + h - 4}" text-anchor="middle" font-size="11.5" font-weight="600" fill="$textHex">${escapeXml(el.name)}</text>""")
                     }
 
@@ -164,13 +165,11 @@ object DiagramSvgExporter {
                         val ry = min(14, max(8, h / 6))
                         val rx = w / 2
                         val cx = x + rx
-                        val dbFill = rgbIntToHex(el.backcolor, "#F0F9FF")
-                        val dbTopFill = rgbIntToHex(el.backcolor, "#E0F2FE")
-                        val dbStroke = rgbIntToHex(el.bordercolor, "#0284C7")
-                        appendLine("""  <path d="M $x ${y + ry} L $x ${y + h - ry} A $rx $ry 0 0 0 ${x + w} ${y + h - ry} L ${x + w} ${y + ry} Z" fill="$dbFill" stroke="$dbStroke" stroke-width="$strokeW" filter="url(#fluentShadow)" />""")
-                        appendLine("""  <ellipse cx="$cx" cy="${y + ry}" rx="$rx" ry="$ry" fill="$dbTopFill" stroke="$dbStroke" stroke-width="$strokeW" />""")
+                        val dbTopFill = palette.resolveHeaderFillHex(el.backcolor)
+                        appendLine("""  <path d="M $x ${y + ry} L $x ${y + h - ry} A $rx $ry 0 0 0 ${x + w} ${y + h - ry} L ${x + w} ${y + ry} Z" fill="$fillHex" stroke="$strokeHex" stroke-width="$strokeW" filter="url(#fluentShadow)" />""")
+                        appendLine("""  <ellipse cx="$cx" cy="${y + ry}" rx="$rx" ry="$ry" fill="$dbTopFill" stroke="$strokeHex" stroke-width="$strokeW" />""")
                         if (el.stereotype.isNotBlank()) {
-                            appendLine("""  <text x="$cx" y="${y + h / 2}" text-anchor="middle" font-size="10" fill="#0369A1">«${escapeXml(el.stereotype)}»</text>""")
+                            appendLine("""  <text x="$cx" y="${y + h / 2}" text-anchor="middle" font-size="10" fill="$mutedHex">«${escapeXml(el.stereotype)}»</text>""")
                             appendLine("""  <text x="$cx" y="${y + h / 2 + 15}" text-anchor="middle" font-size="12" font-weight="700" fill="$textHex">${escapeXml(el.name)}</text>""")
                         } else {
                             appendLine("""  <text x="$cx" y="${y + h / 2 + 8}" text-anchor="middle" font-size="12" font-weight="700" fill="$textHex">${escapeXml(el.name)}</text>""")
@@ -181,19 +180,18 @@ object DiagramSvgExporter {
                         val stNorm = el.stereotype.trim().lowercase()
                         val isView = stNorm == "view" || stNorm == "vista"
                         val isJunction = "junc" in stNorm || "assoc" in stNorm || "bridge" in stNorm
-                        val tblStroke = rgbIntToHex(el.bordercolor, if (isView) "#1D4ED8" else if (isJunction) "#B45309" else "#059669")
-                        val headerFill = rgbIntToHex(el.backcolor, if (isView) "#EAF3FE" else if (isJunction) "#FEF7E0" else "#EAF7F0")
+                        val headerFill = palette.resolveHeaderFillHex(el.backcolor)
                         val kindLabel = if (isView) "VIEW" else if (isJunction) "ASSOC" else "TABLE"
                         val headerH = min(32, h)
-                        appendLine("""  <rect x="$x" y="$y" width="$w" height="$h" rx="5" fill="#FFFFFF" stroke="$tblStroke" stroke-width="$strokeW" filter="url(#fluentShadow)" />""")
+                        appendLine("""  <rect x="$x" y="$y" width="$w" height="$h" rx="5" fill="$fillHex" stroke="$strokeHex" stroke-width="$strokeW" filter="url(#fluentShadow)" />""")
                         appendLine("""  <rect x="$x" y="$y" width="$w" height="$headerH" rx="5" fill="$headerFill" />""")
                         if (h > headerH && headerH > 6) {
                             appendLine("""  <rect x="${x + 1}" y="${y + headerH - 6}" width="${w - 2}" height="6" fill="$headerFill" />""")
-                            appendLine("""  <line x1="$x" y1="${y + headerH}" x2="${x + w}" y2="${y + headerH}" stroke="$tblStroke" stroke-width="1.1" />""")
+                            appendLine("""  <line x1="$x" y1="${y + headerH}" x2="${x + w}" y2="${y + headerH}" stroke="$strokeHex" stroke-width="1.1" />""")
                         }
-                        appendLine("""  <rect x="$x" y="$y" width="$w" height="$h" rx="5" fill="none" stroke="$tblStroke" stroke-width="$strokeW" />""")
+                        appendLine("""  <rect x="$x" y="$y" width="$w" height="$h" rx="5" fill="none" stroke="$strokeHex" stroke-width="$strokeW" />""")
                         appendLine("""  <text x="${x + 12}" y="${y + 21}" font-size="12" font-weight="700" fill="$textHex">${escapeXml(el.name)}</text>""")
-                        appendLine("""  <text x="${x + w - 10}" y="${y + 20}" text-anchor="end" font-size="9" font-weight="700" fill="$tblStroke">$kindLabel</text>""")
+                        appendLine("""  <text x="${x + w - 10}" y="${y + 20}" text-anchor="end" font-size="9" font-weight="700" fill="$secondaryTextHex">$kindLabel</text>""")
 
                         var rowY = y + headerH + 17
                         val attrs = snapshot.attributesByObjectId[el.objectId].orEmpty()
@@ -212,24 +210,24 @@ object DiagramSvgExporter {
                                 nameOffset = x + 36
                             }
                             appendLine("""  <text x="$nameOffset" y="$rowY" font-size="11" font-weight="${if (keyKind == "PK") "600" else "400"}" fill="$textHex">${escapeXml(attr.name)}</text>""")
-                            appendLine("""  <text x="${x + w - 10}" y="$rowY" text-anchor="end" font-size="10.5" fill="#64748B">${escapeXml(attr.type)}</text>""")
+                            appendLine("""  <text x="${x + w - 10}" y="$rowY" text-anchor="end" font-size="10.5" fill="$mutedHex">${escapeXml(attr.type)}</text>""")
                             rowY += 18
                         }
                     }
 
                     "Node", "Device" -> {
                         val d = 12
-                        val nodeFill = rgbIntToHex(el.backcolor, "#F8FAFC")
-                        val nodeStroke = rgbIntToHex(el.bordercolor, "#334155")
                         val frontW = max(20, w - d)
                         val frontH = max(20, h - d)
                         val fx = x
                         val fy = y + d
-                        appendLine("""  <polygon points="$fx,$fy ${fx + d},$y ${fx + frontW + d},$y ${fx + frontW},$fy" fill="#E2E8F0" stroke="$nodeStroke" stroke-width="$strokeW" />""")
-                        appendLine("""  <polygon points="${fx + frontW},$fy ${fx + frontW + d},$y ${fx + frontW + d},${y + frontH} ${fx + frontW},${fy + frontH}" fill="#CBD5E1" stroke="$nodeStroke" stroke-width="$strokeW" />""")
-                        appendLine("""  <rect x="$fx" y="$fy" width="$frontW" height="$frontH" fill="$nodeFill" stroke="$nodeStroke" stroke-width="$strokeW" />""")
+                        val topFaceFill = if (el.backcolor >= 0) fillHex else palette.headerFillHex
+                        val rightFaceFill = if (el.backcolor >= 0) fillHex else palette.secondarySurfaceFillHex
+                        appendLine("""  <polygon points="$fx,$fy ${fx + d},$y ${fx + frontW + d},$y ${fx + frontW},$fy" fill="$topFaceFill" stroke="$strokeHex" stroke-width="$strokeW" />""")
+                        appendLine("""  <polygon points="${fx + frontW},$fy ${fx + frontW + d},$y ${fx + frontW + d},${y + frontH} ${fx + frontW},${fy + frontH}" fill="$rightFaceFill" stroke="$strokeHex" stroke-width="$strokeW" />""")
+                        appendLine("""  <rect x="$fx" y="$fy" width="$frontW" height="$frontH" fill="$fillHex" stroke="$strokeHex" stroke-width="$strokeW" />""")
                         if (el.stereotype.isNotBlank()) {
-                            appendLine("""  <text x="${fx + frontW / 2}" y="${fy + 22}" text-anchor="middle" font-size="10" fill="#475569">«${escapeXml(el.stereotype)}»</text>""")
+                            appendLine("""  <text x="${fx + frontW / 2}" y="${fy + 22}" text-anchor="middle" font-size="10" fill="$mutedHex">«${escapeXml(el.stereotype)}»</text>""")
                             appendLine("""  <text x="${fx + frontW / 2}" y="${fy + 39}" text-anchor="middle" font-size="12" font-weight="700" fill="$textHex">${escapeXml(el.name)}</text>""")
                         } else {
                             appendLine("""  <text x="${fx + frontW / 2}" y="${fy + 30}" text-anchor="middle" font-size="12" font-weight="700" fill="$textHex">${escapeXml(el.name)}</text>""")
@@ -237,16 +235,14 @@ object DiagramSvgExporter {
                     }
 
                     "Component" -> {
-                        val compFill = rgbIntToHex(el.backcolor, "#F8FAFC")
-                        val compStroke = rgbIntToHex(el.bordercolor, "#0078D4")
-                        appendLine("""  <rect x="$x" y="$y" width="$w" height="$h" rx="6" fill="$compFill" stroke="$compStroke" stroke-width="$strokeW" filter="url(#fluentShadow)" />""")
+                        appendLine("""  <rect x="$x" y="$y" width="$w" height="$h" rx="6" fill="$fillHex" stroke="$strokeHex" stroke-width="$strokeW" filter="url(#fluentShadow)" />""")
                         val ix = x + w - 24
                         val iy = y + 10
-                        appendLine("""  <rect x="$ix" y="$iy" width="14" height="16" rx="1.5" fill="#FFFFFF" stroke="$compStroke" stroke-width="1.2" />""")
-                        appendLine("""  <rect x="${ix - 4}" y="${iy + 3}" width="7" height="4" fill="#FFFFFF" stroke="$compStroke" stroke-width="1.1" />""")
-                        appendLine("""  <rect x="${ix - 4}" y="${iy + 9}" width="7" height="4" fill="#FFFFFF" stroke="$compStroke" stroke-width="1.1" />""")
+                        appendLine("""  <rect x="$ix" y="$iy" width="14" height="16" rx="1.5" fill="$fillHex" stroke="$strokeHex" stroke-width="1.2" />""")
+                        appendLine("""  <rect x="${ix - 4}" y="${iy + 3}" width="7" height="4" fill="$fillHex" stroke="$strokeHex" stroke-width="1.1" />""")
+                        appendLine("""  <rect x="${ix - 4}" y="${iy + 9}" width="7" height="4" fill="$fillHex" stroke="$strokeHex" stroke-width="1.1" />""")
                         val stereo = el.stereotype.ifBlank { "component" }
-                        appendLine("""  <text x="${x + w / 2}" y="${y + 26}" text-anchor="middle" font-size="10" fill="#475569">«${escapeXml(stereo)}»</text>""")
+                        appendLine("""  <text x="${x + w / 2}" y="${y + 26}" text-anchor="middle" font-size="10" fill="$mutedHex">«${escapeXml(stereo)}»</text>""")
                         appendLine("""  <text x="${x + w / 2}" y="${y + 45}" text-anchor="middle" font-size="12" font-weight="700" fill="$textHex">${escapeXml(el.name)}</text>""")
                     }
 
@@ -254,32 +250,30 @@ object DiagramSvgExporter {
                         val statusColor = when (el.status.lowercase()) {
                             "approved", "implemented", "validated" -> "#10B981"
                             "mandatory" -> "#EF4444"
-                            else -> "#0078D4"
+                            else -> "#F59E0B"
                         }
-                        appendLine("""  <rect x="$x" y="$y" width="$w" height="$h" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3" filter="url(#fluentShadow)" />""")
-                        appendLine("""  <rect x="$x" y="$y" width="6" height="$h" rx="3" fill="$statusColor" />""")
+                        appendLine("""  <rect x="$x" y="$y" width="$w" height="$h" rx="6" fill="$fillHex" stroke="$strokeHex" stroke-width="$strokeW" filter="url(#fluentShadow)" />""")
+                        appendLine("""  <rect x="${x + 1}" y="${y + 1}" width="5" height="${max(8, h - 2)}" rx="3" fill="$statusColor" />""")
                         val stereo = el.stereotype.ifBlank { "requirement" }
-                        appendLine("""  <text x="${x + 14}" y="${y + 18}" font-size="9.5" font-weight="700" fill="$statusColor">«${escapeXml(stereo)}»  [${escapeXml(el.status)}]</text>""")
+                        appendLine("""  <text x="${x + 14}" y="${y + 18}" font-size="9.5" font-weight="600" fill="$mutedHex">«${escapeXml(stereo)}»  [${escapeXml(el.status)}]</text>""")
                         appendLine("""  <text x="${x + 14}" y="${y + 35}" font-size="12" font-weight="700" fill="$textHex">${escapeXml(el.name)}</text>""")
                         if (el.note.isNotBlank() && h > 54) {
                             val snippet = el.note.take(46) + if (el.note.length > 46) "…" else ""
-                            appendLine("""  <text x="${x + 14}" y="${y + 54}" font-size="10.5" fill="#475569">${escapeXml(snippet)}</text>""")
+                            appendLine("""  <text x="${x + 14}" y="${y + 54}" font-size="10.5" fill="$secondaryTextHex">${escapeXml(snippet)}</text>""")
                         }
                     }
 
-                    "State", "Action" -> {
-                        val stFill = rgbIntToHex(el.backcolor, "#F8FAFC")
-                        val stStroke = rgbIntToHex(el.bordercolor, "#0078D4")
+                    "State", "Action", "Activity" -> {
                         val rx = if (el.objectType == "Action") min(18, h / 2) else 14
-                        appendLine("""  <rect x="$x" y="$y" width="$w" height="$h" rx="$rx" fill="$stFill" stroke="$stStroke" stroke-width="$strokeW" filter="url(#fluentShadow)" />""")
+                        appendLine("""  <rect x="$x" y="$y" width="$w" height="$h" rx="$rx" fill="$fillHex" stroke="$strokeHex" stroke-width="$strokeW" filter="url(#fluentShadow)" />""")
                         if (el.objectType == "State" && h > 56) {
-                            appendLine("""  <line x1="$x" y1="${y + 30}" x2="${x + w}" y2="${y + 30}" stroke="$stStroke" stroke-width="1" />""")
+                            appendLine("""  <line x1="$x" y1="${y + 30}" x2="${x + w}" y2="${y + 30}" stroke="$strokeHex" stroke-opacity="0.45" stroke-width="1" />""")
                             appendLine("""  <text x="${x + w / 2}" y="${y + 20}" text-anchor="middle" font-size="12" font-weight="700" fill="$textHex">${escapeXml(el.name)}</text>""")
                             val ops = snapshot.operationsByObjectId[el.objectId].orEmpty()
                             var ry = y + 46
                             ops.take(3).forEach { op ->
                                 if (ry <= y + h - 6) {
-                                    appendLine("""  <text x="${x + 10}" y="$ry" font-size="10.5" fill="#334155">${escapeXml("do / ${op.name}()")}</text>""")
+                                    appendLine("""  <text x="${x + 10}" y="$ry" font-size="10.5" fill="$secondaryTextHex">${escapeXml("do / ${op.name}()")}</text>""")
                                     ry += 15
                                 }
                             }
@@ -291,7 +285,7 @@ object DiagramSvgExporter {
                     "Decision", "Merge" -> {
                         val cx = x + w / 2
                         val cy = y + h / 2
-                        appendLine("""  <polygon points="$cx,$y ${x + w},$cy $cx,${y + h} $x,$cy" fill="#FEFCE8" stroke="#CA8A04" stroke-width="1.8" />""")
+                        appendLine("""  <polygon points="$cx,$y ${x + w},$cy $cx,${y + h} $x,$cy" fill="$fillHex" stroke="$strokeHex" stroke-width="1.6" />""")
                         if (el.name.isNotBlank()) {
                             appendLine("""  <text x="$cx" y="${y + h + 14}" text-anchor="middle" font-size="10.5" fill="$textHex">${escapeXml(el.name)}</text>""")
                         }
@@ -299,15 +293,15 @@ object DiagramSvgExporter {
 
                     "InitialState", "StateNode" -> {
                         val r = min(w, h) / 2
-                        appendLine("""  <circle cx="${x + w / 2}" cy="${y + h / 2}" r="$r" fill="#0F172A" />""")
+                        appendLine("""  <circle cx="${x + w / 2}" cy="${y + h / 2}" r="$r" fill="$strokeHex" />""")
                     }
 
                     "FinalState" -> {
                         val r = min(w, h) / 2
                         val cx = x + w / 2
                         val cy = y + h / 2
-                        appendLine("""  <circle cx="$cx" cy="$cy" r="$r" fill="#FFFFFF" stroke="#0F172A" stroke-width="2" />""")
-                        appendLine("""  <circle cx="$cx" cy="$cy" r="${max(3, r - 5)}" fill="#0F172A" />""")
+                        appendLine("""  <circle cx="$cx" cy="$cy" r="$r" fill="#FFFFFF" stroke="$strokeHex" stroke-width="2" />""")
+                        appendLine("""  <circle cx="$cx" cy="$cy" r="${max(3, r - 5)}" fill="$strokeHex" />""")
                     }
 
                     "FlowFinal" -> {
@@ -315,32 +309,31 @@ object DiagramSvgExporter {
                         val cx = x + w / 2
                         val cy = y + h / 2
                         val d = (r * 0.68f).roundToInt()
-                        appendLine("""  <circle cx="$cx" cy="$cy" r="$r" fill="#FFFFFF" stroke="#0F172A" stroke-width="2" />""")
-                        appendLine("""  <line x1="${cx - d}" y1="${cy - d}" x2="${cx + d}" y2="${cy + d}" stroke="#0F172A" stroke-width="1.6" />""")
-                        appendLine("""  <line x1="${cx - d}" y1="${cy + d}" x2="${cx + d}" y2="${cy - d}" stroke="#0F172A" stroke-width="1.6" />""")
+                        appendLine("""  <circle cx="$cx" cy="$cy" r="$r" fill="#FFFFFF" stroke="$strokeHex" stroke-width="2" />""")
+                        appendLine("""  <line x1="${cx - d}" y1="${cy - d}" x2="${cx + d}" y2="${cy + d}" stroke="$strokeHex" stroke-width="1.6" />""")
+                        appendLine("""  <line x1="${cx - d}" y1="${cy + d}" x2="${cx + d}" y2="${cy - d}" stroke="$strokeHex" stroke-width="1.6" />""")
                     }
 
                     "ForkJoin" -> {
-                        appendLine("""  <rect x="$x" y="$y" width="$w" height="$h" rx="3" fill="#0F172A" />""")
+                        appendLine("""  <rect x="$x" y="$y" width="$w" height="$h" rx="3" fill="$strokeHex" />""")
                     }
 
                     "Artifact" -> {
-                        val artFill = rgbIntToHex(el.backcolor, "#FFFFFF")
-                        appendLine("""  <rect x="$x" y="$y" width="$w" height="$h" fill="$artFill" stroke="$strokeHex" stroke-width="$strokeW" />""")
-                        appendLine("""  <text x="${x + 10}" y="${y + 20}" font-size="10" font-style="italic" fill="#475569">«artifact»</text>""")
+                        appendLine("""  <rect x="$x" y="$y" width="$w" height="$h" fill="$fillHex" stroke="$strokeHex" stroke-width="$strokeW" />""")
+                        appendLine("""  <text x="${x + 10}" y="${y + 20}" font-size="10" font-style="italic" fill="$mutedHex">«artifact»</text>""")
                         appendLine("""  <text x="${x + 10}" y="${y + 38}" font-size="12" font-weight="700" fill="$textHex">${escapeXml(el.name)}</text>""")
                     }
 
-                    "Note" -> {
+                    "Note", "Comment", "Constraint" -> {
                         val fold = 14
-                        appendLine("""  <polygon points="$x,$y ${x + w - fold},$y ${x + w},${y + fold} ${x + w},${y + h} $x,${y + h}" fill="#FEFCE8" stroke="#CA8A04" stroke-width="1.2" />""")
-                        appendLine("""  <polyline points="${x + w - fold},$y ${x + w - fold},${y + fold} ${x + w},${y + fold}" fill="none" stroke="#CA8A04" stroke-width="1.2" />""")
-                        appendLine("""  <text x="${x + 10}" y="${y + 20}" font-size="11.5" font-weight="600" fill="#713F12">${escapeXml(el.name)}</text>""")
+                        appendLine("""  <polygon points="$x,$y ${x + w - fold},$y ${x + w},${y + fold} ${x + w},${y + h} $x,${y + h}" fill="$fillHex" stroke="$strokeHex" stroke-width="$strokeW" />""")
+                        appendLine("""  <polyline points="${x + w - fold},$y ${x + w - fold},${y + fold} ${x + w},${y + fold}" fill="none" stroke="$strokeHex" stroke-width="1.1" />""")
+                        appendLine("""  <text x="${x + 10}" y="${y + 20}" font-size="11.5" font-weight="600" fill="$textHex">${escapeXml(el.name)}</text>""")
                         if (el.note.isNotBlank()) {
                             el.note.chunked(32).take(4).forEachIndexed { idx, line ->
                                 val ly = y + 36 + idx * 14
                                 if (ly < y + h - 4) {
-                                    appendLine("""  <text x="${x + 10}" y="$ly" font-size="10.5" fill="#854D0E">${escapeXml(line)}</text>""")
+                                    appendLine("""  <text x="${x + 10}" y="$ly" font-size="10.5" fill="$secondaryTextHex">${escapeXml(line)}</text>""")
                                 }
                             }
                         }
@@ -349,30 +342,30 @@ object DiagramSvgExporter {
                     "Package" -> {
                         val tabW = min(84, w / 2)
                         val tabH = 18
-                        val pkgFill = rgbIntToHex(el.backcolor, "#F8FAFC")
-                        appendLine("""  <rect x="$x" y="$y" width="$tabW" height="$tabH" rx="2" fill="#E2E8F0" stroke="$strokeHex" stroke-width="$strokeW" />""")
-                        appendLine("""  <rect x="$x" y="${y + tabH - 1}" width="$w" height="${max(20, h - tabH)}" rx="3" fill="$pkgFill" stroke="$strokeHex" stroke-width="$strokeW" />""")
+                        val tabFill = if (el.backcolor >= 0) fillHex else palette.headerFillHex
+                        appendLine("""  <rect x="$x" y="$y" width="$tabW" height="$tabH" rx="2" fill="$tabFill" stroke="$strokeHex" stroke-width="$strokeW" />""")
+                        appendLine("""  <rect x="$x" y="${y + tabH - 1}" width="$w" height="${max(20, h - tabH)}" rx="3" fill="$fillHex" stroke="$strokeHex" stroke-width="$strokeW" />""")
                         appendLine("""  <text x="${x + 12}" y="${y + tabH + 22}" font-size="12" font-weight="700" fill="$textHex">${escapeXml(el.name)}</text>""")
                     }
 
                     "Swimlane" -> {
                         val headH = min(28, h)
-                        appendLine("""  <rect x="$x" y="$y" width="$w" height="$h" fill="#F8FAFC" fill-opacity="0.45" stroke="#334155" stroke-width="1.4" />""")
-                        appendLine("""  <rect x="$x" y="$y" width="$w" height="$headH" fill="#EAF0F8" stroke="#334155" stroke-width="1.2" />""")
-                        appendLine("""  <text x="${x + w / 2}" y="${y + 19}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E293B">${escapeXml(el.name)}</text>""")
+                        val headFill = palette.resolveHeaderFillHex(el.backcolor)
+                        appendLine("""  <rect x="$x" y="$y" width="$w" height="$h" fill="$fillHex" fill-opacity="0.55" stroke="$strokeHex" stroke-width="1.4" />""")
+                        appendLine("""  <rect x="$x" y="$y" width="$w" height="$headH" fill="$headFill" stroke="$strokeHex" stroke-width="1.2" />""")
+                        appendLine("""  <text x="${x + w / 2}" y="${y + 19}" text-anchor="middle" font-size="11.5" font-weight="700" fill="$textHex">${escapeXml(el.name)}</text>""")
                     }
 
                     "Boundary" -> {
                         val stLower = el.stereotype.trim().lowercase()
                         val dashed = stLower in setOf("context", "vpc", "subnet", "zone", "cloud", "enterprise")
                         val dashAttr = if (dashed) """ stroke-dasharray="8,5"""" else ""
-                        val bndFill = rgbIntToHex(el.backcolor, "#FAFBFD")
-                        val bndStroke = rgbIntToHex(el.bordercolor, "#334155")
                         val headH = min(28, h)
-                        appendLine("""  <rect x="$x" y="$y" width="$w" height="$h" rx="4" fill="$bndFill" stroke="$bndStroke" stroke-width="1.7"$dashAttr filter="url(#fluentShadow)" />""")
-                        appendLine("""  <rect x="$x" y="$y" width="$w" height="$headH" rx="4" fill="#F1F5F9" />""")
+                        val headFill = palette.resolveHeaderFillHex(el.backcolor)
+                        appendLine("""  <rect x="$x" y="$y" width="$w" height="$h" rx="4" fill="$fillHex" stroke="$strokeHex" stroke-width="1.7"$dashAttr filter="url(#fluentShadow)" />""")
+                        appendLine("""  <rect x="$x" y="$y" width="$w" height="$headH" rx="4" fill="$headFill" />""")
                         if (h > headH + 4) {
-                            appendLine("""  <line x1="$x" y1="${y + headH}" x2="${x + w}" y2="${y + headH}" stroke="#CBD5E1" stroke-width="1" />""")
+                            appendLine("""  <line x1="$x" y1="${y + headH}" x2="${x + w}" y2="${y + headH}" stroke="$strokeHex" stroke-opacity="0.3" stroke-width="1" />""")
                         }
                         val showStereo = el.stereotype.isNotBlank() && stLower !in setOf("system", "subject")
                         val label = if (showStereo) "«${el.stereotype}» ${el.name}" else el.name
@@ -380,17 +373,12 @@ object DiagramSvgExporter {
                     }
 
                     else -> {
-                        val headerFill = when {
-                            el.backcolor >= 0 -> fillHex
-                            el.objectType == "Interface" -> "#EEF2FF"
-                            el.objectType == "Enumeration" -> "#FEF3C7"
-                            else -> "#EFF6FF"
-                        }
+                        val headerFill = palette.resolveHeaderFillHex(el.backcolor)
                         appendLine("""  <rect x="$x" y="$y" width="$w" height="$h" rx="6" fill="$fillHex" stroke="$strokeHex" stroke-width="$strokeW" filter="url(#fluentShadow)" />""")
                         val headerH = if (el.stereotype.isNotBlank()) min(40, h) else min(32, h)
                         appendLine("""  <rect x="$x" y="$y" width="$w" height="$headerH" rx="6" fill="$headerFill" stroke="$strokeHex" stroke-width="1" />""")
                         if (el.stereotype.isNotBlank()) {
-                            appendLine("""  <text x="${x + w / 2}" y="${y + 15}" text-anchor="middle" font-size="10" fill="#475569">«${escapeXml(el.stereotype)}»</text>""")
+                            appendLine("""  <text x="${x + w / 2}" y="${y + 15}" text-anchor="middle" font-size="10" fill="$mutedHex">«${escapeXml(el.stereotype)}»</text>""")
                             appendLine("""  <text x="${x + w / 2}" y="${y + 31}" text-anchor="middle" font-size="12" font-weight="700" fill="$textHex">${escapeXml(el.name)}</text>""")
                         } else {
                             appendLine("""  <text x="${x + w / 2}" y="${y + 21}" text-anchor="middle" font-size="12" font-weight="700" fill="$textHex">${escapeXml(el.name)}</text>""")
@@ -410,7 +398,7 @@ object DiagramSvgExporter {
                         }
                         val ops = snapshot.operationsByObjectId[el.objectId].orEmpty()
                         if (ops.isNotEmpty() && rowY < y + h - 8) {
-                            appendLine("""  <line x1="$x" y1="${rowY - 10}" x2="${x + w}" y2="${rowY - 10}" stroke="#CBD5E1" stroke-width="1" />""")
+                            appendLine("""  <line x1="$x" y1="${rowY - 10}" x2="${x + w}" y2="${rowY - 10}" stroke="$strokeHex" stroke-opacity="0.35" stroke-width="1" />""")
                             for (op in ops) {
                                 if (rowY > y + h - 6) break
                                 val vis = when (op.scope) {
@@ -454,6 +442,7 @@ object DiagramSvgExporter {
                     dstType = dstType,
                     routingMode = routingMode,
                     fontScale = fontSpec.fontScale,
+                    palette = palette,
                 )
             }
 
@@ -464,7 +453,7 @@ object DiagramSvgExporter {
                 val y = min(obj.rectTop, obj.rectBottom)
                 val w = max(20, kotlin.math.abs(obj.rectRight - obj.rectLeft))
                 val h = max(14, kotlin.math.abs(obj.rectBottom - obj.rectTop))
-                ChenErSvgExporter.appendNodeSvg(this, el, x, y, w, h, fontSpec.fontScale)
+                ChenErSvgExporter.appendNodeSvg(this, el, x, y, w, h, fontSpec.fontScale, palette = palette)
             }
 
             // 2. Connectors & UML / Crow's Foot / ChenLink / ChenSpecLink Endings
@@ -498,6 +487,7 @@ object DiagramSvgExporter {
                         srcElement = srcEl,
                         dstElement = dstEl,
                         parallelSpec = pSpec,
+                        palette = palette,
                     )
                     return@forEachIndexed
                 }
@@ -529,8 +519,8 @@ object DiagramSvgExporter {
                     "NoteLink",
                 )
                 val dashAttr = if (dashed) """ stroke-dasharray="6,4"""" else ""
-                val lineStroke = rgbIntToHex(conn.lineColor, if (conn.connectorType.startsWith("ER")) "#047857" else "#334155")
-                appendLine("""  <polyline points="$pointsAttr" fill="none" stroke="$lineStroke" stroke-width="1.5"$dashAttr />""")
+                val lineStroke = palette.resolveConnectorHex(conn.lineColor)
+                appendLine("""  <polyline points="$pointsAttr" fill="none" stroke="$lineStroke" stroke-width="1.55"$dashAttr />""")
 
                 // Source-side diamond, Nesting plus-circle, or ER Crow's Foot head
                 val pStart = pts.first()
@@ -549,8 +539,8 @@ object DiagramSvgExporter {
                         val ry = (pStart.y + dLen * sin(startAngle + dHalf)).roundToInt()
                         val bx = (pStart.x + dLen * 1.85f * cos(startAngle)).roundToInt()
                         val by = (pStart.y + dLen * 1.85f * sin(startAngle)).roundToInt()
-                        val fill = if (conn.connectorType == "Composition") "#1E293B" else "#FFFFFF"
-                        appendLine("""  <polygon points="$sx,$sy $lx,$ly $bx,$by $rx,$ry" fill="$fill" stroke="#1E293B" stroke-width="1.4" />""")
+                        val fill = if (conn.connectorType == "Composition") lineStroke else "#FFFFFF"
+                        appendLine("""  <polygon points="$sx,$sy $lx,$ly $bx,$by $rx,$ry" fill="$fill" stroke="$lineStroke" stroke-width="1.4" />""")
                     }
 
                     "Nesting" -> {
@@ -598,11 +588,11 @@ object DiagramSvgExporter {
 
                 when (conn.connectorType) {
                     "Generalization", "Realisation", "Realization" -> {
-                        appendLine("""  <polygon points="$tipX,$tipY $x1,$y1 $x2,$y2" fill="#FFFFFF" stroke="#334155" stroke-width="1.5" />""")
+                        appendLine("""  <polygon points="$tipX,$tipY $x1,$y1 $x2,$y2" fill="#FFFFFF" stroke="$lineStroke" stroke-width="1.5" />""")
                     }
 
                     "Sequence", "SyncMessage" -> {
-                        appendLine("""  <polygon points="$tipX,$tipY $x1,$y1 $x2,$y2" fill="#1E293B" stroke="#1E293B" stroke-width="1.2" />""")
+                        appendLine("""  <polygon points="$tipX,$tipY $x1,$y1 $x2,$y2" fill="$lineStroke" stroke="$lineStroke" stroke-width="1.2" />""")
                     }
 
                     "EROneToOne" -> {
@@ -641,13 +631,13 @@ object DiagramSvgExporter {
                 if (srcEndLabel.isNotBlank()) {
                     val sx = (pStart.x + 18f * cos(startAngle) - 8f * sin(startAngle)).roundToInt()
                     val sy = (pStart.y + 18f * sin(startAngle) + 8f * cos(startAngle)).roundToInt()
-                    appendLine("""  <text x="$sx" y="$sy" font-size="10" fill="#475569">${escapeXml(srcEndLabel)}</text>""")
+                    appendLine("""  <text x="$sx" y="$sy" font-size="10" fill="${palette.secondaryTextHex}">${escapeXml(srcEndLabel)}</text>""")
                 }
                 val dstEndLabel = if (isPhysicalEr) conn.destRole.trim() else listOf(conn.destRole, conn.destCard).filter { it.isNotBlank() }.joinToString(" ")
                 if (dstEndLabel.isNotBlank()) {
                     val dx = (pTip.x - 20f * cos(angle) - 8f * sin(angle)).roundToInt()
                     val dy = (pTip.y - 20f * sin(angle) + 8f * cos(angle)).roundToInt()
-                    appendLine("""  <text x="$dx" y="$dy" font-size="10" fill="#475569">${escapeXml(dstEndLabel)}</text>""")
+                    appendLine("""  <text x="$dx" y="$dy" font-size="10" fill="${palette.secondaryTextHex}">${escapeXml(dstEndLabel)}</text>""")
                 }
 
                 val midIdx = pts.size / 2
@@ -660,7 +650,7 @@ object DiagramSvgExporter {
                 if (label.isNotBlank()) {
                     val pillW = max(36, label.length * 6 + 12)
                     appendLine("""  <rect x="${mid.x.roundToInt() - pillW / 2}" y="${(mid.y - 17f).roundToInt()}" width="$pillW" height="15" rx="3" fill="#FFFFFF" fill-opacity="0.9" />""")
-                    appendLine("""  <text x="${mid.x.roundToInt()}" y="${(mid.y - 6f).roundToInt()}" text-anchor="middle" font-size="10.5" font-weight="500" fill="#1E293B">${escapeXml(label)}</text>""")
+                    appendLine("""  <text x="${mid.x.roundToInt()}" y="${(mid.y - 6f).roundToInt()}" text-anchor="middle" font-size="10.5" font-weight="500" fill="${palette.primaryTextHex}">${escapeXml(label)}</text>""")
                 }
             }
 

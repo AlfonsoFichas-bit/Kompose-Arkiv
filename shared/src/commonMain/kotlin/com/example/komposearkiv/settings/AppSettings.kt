@@ -3,6 +3,7 @@ package com.example.komposearkiv.settings
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.font.FontFamily
 import com.example.komposearkiv.diagram.canvas.ConnectorRoutingMode
+import com.example.komposearkiv.diagram.theme.DiagramVisualTheme
 import com.example.komposearkiv.diagram.typography.DiagramFontSpec
 import com.example.komposearkiv.i18n.AppLanguage
 import com.example.komposearkiv.model.EaPerspective
@@ -24,6 +25,7 @@ data class AppSettings(
     val showGrid: Boolean = true,
     val routingMode: ConnectorRoutingMode = ConnectorRoutingMode.Orthogonal,
     val activeStylePreset: ElementStylePreset = ElementStylePreset.Default,
+    val diagramTheme: DiagramVisualTheme = DiagramVisualTheme.DEFAULT,
     val showBrowserPane: Boolean = false,
     val showToolboxPane: Boolean = false,
     val showPropertiesPane: Boolean = false,
@@ -56,6 +58,7 @@ data class AppSettings(
         put(KEY_SHOW_GRID, showGrid.toString())
         put(KEY_ROUTING_MODE, routingMode.name)
         put(KEY_STYLE_PRESET, activeStylePreset.name)
+        put(KEY_DIAGRAM_THEME, diagramTheme.name)
         put(KEY_SHOW_BROWSER_PANE, showBrowserPane.toString())
         put(KEY_SHOW_TOOLBOX_PANE, showToolboxPane.toString())
         put(KEY_SHOW_PROPERTIES_PANE, showPropertiesPane.toString())
@@ -87,6 +90,7 @@ data class AppSettings(
         const val KEY_SHOW_GRID = "app.showGrid"
         const val KEY_ROUTING_MODE = "app.routingMode"
         const val KEY_STYLE_PRESET = "app.activeStylePreset"
+        const val KEY_DIAGRAM_THEME = "app.diagramTheme"
         const val KEY_SHOW_BROWSER_PANE = "app.showBrowserPane"
         const val KEY_SHOW_TOOLBOX_PANE = "app.showToolboxPane"
         const val KEY_SHOW_PROPERTIES_PANE = "app.showPropertiesPane"
@@ -108,6 +112,7 @@ data class AppSettings(
             KEY_SHOW_GRID,
             KEY_ROUTING_MODE,
             KEY_STYLE_PRESET,
+            KEY_DIAGRAM_THEME,
             KEY_SHOW_BROWSER_PANE,
             KEY_SHOW_TOOLBOX_PANE,
             KEY_SHOW_PROPERTIES_PANE,
@@ -147,6 +152,8 @@ data class AppSettings(
             val stylePreset = ElementStylePreset.entries.firstOrNull { it.name == presetName }
                 ?: ElementStylePreset.Default
 
+            val diagramTheme = DiagramVisualTheme.fromStorageKey(entries[KEY_DIAGRAM_THEME])
+
             val showBrowser = entries[KEY_SHOW_BROWSER_PANE]?.trim()?.toBooleanStrictOrNull() ?: false
             val showToolbox = entries[KEY_SHOW_TOOLBOX_PANE]?.trim()?.toBooleanStrictOrNull() ?: false
             val showProps = entries[KEY_SHOW_PROPERTIES_PANE]?.trim()?.toBooleanStrictOrNull() ?: false
@@ -173,6 +180,7 @@ data class AppSettings(
                 showGrid = showGrid,
                 routingMode = routingMode,
                 activeStylePreset = stylePreset,
+                diagramTheme = diagramTheme,
                 showBrowserPane = showBrowser,
                 showToolboxPane = showToolbox,
                 showPropertiesPane = showProps,

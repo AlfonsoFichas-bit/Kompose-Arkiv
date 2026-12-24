@@ -1261,4 +1261,14 @@
     <string name="wb_ic_status_no_active_diag">No hay diagrama activo — exportando el paquete seleccionado</string>
     <string name="filedlg_open_interchange">Abrir Modelo XMI, PlantUML o Mermaid</string>
     <string name="filedlg_save_interchange">Guardar Archivo %1$s</string>
+
+    <!-- Unified Diagram Visual Themes -->
+    <string name="ribbon_theme_prefix">Tema</string>
+    <string name="diag_theme_high_contrast_ink">Alto Contraste (Tinta)</string>
+    <string name="diag_theme_high_contrast_ink_desc">Trazos oscuros uniformes y encabezados neutros de alto contraste en todos los diagramas</string>
+    <string name="diag_theme_fluent_slate_blue">Fluent Azul-Pizarra</string>
+    <string name="diag_theme_fluent_slate_blue_desc">Bordes azul-pizarra uniformes y superficies azul hielo en todos los diagramas</string>
+    <string name="app_status_diagram_theme">Tema de diagramas: %1$s</string>
+    <string name="ws_cmd_theme_high_contrast">Cambiar Tema de Diagramas: Alto Contraste (Tinta)</string>
+    <string name="ws_cmd_theme_fluent_blue">Cambiar Tema de Diagramas: Fluent Azul-Pizarra</string>
 </resources>

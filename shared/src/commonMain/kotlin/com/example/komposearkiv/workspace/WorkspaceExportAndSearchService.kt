@@ -11,6 +11,7 @@ import com.example.komposearkiv.diagram.clipboard.PasteMode
 import com.example.komposearkiv.diagram.export.DiagramPngExporter
 import com.example.komposearkiv.diagram.export.DiagramSvgExporter
 import com.example.komposearkiv.diagram.export.PngFileWriter
+import com.example.komposearkiv.diagram.theme.DiagramVisualTheme
 import com.example.komposearkiv.i18n.UmlTerminology
 import com.example.komposearkiv.i18n.str
 import com.example.komposearkiv.model.EngineeringSubTab
@@ -41,6 +42,7 @@ internal class WorkspaceExportAndSearchService(
                 textMeasurer = textMeasurer,
                 routingMode = state.routingMode,
                 fontSpec = state.activeDiagramFontSpec(activeDiagram),
+                theme = state.diagramTheme,
                 compositeObjectIds = compositeIds,
             )
             val startDir = state.preferredSaveDirectoryPath
@@ -76,6 +78,7 @@ internal class WorkspaceExportAndSearchService(
                 diagramName = diagramName,
                 routingMode = state.routingMode,
                 fontSpec = state.activeDiagramFontSpec(activeDiagram),
+                theme = state.diagramTheme,
                 compositeObjectIds = compositeIds,
             )
             val startDir = state.preferredSaveDirectoryPath
@@ -150,6 +153,8 @@ internal class WorkspaceExportAndSearchService(
             add(Triple(lang.str("ws_cmd_new_project"), lang.str("ws_cmd_sub_repo"), { state.showNewProjectDialog = true }))
             add(Triple(lang.str("ws_cmd_open_settings"), lang.str("ws_cmd_sub_prefs"), { state.openSettingsDialog(SettingsCategoryTab.Language) }))
             add(Triple(lang.str("ws_cmd_change_ui_font"), lang.str("ws_cmd_sub_typo"), { state.openSettingsDialog(SettingsCategoryTab.Typography) }))
+            add(Triple(lang.str("ws_cmd_theme_high_contrast"), lang.str("ws_cmd_sub_layout"), { state.selectDiagramTheme(DiagramVisualTheme.HighContrastInk) }))
+            add(Triple(lang.str("ws_cmd_theme_fluent_blue"), lang.str("ws_cmd_sub_layout"), { state.selectDiagramTheme(DiagramVisualTheme.FluentSlateBlue) }))
             if (availability.canSaveProject) {
                 add(Triple(lang.str("ws_cmd_save_ark"), lang.str("ws_cmd_sub_repo")) { state.saveProject() })
                 add(Triple(lang.str("ws_cmd_save_copy"), lang.str("ws_cmd_sub_repo")) { state.saveProjectCopy() })

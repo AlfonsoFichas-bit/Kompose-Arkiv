@@ -1,6 +1,8 @@
 package com.example.komposearkiv.ui.components
 
 import androidx.compose.runtime.Composable
+import com.example.komposearkiv.diagram.theme.DiagramVisualTheme
+import com.example.komposearkiv.i18n.AppLanguage
 import com.example.komposearkiv.i18n.str
 import com.example.komposearkiv.model.EngineeringSubTab
 import com.example.komposearkiv.ui.icons.FluentRibbonIconKind
@@ -201,7 +203,10 @@ internal fun ExecuteRibbonTabContent(
 
 @Composable
 internal fun ConfigureRibbonTabContent(
+    lang: AppLanguage,
     availability: RibbonActionAvailability,
+    diagramTheme: DiagramVisualTheme,
+    onSelectDiagramTheme: (DiagramVisualTheme) -> Unit,
     onOpenSettingsClick: () -> Unit,
     onSaveDirectArkClick: () -> Unit,
     onSaveArkClick: () -> Unit,
@@ -214,6 +219,14 @@ internal fun ConfigureRibbonTabContent(
         icon = FluentRibbonIconKind.SettingsGear,
         enabled = availability.canOpenSettings,
         onClick = onOpenSettingsClick,
+    )
+    ToolbarVerticalDivider()
+    RibbonDiagramThemeComboBox(
+        selectedTheme = diagramTheme,
+        onSelectTheme = onSelectDiagramTheme,
+        lang = lang,
+        enabled = availability.canChangeDiagramTheme,
+        compact = false,
     )
     ToolbarVerticalDivider()
     RibbonPillButton(

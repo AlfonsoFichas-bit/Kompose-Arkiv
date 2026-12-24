@@ -3,6 +3,7 @@ package com.example.komposearkiv.diagram.export
 import androidx.compose.ui.text.TextMeasurer
 import com.example.komposearkiv.diagram.canvas.ConnectorRoutingMode
 import com.example.komposearkiv.diagram.canvas.DiagramRenderSnapshot
+import com.example.komposearkiv.diagram.theme.DiagramVisualTheme
 import com.example.komposearkiv.diagram.typography.DiagramFontSpec
 
 /**
@@ -16,5 +17,6 @@ expect object DiagramPngExporter {
         paddingPx: Int = 48,
         fontSpec: DiagramFontSpec = DiagramFontSpec.DEFAULT,
         compositeObjectIds: Set<Int> = emptySet(),
+        theme: DiagramVisualTheme = DiagramVisualTheme.DEFAULT,
     ): ByteArray
 }

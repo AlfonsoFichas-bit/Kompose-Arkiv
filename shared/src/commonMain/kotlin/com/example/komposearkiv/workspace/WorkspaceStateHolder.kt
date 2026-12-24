@@ -21,6 +21,7 @@ import com.example.komposearkiv.diagram.canvas.DiagramRenderSnapshot
 import com.example.komposearkiv.diagram.canvas.ViewportState
 import com.example.komposearkiv.diagram.clipboard.DiagramClipboardPayload
 import com.example.komposearkiv.diagram.clipboard.PasteMode
+import com.example.komposearkiv.diagram.theme.DiagramVisualTheme
 import com.example.komposearkiv.diagram.toolbox.QuicklinkSuggestion
 import com.example.komposearkiv.diagram.toolbox.ToolboxEntry
 import com.example.komposearkiv.diagram.typography.DiagramFontSpec
@@ -153,6 +154,7 @@ class WorkspaceStateHolder(
     var workspaceMode by mutableStateOf(WorkspaceViewMode.StartPage)
     var activeEngineeringSubTab by mutableStateOf(EngineeringSubTab.CodeEngineering)
     var activeStylePreset by mutableStateOf(appSettings.activeStylePreset)
+    var diagramTheme by mutableStateOf(appSettings.diagramTheme)
     var defaultDiagramFontSpec by mutableStateOf(appSettings.defaultDiagramFontSpec)
 
     var showBrowserPane by mutableStateOf(appSettings.showBrowserPane)
@@ -232,6 +234,7 @@ class WorkspaceStateHolder(
         settingsController.openSettingsDialog(category)
     fun selectPerspective(perspective: EaPerspective) = settingsController.selectPerspective(perspective)
     fun selectStylePreset(preset: ElementStylePreset) = settingsController.selectStylePreset(preset)
+    fun selectDiagramTheme(theme: DiagramVisualTheme) = settingsController.selectDiagramTheme(theme)
     fun selectRoutingMode(mode: ConnectorRoutingMode) = settingsController.selectRoutingMode(mode)
     fun cycleRoutingMode() = settingsController.cycleRoutingMode()
     fun toggleGrid() = settingsController.toggleGrid()

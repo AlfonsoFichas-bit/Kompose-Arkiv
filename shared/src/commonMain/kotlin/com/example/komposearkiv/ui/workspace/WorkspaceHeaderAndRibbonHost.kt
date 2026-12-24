@@ -115,6 +115,8 @@ internal fun WorkspaceHeaderAndRibbonSection(
         onDiagramFontSpecChange = { nextSpec ->
             state.updateDiagramFontSpec(activeDiagram, nextSpec)
         },
+        diagramTheme = state.diagramTheme,
+        onSelectDiagramTheme = state::selectDiagramTheme,
         activeStylePreset = state.activeStylePreset,
         onApplyStylePreset = { preset ->
             state.selectStylePreset(preset)

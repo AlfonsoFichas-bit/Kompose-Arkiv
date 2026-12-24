@@ -5,6 +5,8 @@ import androidx.compose.ui.geometry.Rect
 import com.example.komposearkiv.core.model.EaConnector
 import com.example.komposearkiv.core.model.EaElement
 import com.example.komposearkiv.diagram.canvas.ConnectorRoutingMode
+import com.example.komposearkiv.diagram.theme.DiagramThemePalette
+import com.example.komposearkiv.diagram.theme.DiagramVisualTheme
 import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -28,13 +30,14 @@ object ChenErSvgExporter {
         h: Int,
         fontScale: Float = 1f,
         subtypeCenters: List<Offset> = emptyList(),
+        palette: DiagramThemePalette = DiagramVisualTheme.DEFAULT.palette,
     ) {
         val strokeW = max(1.5f, el.borderWidth.coerceIn(1, 5) * 1.25f)
         when (el.objectType) {
             ChenErGeometry.OBJ_CHEN_ENTITY -> {
-                val fill = rgbHex(el.backcolor, "#E4E6F6")
-                val stroke = rgbHex(el.bordercolor, "#12102E")
-                val textHex = rgbHex(el.fontcolor, "#0F0D2E")
+                val fill = palette.resolveNodeFillHex(ChenErGeometry.OBJ_CHEN_ENTITY, el.backcolor)
+                val stroke = palette.resolveBorderHex(el.bordercolor)
+                val textHex = palette.resolveTextHex(el.fontcolor)
                 val fs = scaledPx(13.5f, fontScale)
                 sb.appendLine("""  <rect x="$x" y="$y" width="$w" height="$h" fill="$fill" stroke="$stroke" stroke-width="$strokeW" filter="url(#fluentShadow)" />""")
                 if (ChenErGeometry.isWeakEntity(el.stereotype) && w > 16 && h > 16) {
@@ -44,9 +47,9 @@ object ChenErSvgExporter {
             }
 
             ChenErGeometry.OBJ_CHEN_RELATIONSHIP -> {
-                val fill = rgbHex(el.backcolor, "#F6FCD2")
-                val stroke = rgbHex(el.bordercolor, "#12102E")
-                val textHex = rgbHex(el.fontcolor, "#0F0D2E")
+                val fill = palette.resolveNodeFillHex(ChenErGeometry.OBJ_CHEN_RELATIONSHIP, el.backcolor)
+                val stroke = palette.resolveBorderHex(el.bordercolor)
+                val textHex = palette.resolveTextHex(el.fontcolor)
                 val cx = x + w / 2
                 val cy = y + h / 2
                 val verbFs = scaledPx(13f, fontScale)
@@ -58,14 +61,14 @@ object ChenErSvgExporter {
                 sb.appendLine("""  <text x="$cx" y="${cy + 4}" text-anchor="middle" font-size="$verbFs" fill="$textHex">${escapeXml(el.name)}</text>""")
                 val ratio = el.stereotype.ifBlank { el.multiplicity }.trim()
                 if (ratio.isNotEmpty()) {
-                    sb.appendLine("""  <text x="$cx" y="${y - 6}" text-anchor="middle" font-size="$ratioFs" font-weight="700" fill="#EA0000">${escapeXml(ratio)}</text>""")
+                    sb.appendLine("""  <text x="$cx" y="${y - 6}" text-anchor="middle" font-size="$ratioFs" font-weight="700" fill="${palette.chenRatioAccentHex}">${escapeXml(ratio)}</text>""")
                 }
             }
 
             ChenErGeometry.OBJ_CHEN_SPECIALIZATION -> {
-                val fill = rgbHex(el.backcolor, "#F6FCD2")
-                val stroke = rgbHex(el.bordercolor, "#12102E")
-                val textHex = rgbHex(el.fontcolor, "#0F0D2E")
+                val fill = palette.resolveNodeFillHex(ChenErGeometry.OBJ_CHEN_SPECIALIZATION, el.backcolor)
+                val stroke = palette.resolveBorderHex(el.bordercolor)
+                val textHex = palette.resolveTextHex(el.fontcolor)
                 val cx = x + w / 2
                 val rect = Rect(x.toFloat(), y.toFloat(), (x + w).toFloat(), (y + h).toFloat())
 
@@ -93,7 +96,7 @@ object ChenErSvgExporter {
                     val cyi = circleCenter.y.roundToInt()
                     val lineEndX = max(stemStart.x.roundToInt(), cxi - r)
                     sb.appendLine("""  <line x1="${stemStart.x.roundToInt()}" y1="$cyi" x2="$lineEndX" y2="$cyi" stroke="$stroke" stroke-width="1.45" stroke-linecap="round" />""")
-                    sb.appendLine("""  <circle cx="$cxi" cy="$cyi" r="$r" fill="#E4E6F6" stroke="$stroke" stroke-width="1.5" />""")
+                    sb.appendLine("""  <circle cx="$cxi" cy="$cyi" r="$r" fill="${palette.chenAttributeHollowFillHex}" stroke="$stroke" stroke-width="1.5" />""")
                     val fs = scaledPx(12f, fontScale)
                     val pillW = max(28, (discrimLabel.length * 6.8f * fontScale).roundToInt() + 8)
                     val pillH = max(14, (14f * fontScale).roundToInt())
@@ -107,14 +110,14 @@ object ChenErSvgExporter {
                 val cx = x + w / 2
                 val cy = y + h / 2
                 val r = ChenErGeometry.CHEN_ATTR_CIRCLE_RADIUS.roundToInt()
-                val ink = rgbHex(el.bordercolor, "#12102E")
-                val textHex = rgbHex(el.fontcolor, "#0F0D2E")
+                val ink = palette.resolveBorderHex(el.bordercolor)
+                val textHex = palette.resolveTextHex(el.fontcolor)
                 val isFkKey = ChenErGeometry.isFilledFkOrKeyAttribute(el.stereotype)
                 val isPk = ChenErGeometry.isPrimaryKeyAttribute(el.stereotype)
                 if (isFkKey) {
                     sb.appendLine("""  <circle cx="$cx" cy="$cy" r="$r" fill="$ink" stroke="$ink" stroke-width="1.45" />""")
                 } else {
-                    val hollowFill = rgbHex(el.backcolor, "#E4E6F6")
+                    val hollowFill = palette.resolveNodeFillHex(ChenErGeometry.OBJ_CHEN_ATTRIBUTE, el.backcolor)
                     sb.appendLine("""  <circle cx="$cx" cy="$cy" r="$r" fill="$hollowFill" stroke="$ink" stroke-width="1.5" />""")
                 }
                 if (el.name.isNotBlank()) {
@@ -143,6 +146,7 @@ object ChenErSvgExporter {
         dstElement: EaElement? = null,
         parallelSpec: com.example.komposearkiv.diagram.canvas.ParallelConnectorSpec =
             com.example.komposearkiv.diagram.canvas.ParallelConnectorSpec.SINGLE,
+        palette: DiagramThemePalette = DiagramVisualTheme.DEFAULT.palette,
     ) {
         val pts = ChenErGeometry.computeWaypoints(
             sourceRect = srcRect,
@@ -155,7 +159,7 @@ object ChenErSvgExporter {
         )
         if (pts.size < 2) return
 
-        val strokeHex = rgbHex(conn.lineColor, "#12102E")
+        val strokeHex = palette.resolveConnectorHex(conn.lineColor)
         val isAntenna = conn.connectorType == ChenErGeometry.CONN_CHEN_ATTR_LINK ||
             srcType == ChenErGeometry.OBJ_CHEN_ATTRIBUTE ||
             dstType == ChenErGeometry.OBJ_CHEN_ATTRIBUTE
@@ -207,7 +211,7 @@ object ChenErSvgExporter {
             val roleFs = scaledPx(12f, fontScale)
             val pillW = max(36, (roleText.length * 7.2f * fontScale).roundToInt() + 10)
             sb.appendLine("""  <rect x="${midX - pillW / 2}" y="${midY - 19}" width="$pillW" height="15" rx="3" fill="#FFFFFF" fill-opacity="0.92" />""")
-            sb.appendLine("""  <text x="$midX" y="${midY - 7}" text-anchor="middle" font-size="$roleFs" font-weight="700" fill="#008000">${escapeXml(roleText)}</text>""")
+            sb.appendLine("""  <text x="$midX" y="${midY - 7}" text-anchor="middle" font-size="$roleFs" font-weight="700" fill="${palette.chenRoleAccentHex}">${escapeXml(roleText)}</text>""")
         }
 
         if (isSpecHierarchy) return
@@ -228,7 +232,7 @@ object ChenErSvgExporter {
             } else {
                 (tipPt.x - cos(endAngle) * 32f).roundToInt() to (tipPt.y - sin(endAngle) * 18f + 17f).roundToInt()
             }
-            sb.appendLine("""  <text x="$cx" y="$cy" text-anchor="middle" font-size="$cardFs" fill="#12102E">${escapeXml(cardText)}</text>""")
+            sb.appendLine("""  <text x="$cx" y="$cy" text-anchor="middle" font-size="$cardFs" fill="${palette.secondaryTextHex}">${escapeXml(cardText)}</text>""")
         }
     }
 
@@ -240,12 +244,6 @@ object ChenErSvgExporter {
     private fun scaledPx(basePx: Float, scale: Float): String {
         val v = (basePx * scale * 10f).roundToInt() / 10f
         return if (v == v.roundToInt().toFloat()) v.roundToInt().toString() else v.toString()
-    }
-
-    private fun rgbHex(rgb: Int, fallback: String): String {
-        if (rgb < 0) return fallback
-        val hex = (rgb and 0xFFFFFF).toString(16).uppercase().padStart(6, '0')
-        return "#$hex"
     }
 
     private fun escapeXml(raw: String): String = raw

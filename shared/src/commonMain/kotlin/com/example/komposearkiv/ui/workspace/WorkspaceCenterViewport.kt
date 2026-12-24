@@ -186,6 +186,7 @@ internal fun WorkspaceCenterViewport(
                     showGrid = state.showGrid,
                     routingMode = state.routingMode,
                     diagramFontSpec = activeFontSpec,
+                    diagramTheme = state.diagramTheme,
                     viewport = state.viewport,
                     onViewportChange = state::updateViewport,
                     onSelectObjects = { ids ->

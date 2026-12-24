@@ -35,6 +35,7 @@ internal object UmlShapeDrawers {
         rect: Rect,
         element: EaElement,
         fill: Color,
+        activationFill: Color,
         strokeColor: Color,
         textColor: Color,
         strokeWidth: Float,
@@ -105,7 +106,7 @@ internal object UmlShapeDrawers {
             val actBottom = (stemBottom - 22f).coerceAtLeast(actTop + 24f)
             if (actBottom <= stemBottom - 6f) {
                 val barRect = Rect(cx - 5.5f, actTop, cx + 5.5f, actBottom)
-                drawRect(Color(0xFFE8F1FC), barRect.topLeft, barRect.size)
+                drawRect(activationFill, barRect.topLeft, barRect.size)
                 drawRect(strokeColor, barRect.topLeft, barRect.size, style = Stroke(1.1f))
             }
         }
@@ -114,6 +115,8 @@ internal object UmlShapeDrawers {
     fun DrawScope.drawCombinedFragmentShape(
         rect: Rect,
         element: EaElement,
+        frameFill: Color,
+        tagFill: Color,
         strokeColor: Color,
         textColor: Color,
         strokeWidth: Float,
@@ -121,7 +124,7 @@ internal object UmlShapeDrawers {
         textCache: TextMeasureCache,
     ) {
         // Semi-transparent frame so lifelines underneath remain clearly visible
-        drawRect(Color(0x140078D4), rect.topLeft, rect.size)
+        drawRect(frameFill.copy(alpha = 0.42f), rect.topLeft, rect.size)
         drawRect(strokeColor, rect.topLeft, rect.size, style = Stroke(strokeWidth))
 
         val opText = element.stereotype.ifBlank { "alt" }
@@ -136,7 +139,7 @@ internal object UmlShapeDrawers {
             lineTo(rect.left, rect.top + tagH)
             close()
         }
-        drawPath(pentagon, Color(0xFFEAF2FB))
+        drawPath(pentagon, tagFill)
         drawPath(pentagon, strokeColor, style = Stroke(1.2f))
 
         val opStyle = TextStyle(fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = textColor)
@@ -170,6 +173,7 @@ internal object UmlShapeDrawers {
         element: EaElement,
         attributes: List<EaAttribute>,
         fill: Color,
+        headerBandFill: Color,
         strokeColor: Color,
         textColor: Color,
         strokeWidth: Float,
@@ -190,13 +194,8 @@ internal object UmlShapeDrawers {
         )
         drawRoundRect(fill, rect.topLeft, rect.size, CornerRadius(5f, 5f))
 
-        // Semantic header band with square bottom corners where it meets the column compartment
-        val bandColor = when {
-            element.backcolor >= 0 -> fill
-            isView -> Color(0xFFEAF3FE)
-            isJunction -> Color(0xFFFEF7E0)
-            else -> Color(0xFFEAF7F0)
-        }
+        // Unified theme header band with square bottom corners where it meets the column compartment
+        val bandColor = if (element.backcolor >= 0) fill else headerBandFill
         drawRoundRect(
             color = bandColor,
             topLeft = rect.topLeft,
@@ -211,15 +210,10 @@ internal object UmlShapeDrawers {
             )
         }
 
-        // Table grid icon + title + semantic tag
+        // Table grid icon + title + semantic tag harmonized with theme strokeColor
         val iconLeft = rect.left + 8f
         val iconTop = rect.top + 9.5f
-        val accentInk = when {
-            element.bordercolor >= 0 -> strokeColor
-            isView -> Color(0xFF1D4ED8)
-            isJunction -> Color(0xFFB45309)
-            else -> Color(0xFF047857)
-        }
+        val accentInk = strokeColor
         drawRect(accentInk.copy(alpha = 0.85f), Offset(iconLeft, iconTop), Size(13f, 13f), style = Stroke(1.2f))
         drawLine(accentInk, Offset(iconLeft, iconTop + 4.5f), Offset(iconLeft + 13f, iconTop + 4.5f), 1f)
         drawLine(accentInk, Offset(iconLeft + 5f, iconTop + 4.5f), Offset(iconLeft + 5f, iconTop + 13f), 1f)
@@ -319,6 +313,7 @@ internal object UmlShapeDrawers {
         rect: Rect,
         element: EaElement,
         fill: Color,
+        capFill: Color,
         strokeColor: Color,
         textColor: Color,
         strokeWidth: Float,
@@ -350,7 +345,7 @@ internal object UmlShapeDrawers {
         )
 
         // Top ellipse cap
-        drawOval(Color(0xFFEAF2FB), Offset(rect.left, rect.top), Size(rect.width, capH))
+        drawOval(if (element.backcolor >= 0) fill else capFill, Offset(rect.left, rect.top), Size(rect.width, capH))
         drawOval(strokeColor, Offset(rect.left, rect.top), Size(rect.width, capH), style = Stroke(strokeWidth))
 
         val maxW = (rect.width - 16f).toInt().coerceAtLeast(24)
@@ -459,6 +454,7 @@ internal object UmlShapeDrawers {
         rect: Rect,
         element: EaElement,
         fill: Color,
+        headerBandFill: Color,
         strokeColor: Color,
         textColor: Color,
         strokeWidth: Float,
@@ -467,9 +463,10 @@ internal object UmlShapeDrawers {
     ) {
         val isSwimlane = element.objectType == "Swimlane"
         val maxW = (rect.width - 20f).toInt().coerceAtLeast(24)
+        val effectiveBand = if (element.backcolor >= 0) fill else headerBandFill
         if (isSwimlane) {
-            drawRect(Color(0x0A0F172A), rect.topLeft, rect.size)
-            drawRect(Color(0xFFEAF0F8), rect.topLeft, Size(rect.width, min(28f, rect.height)))
+            drawRect(fill.copy(alpha = 0.55f), rect.topLeft, rect.size)
+            drawRect(effectiveBand, rect.topLeft, Size(rect.width, min(28f, rect.height)))
             drawRect(strokeColor, rect.topLeft, rect.size, style = Stroke(strokeWidth))
             if (rect.height > 28f) {
                 drawLine(strokeColor, Offset(rect.left, rect.top + 28f), Offset(rect.right, rect.top + 28f), strokeWidth)
@@ -500,7 +497,7 @@ internal object UmlShapeDrawers {
             // Top subject title band
             val headerH = min(28f, rect.height)
             drawRoundRect(
-                color = Color(0xFFF1F5F9),
+                color = effectiveBand,
                 topLeft = rect.topLeft,
                 size = Size(rect.width, headerH),
                 cornerRadius = corner,

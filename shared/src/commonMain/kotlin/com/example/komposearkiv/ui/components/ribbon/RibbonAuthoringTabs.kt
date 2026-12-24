@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.example.komposearkiv.core.model.EaReferenceCatalog
+import com.example.komposearkiv.diagram.theme.DiagramVisualTheme
 import com.example.komposearkiv.diagram.typography.DiagramFontSpec
 import com.example.komposearkiv.i18n.AppLanguage
 import com.example.komposearkiv.i18n.UmlTerminology
@@ -142,6 +143,7 @@ internal fun DesignRibbonTabContent(
     hasSelection: Boolean,
     showToolboxPane: Boolean,
     diagramFontSpec: DiagramFontSpec,
+    diagramTheme: DiagramVisualTheme,
     canTransformToPhysicalErd: Boolean,
     onNavigateSqlClick: () -> Unit,
     onFindInDiagramsClick: () -> Unit,
@@ -152,6 +154,7 @@ internal fun DesignRibbonTabContent(
     onOpenSpecificationManager: () -> Unit,
     onToggleToolboxPane: () -> Unit,
     onDiagramFontSpecChange: (DiagramFontSpec) -> Unit,
+    onSelectDiagramTheme: (DiagramVisualTheme) -> Unit,
     onNavigateMatrixClick: () -> Unit,
     onTransformMdaClick: () -> Unit,
     onUndoClick: () -> Unit,
@@ -272,6 +275,13 @@ internal fun DesignRibbonTabContent(
         onFontSpecChange = onDiagramFontSpecChange,
         compact = true,
         enabled = availability.canEditDiagramFont,
+    )
+    RibbonDiagramThemeComboBox(
+        selectedTheme = diagramTheme,
+        onSelectTheme = onSelectDiagramTheme,
+        lang = lang,
+        enabled = availability.hasActiveProject,
+        compact = true,
     )
     ToolbarVerticalDivider()
     RibbonPillButton(

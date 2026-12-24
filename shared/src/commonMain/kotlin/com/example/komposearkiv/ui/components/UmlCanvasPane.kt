@@ -31,6 +31,7 @@ import com.example.komposearkiv.diagram.canvas.SpatialHitTester
 import com.example.komposearkiv.diagram.canvas.TextMeasureCache
 import com.example.komposearkiv.diagram.canvas.UmlDiagramRenderer
 import com.example.komposearkiv.diagram.canvas.ViewportState
+import com.example.komposearkiv.diagram.theme.DiagramVisualTheme
 import com.example.komposearkiv.diagram.toolbox.QuicklinkSuggestion
 import com.example.komposearkiv.diagram.toolbox.ToolboxEntry
 import com.example.komposearkiv.diagram.typography.DiagramFontSpec
@@ -49,6 +50,7 @@ fun UmlCanvasPane(
     showGrid: Boolean = true,
     routingMode: ConnectorRoutingMode,
     diagramFontSpec: DiagramFontSpec = DiagramFontSpec.DEFAULT,
+    diagramTheme: DiagramVisualTheme = DiagramVisualTheme.DEFAULT,
     viewport: ViewportState,
     onViewportChange: (ViewportState) -> Unit,
     onSelectObjects: (Set<Int>) -> Unit,
@@ -156,7 +158,7 @@ fun UmlCanvasPane(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .background(ArkivColors.CanvasBackground)
+                    .background(diagramTheme.palette.canvasBackground)
                     .onGloballyPositioned { coords ->
                         val bounds = coords.boundsInWindow()
                         state.localCanvasBoundsInWindow = bounds
@@ -202,7 +204,7 @@ fun UmlCanvasPane(
                 ) {
                     val vp = state.localViewport
                     if (showGrid) {
-                        UmlDiagramRenderer.drawGrid(this, vp)
+                        UmlDiagramRenderer.drawGrid(this, vp, theme = diagramTheme)
                     }
                     val visibleWorld = vp.visibleWorldRect(size.width, size.height)
                     val visible = hitTester.queryVisible(visibleWorld)
@@ -221,6 +223,7 @@ fun UmlCanvasPane(
                         resizeDeltaWorld = state.resizeDeltaWorld,
                         routingMode = routingMode,
                         fontSpec = diagramFontSpec,
+                        theme = diagramTheme,
                         pendingConnectionStart = state.pendingConnStartWorld,
                         pendingConnectionEnd = state.pendingConnEndWorld,
                         marqueeWorldRect = state.activeMarqueeWorldRect,
@@ -288,6 +291,7 @@ fun UmlCanvasPane(
                             onViewportChange(nextVp)
                         },
                         onHide = onToggleMinimap,
+                        diagramTheme = diagramTheme,
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
                             .padding(12.dp),

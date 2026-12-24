@@ -45,6 +45,7 @@ internal object UmlClassifierAndBehaviorDrawers {
         attributes: List<EaAttribute>,
         operations: List<EaOperation>,
         fill: Color,
+        headerFill: Color,
         strokeColor: Color,
         textColor: Color,
         strokeWidth: Float,
@@ -77,7 +78,7 @@ internal object UmlClassifierAndBehaviorDrawers {
             }
         }
         val stereoLayout = if (stereo.isNotBlank()) {
-            val stStyle = stereotypeStyle.copy(color = textColor.copy(alpha = 0.7f))
+            val stStyle = stereotypeStyle.copy(color = textColor.copy(alpha = 0.72f))
             textCache.measure(textMeasurer, "<<$stereo>>", stStyle, maxW)
         } else {
             null
@@ -95,22 +96,16 @@ internal object UmlClassifierAndBehaviorDrawers {
         val hasCompartmentBelow = headerBottomY < rect.bottom - 8f
 
         if (element.backcolor < 0 && hasCompartmentBelow) {
-            val headerTint = when (element.objectType) {
-                "Interface" -> Color(0xFFEEF2FF)
-                "Enumeration" -> Color(0xFFFEF9E7)
-                "DataType", "PrimitiveType" -> Color(0xFFECFDF5)
-                else -> Color(0xFFF3F7FD)
-            }
             val bandH = (headerBottomY - rect.top).coerceAtMost(rect.height)
             drawRoundRect(
-                color = headerTint,
+                color = headerFill,
                 topLeft = rect.topLeft,
                 size = Size(rect.width, bandH),
                 cornerRadius = CornerRadius(4f, 4f),
             )
             if (bandH > 5f) {
                 drawRect(
-                    color = headerTint,
+                    color = headerFill,
                     topLeft = Offset(rect.left, rect.top + bandH - 5f),
                     size = Size(rect.width, 5f),
                 )

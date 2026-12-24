@@ -18,6 +18,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.example.komposearkiv.core.model.EaConnector
 import com.example.komposearkiv.diagram.canvas.UmlShapeDrawers.drawCrowsFootHead
+import com.example.komposearkiv.diagram.theme.DiagramThemePalette
+import com.example.komposearkiv.diagram.theme.DiagramVisualTheme
 import com.example.komposearkiv.theme.ArkivColors
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -26,7 +28,8 @@ import kotlin.math.sin
 internal object UmlConnectorRenderer {
     private val labelStyle = TextStyle(
         fontSize = 10.5.sp,
-        color = ArkivColors.TextMuted,
+        fontWeight = FontWeight.Medium,
+        color = ArkivColors.TextPrimary,
     )
     private val cardStyle = TextStyle(
         fontSize = 10.sp,
@@ -49,6 +52,7 @@ internal object UmlConnectorRenderer {
         targetType: String? = null,
         parallelSpec: ParallelConnectorSpec = ParallelConnectorSpec.SINGLE,
         manualWaypointsOverride: List<Offset>? = null,
+        palette: DiagramThemePalette = DiagramVisualTheme.DEFAULT.palette,
     ) {
         val pts = ConnectorRouter.computeWaypoints(
             source = sourceRect,
@@ -64,9 +68,9 @@ internal object UmlConnectorRenderer {
         )
         if (pts.size < 2) return
 
-        val baseColor = decodeElementColor(connector.lineColor, Color(0xFF475569))
+        val baseColor = palette.resolveConnectorColor(connector.lineColor)
         val color = if (isSelected) ArkivColors.AccentBlue else baseColor
-        val width = if (isSelected) 2.2f else 1.5f
+        val width = if (isSelected) 2.2f else 1.55f
         val isDashed = connector.connectorType in setOf(
             "Dependency", "Realisation", "NoteLink", "Deployment",
             "Abstraction", "Extension", "Include", "Extend", "ReturnMessage",
@@ -154,8 +158,9 @@ internal object UmlConnectorRenderer {
         } else {
             listOf(connector.sourceRole, connector.sourceCard).filter { it.isNotBlank() }.joinToString(" ")
         }
+        val themedCardStyle = cardStyle.copy(color = palette.secondaryText)
         if (srcTag.isNotBlank()) {
-            val sLayout = textCache.measure(textMeasurer, srcTag, cardStyle, 110)
+            val sLayout = textCache.measure(textMeasurer, srcTag, themedCardStyle, 110)
             val offsetPt = Offset(
                 pts.first().x + cos(startAngle) * 18f + 4f,
                 pts.first().y + sin(startAngle) * 18f - sLayout.size.height - 2f,
@@ -168,7 +173,7 @@ internal object UmlConnectorRenderer {
             listOf(connector.destRole, connector.destCard).filter { it.isNotBlank() }.joinToString(" ")
         }
         if (dstTag.isNotBlank()) {
-            val dLayout = textCache.measure(textMeasurer, dstTag, cardStyle, 110)
+            val dLayout = textCache.measure(textMeasurer, dstTag, themedCardStyle, 110)
             val offsetPt = Offset(
                 tip.x - cos(endAngle) * (18f + dLayout.size.width * 0.5f),
                 tip.y - sin(endAngle) * 18f - dLayout.size.height - 2f,
@@ -192,7 +197,7 @@ internal object UmlConnectorRenderer {
         if (caption.isNotBlank()) {
             val midIdx = pts.size / 2
             val midPt = Offset((pts[midIdx - 1].x + pts[midIdx].x) * 0.5f, (pts[midIdx - 1].y + pts[midIdx].y) * 0.5f)
-            val layout = textCache.measure(textMeasurer, caption, labelStyle, 190)
+            val layout = textCache.measure(textMeasurer, caption, labelStyle.copy(color = palette.primaryText), 190)
             drawRoundRect(
                 color = Color(0xF2FFFFFF),
                 topLeft = Offset(midPt.x - layout.size.width * 0.5f - 4f, midPt.y - layout.size.height - 4f),

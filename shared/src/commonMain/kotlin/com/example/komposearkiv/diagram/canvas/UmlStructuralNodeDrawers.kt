@@ -103,6 +103,8 @@ internal object UmlStructuralNodeDrawers {
         rect: Rect,
         element: EaElement,
         fill: Color,
+        topFaceFill: Color,
+        rightFaceFill: Color,
         strokeColor: Color,
         textColor: Color,
         strokeWidth: Float,
@@ -125,9 +127,9 @@ internal object UmlStructuralNodeDrawers {
             lineTo(front.right, front.bottom)
             close()
         }
-        drawPath(topFace, color = Color(0xFFEFF4FB))
+        drawPath(topFace, color = if (element.backcolor >= 0) fill else topFaceFill)
         drawPath(topFace, color = strokeColor, style = Stroke(strokeWidth))
-        drawPath(rightFace, color = Color(0xFFE3EAF5))
+        drawPath(rightFace, color = if (element.backcolor >= 0) fill else rightFaceFill)
         drawPath(rightFace, color = strokeColor, style = Stroke(strokeWidth))
         drawRect(fill, topLeft = front.topLeft, size = front.size)
         drawRect(strokeColor, topLeft = front.topLeft, size = front.size, style = Stroke(strokeWidth))

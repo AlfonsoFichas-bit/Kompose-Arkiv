@@ -1261,4 +1261,14 @@
     <string name="wb_ic_status_no_active_diag">No active diagram open — exporting selected package instead</string>
     <string name="filedlg_open_interchange">Open XMI, PlantUML, or Mermaid Model</string>
     <string name="filedlg_save_interchange">Save %1$s Model File</string>
+
+    <!-- Unified Diagram Visual Themes -->
+    <string name="ribbon_theme_prefix">Theme</string>
+    <string name="diag_theme_high_contrast_ink">High-Contrast Ink</string>
+    <string name="diag_theme_high_contrast_ink_desc">Uniform charcoal-ink borders and crisp neutral headers across all diagrams</string>
+    <string name="diag_theme_fluent_slate_blue">Fluent Slate-Blue</string>
+    <string name="diag_theme_fluent_slate_blue_desc">Uniform slate-blue borders and cool ice-blue surfaces across all diagrams</string>
+    <string name="app_status_diagram_theme">Diagram theme: %1$s</string>
+    <string name="ws_cmd_theme_high_contrast">Switch Diagram Theme: High-Contrast Ink</string>
+    <string name="ws_cmd_theme_fluent_blue">Switch Diagram Theme: Fluent Slate-Blue</string>
 </resources>
