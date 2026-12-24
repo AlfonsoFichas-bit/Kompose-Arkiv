@@ -128,6 +128,7 @@ internal fun WorkspaceLeftDocksAndPanes(
             onDeletePackage = state::deletePackage,
             onOpenNewProjectModal = { state.showNewProjectDialog = true },
             onOpenExistingProject = state::promptOpenProject,
+            onCloseProject = { state.closeActiveProject() },
         )
     }
 

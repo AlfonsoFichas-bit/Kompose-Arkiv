@@ -23,6 +23,7 @@ enum class FluentRibbonIconKind {
     HomeStart,
     FolderOpen,
     NewProject,
+    CloseProject,
     AddDiagram,
     FloppySave,
     ExportPng,
@@ -129,6 +130,24 @@ fun FluentRibbonIcon(
                 }
                 drawPath(folder, tint, style = stroke)
                 drawPlusCross(Offset(w * 0.50f, h * 0.58f), w * 0.14f, tint, sw)
+            }
+
+            FluentRibbonIconKind.CloseProject -> {
+                val folder = Path().apply {
+                    moveTo(w * 0.10f, h * 0.24f)
+                    lineTo(w * 0.38f, h * 0.24f)
+                    lineTo(w * 0.48f, h * 0.35f)
+                    lineTo(w * 0.86f, h * 0.35f)
+                    lineTo(w * 0.86f, h * 0.80f)
+                    lineTo(w * 0.10f, h * 0.80f)
+                    close()
+                }
+                drawPath(folder, tint, style = stroke)
+                val cx = w * 0.50f
+                val cy = h * 0.58f
+                val arm = w * 0.11f
+                drawLine(tint, Offset(cx - arm, cy - arm), Offset(cx + arm, cy + arm), strokeWidth = sw, cap = StrokeCap.Round)
+                drawLine(tint, Offset(cx + arm, cy - arm), Offset(cx - arm, cy + arm), strokeWidth = sw, cap = StrokeCap.Round)
             }
 
             FluentRibbonIconKind.AddDiagram -> {

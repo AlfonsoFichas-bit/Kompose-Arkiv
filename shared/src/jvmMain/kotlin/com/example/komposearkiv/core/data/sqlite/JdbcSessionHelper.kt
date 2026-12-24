@@ -15,40 +15,96 @@ import java.util.UUID
  * re-entrant transactions, WAL checkpoints, and parameterized query execution helpers.
  */
 internal class JdbcSessionHelper(val databaseFile: File) : Closeable {
+    companion object {
+        private const val CURRENT_SCHEMA_VERSION = 2
+        private val cachedSeedReferenceStatements: List<String> by lazy {
+            EaSchemaSql.seedReferenceTablesSql()
+        }
+
+        init {
+            runCatching { Class.forName("org.sqlite.JDBC") }
+        }
+    }
+
     val conn: Connection
     private var transactionDepth = 0
 
     init {
+        val isNewOrEmptyFile = !databaseFile.exists() || databaseFile.length() == 0L
         databaseFile.parentFile?.mkdirs()
         conn = DriverManager.getConnection("jdbc:sqlite:${databaseFile.absolutePath}")
         conn.createStatement().use { st ->
             st.execute("PRAGMA journal_mode=WAL;")
             st.execute("PRAGMA synchronous=NORMAL;")
+            st.execute("PRAGMA temp_store=MEMORY;")
             st.execute("PRAGMA cache_size=-16000;")
-            EaSchemaSql.createTableStatements.forEach { st.execute(it) }
-            migrateLegacyColumns(st)
-            EaSchemaSql.createIndexStatements.forEach { st.execute(it) }
-            EaSchemaSql.seedReferenceTablesSql().forEach { st.execute(it) }
+        }
+
+        val needsBootstrapOrUpgrade = if (isNewOrEmptyFile) {
+            true
+        } else {
+            conn.createStatement().use { st ->
+                val userVer = st.executeQuery("PRAGMA user_version;").use { rs ->
+                    if (rs.next()) rs.getInt(1) else 0
+                }
+                userVer < CURRENT_SCHEMA_VERSION || !tableExists(st, "t_package")
+            }
+        }
+
+        if (needsBootstrapOrUpgrade) {
+            runInTransaction {
+                conn.createStatement().use { st ->
+                    EaSchemaSql.createTableStatements.forEach { st.execute(it) }
+                    if (!isNewOrEmptyFile) {
+                        migrateLegacyColumnsIfMissing(st)
+                    }
+                    EaSchemaSql.createIndexStatements.forEach { st.execute(it) }
+                    cachedSeedReferenceStatements.forEach { st.execute(it) }
+                    st.execute("PRAGMA user_version=$CURRENT_SCHEMA_VERSION;")
+                }
+            }
         }
     }
 
-    private fun migrateLegacyColumns(st: Statement) {
-        val migrations = listOf(
-            "ALTER TABLE t_connector ADD COLUMN SourceRole TEXT DEFAULT ''",
-            "ALTER TABLE t_connector ADD COLUMN DestRole TEXT DEFAULT ''",
-            "ALTER TABLE t_connector ADD COLUMN SourceIsNavigable INTEGER NOT NULL DEFAULT 0",
-            "ALTER TABLE t_connector ADD COLUMN SourceIsAggregate INTEGER NOT NULL DEFAULT 0",
-            "ALTER TABLE t_connector ADD COLUMN DestIsAggregate INTEGER NOT NULL DEFAULT 0",
-            "ALTER TABLE t_connector ADD COLUMN LineColor INTEGER NOT NULL DEFAULT -1",
-            "ALTER TABLE t_connector ADD COLUMN SeqNo INTEGER NOT NULL DEFAULT 0",
-            "ALTER TABLE t_connector ADD COLUMN PtStartX INTEGER NOT NULL DEFAULT 0",
-            "ALTER TABLE t_connector ADD COLUMN PtStartY INTEGER NOT NULL DEFAULT 0",
-            "ALTER TABLE t_connector ADD COLUMN PtEndX INTEGER NOT NULL DEFAULT 0",
-            "ALTER TABLE t_connector ADD COLUMN PtEndY INTEGER NOT NULL DEFAULT 0",
-            "ALTER TABLE t_connector ADD COLUMN StyleEx TEXT DEFAULT ''",
-            "ALTER TABLE t_diagram ADD COLUMN StyleEx TEXT DEFAULT ''",
+    private fun tableExists(st: Statement, tableName: String): Boolean =
+        st.executeQuery("SELECT 1 FROM sqlite_master WHERE type='table' AND name='$tableName' LIMIT 1;")
+            .use { rs -> rs.next() }
+
+    private fun existingColumnsOf(st: Statement, tableName: String): Set<String> =
+        st.executeQuery("PRAGMA table_info($tableName);").use { rs ->
+            val cols = HashSet<String>()
+            while (rs.next()) {
+                cols.add(rs.getString("name").lowercase())
+            }
+            cols
+        }
+
+    private fun migrateLegacyColumnsIfMissing(st: Statement) {
+        val connectorCols = existingColumnsOf(st, "t_connector")
+        val connectorMigrations = listOf(
+            "sourcerole" to "ALTER TABLE t_connector ADD COLUMN SourceRole TEXT DEFAULT ''",
+            "destrole" to "ALTER TABLE t_connector ADD COLUMN DestRole TEXT DEFAULT ''",
+            "sourceisnavigable" to "ALTER TABLE t_connector ADD COLUMN SourceIsNavigable INTEGER NOT NULL DEFAULT 0",
+            "sourceisaggregate" to "ALTER TABLE t_connector ADD COLUMN SourceIsAggregate INTEGER NOT NULL DEFAULT 0",
+            "destisaggregate" to "ALTER TABLE t_connector ADD COLUMN DestIsAggregate INTEGER NOT NULL DEFAULT 0",
+            "linecolor" to "ALTER TABLE t_connector ADD COLUMN LineColor INTEGER NOT NULL DEFAULT -1",
+            "seqno" to "ALTER TABLE t_connector ADD COLUMN SeqNo INTEGER NOT NULL DEFAULT 0",
+            "ptstartx" to "ALTER TABLE t_connector ADD COLUMN PtStartX INTEGER NOT NULL DEFAULT 0",
+            "ptstarty" to "ALTER TABLE t_connector ADD COLUMN PtStartY INTEGER NOT NULL DEFAULT 0",
+            "ptendx" to "ALTER TABLE t_connector ADD COLUMN PtEndX INTEGER NOT NULL DEFAULT 0",
+            "ptendy" to "ALTER TABLE t_connector ADD COLUMN PtEndY INTEGER NOT NULL DEFAULT 0",
+            "styleex" to "ALTER TABLE t_connector ADD COLUMN StyleEx TEXT DEFAULT ''",
         )
-        migrations.forEach { sql -> runCatching { st.execute(sql) } }
+        for ((colLower, sql) in connectorMigrations) {
+            if (colLower !in connectorCols) {
+                runCatching { st.execute(sql) }
+            }
+        }
+
+        val diagramCols = existingColumnsOf(st, "t_diagram")
+        if ("styleex" !in diagramCols) {
+            runCatching { st.execute("ALTER TABLE t_diagram ADD COLUMN StyleEx TEXT DEFAULT ''") }
+        }
     }
 
     override fun close() {

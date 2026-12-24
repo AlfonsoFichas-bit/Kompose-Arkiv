@@ -1271,4 +1271,17 @@
     <string name="app_status_diagram_theme">Diagram theme: %1$s</string>
     <string name="ws_cmd_theme_high_contrast">Switch Diagram Theme: High-Contrast Ink</string>
     <string name="ws_cmd_theme_fluent_blue">Switch Diagram Theme: Fluent Slate-Blue</string>
+
+    <!-- Ribbon Application Icon Quick-Access Menu & Project Lifecycle -->
+    <string name="menu_quick_save_ark">Save Project (.ark)</string>
+    <string name="menu_close_project_ark">Close Project (.ark)</string>
+    <string name="ribbon_close_project">Close Project</string>
+    <string name="start_link_close_project">Close Active Project</string>
+    <string name="browser_chip_close_project">Close</string>
+    <string name="ws_cmd_close_project">Close Current Project (.ark)</string>
+    <string name="ws_status_closed_repo">Closed project repository: %1$s</string>
+    <string name="ws_status_loading_project">Loading project repository...</string>
+    <string name="ws_status_creating_project">Creating project repository: %1$s...</string>
+    <string name="menu_quick_settings">Settings (Language &amp; Fonts)...</string>
+    <string name="menu_exit_app">Exit Kompose-Arkiv</string>
 </resources>

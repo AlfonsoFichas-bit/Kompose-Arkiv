@@ -1,6 +1,7 @@
 package com.example.komposearkiv.workspace
 
 import com.example.komposearkiv.core.data.ArkivProjectStorage
+import com.example.komposearkiv.core.data.ModelDiagramCleanupService
 import com.example.komposearkiv.core.data.SampleUmlModelFactory
 import com.example.komposearkiv.core.model.EaDiagram
 import com.example.komposearkiv.core.model.EaPackage
@@ -53,7 +54,7 @@ internal class PackageBrowserActions(
                 seedSampleModel = false,
                 targetDirectoryPath = chosenDir,
             )
-            val initPkgs = autoProj.repository.getAllPackages()
+            val initPkgs = autoProj.initialPackages.ifEmpty { autoProj.repository.getAllPackages() }
             state.openedProject = autoProj
             state.commandManager = DiagramCommandManager()
             state.securityManager = SecurityAndVersioningManager()
@@ -196,10 +197,34 @@ internal class PackageBrowserActions(
 
     fun deleteDiagram(diag: EaDiagram) {
         if (!state.hasActiveProject) return
-        state.repo.deleteDiagram(diag.diagramId)
+        val cleanup = ModelDiagramCleanupService.deleteDiagramAndExclusiveComponents(
+            repo = state.repo,
+            diagramId = diag.diagramId,
+        )
         state.viewportByDiagramId.remove(diag.diagramId)
         state.openDiagramIds = state.openDiagramIds - diag.diagramId
+
+        if (cleanup.deletedExclusiveObjectIds.isNotEmpty()) {
+            state.selectedObjectIds = state.selectedObjectIds - cleanup.deletedExclusiveObjectIds
+            if (state.browserSelectedElementId != null &&
+                state.browserSelectedElementId in cleanup.deletedExclusiveObjectIds
+            ) {
+                state.browserSelectedElementId = null
+            }
+            if (state.usageDialogElementId != null &&
+                state.usageDialogElementId in cleanup.deletedExclusiveObjectIds
+            ) {
+                state.usageDialogElementId = null
+            }
+        }
+        val activeConnId = state.selectedConnectorId
+        if (activeConnId != null && state.repo.getConnector(activeConnId) == null) {
+            state.selectedConnectorId = null
+        }
+
         if (state.selectedDiagramId == diag.diagramId) {
+            state.selectedObjectIds = emptySet()
+            state.selectedConnectorId = null
             val nextId = state.openDiagramIds.lastOrNull() ?: 0
             state.selectedDiagramId = nextId
             state.viewport = if (nextId > 0) state.viewportByDiagramId[nextId] ?: ViewportState() else ViewportState()

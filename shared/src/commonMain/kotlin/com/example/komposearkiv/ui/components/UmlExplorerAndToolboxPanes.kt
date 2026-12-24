@@ -94,6 +94,7 @@ fun UmlPackageBrowserPane(
     onDeletePackage: (Int) -> Unit = {},
     onOpenNewProjectModal: () -> Unit = {},
     onOpenExistingProject: () -> Unit = {},
+    onCloseProject: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val lang = LocalAppLanguage.current
@@ -236,6 +237,21 @@ fun UmlPackageBrowserPane(
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f),
                         )
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(3.dp))
+                                .background(Color(0xFFF1F5F9))
+                                .border(1.dp, Color(0xFFCBD5E1), RoundedCornerShape(3.dp))
+                                .clickable(onClick = onCloseProject)
+                                .padding(horizontal = 5.dp, vertical = 1.dp),
+                        ) {
+                            Text(
+                                text = "${str("browser_chip_close_project")} ✕",
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = ArkivColors.TextSecondary,
+                            )
+                        }
                     }
                     HorizontalDivider(color = ArkivColors.DividerHairline, thickness = 1.dp)
                 }

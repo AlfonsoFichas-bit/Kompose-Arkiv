@@ -50,7 +50,7 @@ internal fun WorkspaceDragOverlayAndDialogsHost(
             uiFontScalePercent = state.appSettings.uiFontScalePercent,
             onDismiss = { state.showNewProjectDialog = false },
             onCreateProject = { projName, targetDirPath, seedReference, openLauncherAfter ->
-                state.createNewProjectInDirectory(
+                state.launchCreateNewProjectInDirectory(
                     projectName = projName,
                     targetDirectoryPath = targetDirPath,
                     seedReference = seedReference,

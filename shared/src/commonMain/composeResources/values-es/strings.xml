@@ -1271,4 +1271,17 @@
     <string name="app_status_diagram_theme">Tema de diagramas: %1$s</string>
     <string name="ws_cmd_theme_high_contrast">Cambiar Tema de Diagramas: Alto Contraste (Tinta)</string>
     <string name="ws_cmd_theme_fluent_blue">Cambiar Tema de Diagramas: Fluent Azul-Pizarra</string>
+
+    <!-- Ribbon Application Icon Quick-Access Menu & Project Lifecycle -->
+    <string name="menu_quick_save_ark">Guardar Proyecto (.ark)</string>
+    <string name="menu_close_project_ark">Cerrar Proyecto (.ark)</string>
+    <string name="ribbon_close_project">Cerrar Proyecto</string>
+    <string name="start_link_close_project">Cerrar Proyecto Activo</string>
+    <string name="browser_chip_close_project">Cerrar</string>
+    <string name="ws_cmd_close_project">Cerrar Proyecto Actual (.ark)</string>
+    <string name="ws_status_closed_repo">Proyecto cerrado: %1$s</string>
+    <string name="ws_status_loading_project">Cargando repositorio de proyecto...</string>
+    <string name="ws_status_creating_project">Creando repositorio de proyecto: %1$s...</string>
+    <string name="menu_quick_settings">Configuración (Idioma y Fuentes)...</string>
+    <string name="menu_exit_app">Salir de Kompose-Arkiv</string>
 </resources>

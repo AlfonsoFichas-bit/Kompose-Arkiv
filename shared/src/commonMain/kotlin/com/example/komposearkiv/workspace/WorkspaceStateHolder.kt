@@ -259,7 +259,21 @@ class WorkspaceStateHolder(
         seedReference = seedReference,
         openLauncherAfter = openLauncherAfter,
     )
+    fun launchCreateNewProjectInDirectory(
+        projectName: String,
+        targetDirectoryPath: String,
+        seedReference: Boolean,
+        openLauncherAfter: Boolean,
+    ) = projectController.launchCreateNewProjectInDirectory(
+        projectName = projectName,
+        targetDirectoryPath = targetDirectoryPath,
+        seedReference = seedReference,
+        openLauncherAfter = openLauncherAfter,
+    )
+    fun openProjectFromPath(path: String) = projectController.openProjectFromPath(path)
+    fun openDefaultSampleProject() = projectController.openDefaultSampleProject()
     fun switchProject(next: OpenedArkProject) = projectController.switchProject(next)
+    fun closeActiveProject(): Boolean = projectController.closeActiveProject()
     fun promptOpenProject() = projectController.promptOpenProject()
     fun saveProject(): Boolean = projectController.saveProject()
     fun saveProjectCopy() = projectController.saveProjectCopy()

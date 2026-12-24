@@ -25,6 +25,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
+import com.example.komposearkiv.core.data.ArkProjectSummary
 import com.example.komposearkiv.core.data.ArkivProjectStorage
 import com.example.komposearkiv.core.data.ModelNavigationService
 import com.example.komposearkiv.diagram.toolbox.UmlToolboxCatalog
@@ -77,9 +78,11 @@ fun App(
         val allDiagrams = remember(state.modelRevision, state.openedProject) {
             state.repo.getAllDiagrams()
         }
-        // Only rescans projects/ directory when projects are created/opened/saved, never on element edits
-        val availableProjects = remember(state.projectListRevision, state.openedProject) {
-            ArkivProjectStorage.listAvailableProjects()
+        // Scans .ark directories asynchronously off the UI thread only when projects are created/opened/saved
+        var availableProjects by remember { mutableStateOf<List<ArkProjectSummary>>(emptyList()) }
+        val activeProjDir = state.effectiveProjectDirectory
+        LaunchedEffect(state.projectListRevision, state.openedProject, activeProjDir) {
+            availableProjects = ArkivProjectStorage.listAvailableProjectsAsync(activeProjDir)
         }
         val diagramsById = remember(allDiagrams) {
             allDiagrams.associateBy { it.diagramId }

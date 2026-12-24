@@ -12,7 +12,9 @@ import io.github.vinceglb.filekit.dialogs.openDirectoryPicker
 import io.github.vinceglb.filekit.dialogs.openFilePicker
 import io.github.vinceglb.filekit.dialogs.openFileSaver
 import io.github.vinceglb.filekit.path
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import java.io.Closeable
 import java.io.File
 import java.text.SimpleDateFormat
@@ -48,31 +50,41 @@ actual object ArkivProjectStorage {
         return dir
     }
 
-    private fun legacyWorkspaceProjectDirs(): List<File> = runCatching {
-        val cwd = File(System.getProperty("user.dir").orEmpty().trim().ifEmpty { "." }).canonicalFile
-        buildList {
-            add(File(cwd, "projects"))
-            add(File(cwd, "desktopApp/projects"))
-            cwd.parentFile?.let { parent ->
-                add(File(parent, "projects"))
-                add(File(parent, "desktopApp/projects"))
-            }
-        }.filter { it.isDirectory }
-    }.getOrDefault(emptyList())
+    private val cachedLegacyWorkspaceProjectDirs: List<File> by lazy {
+        runCatching {
+            val cwd = File(System.getProperty("user.dir").orEmpty().trim().ifEmpty { "." }).canonicalFile
+            buildList {
+                add(File(cwd, "projects"))
+                add(File(cwd, "desktopApp/projects"))
+                cwd.parentFile?.let { parent ->
+                    add(File(parent, "projects"))
+                    add(File(parent, "desktopApp/projects"))
+                }
+            }.filter { it.isDirectory }
+        }.getOrDefault(emptyList())
+    }
+
+    private fun legacyWorkspaceProjectDirs(): List<File> = cachedLegacyWorkspaceProjectDirs
 
     private fun recentRegistryFile(): File = File(appDataDir(), RECENT_REGISTRY_FILENAME)
 
-    private fun workspaceMirrorRecentRegistryFile(): File? = runCatching {
-        val cwd = File(System.getProperty("user.dir").orEmpty().trim().ifEmpty { "." }).canonicalFile
-        val root = when {
-            File(cwd, "settings.gradle.kts").isFile -> cwd
-            cwd.parentFile != null && File(cwd.parentFile, "settings.gradle.kts").isFile -> cwd.parentFile
-            else -> null
-        } ?: return null
-        val dir = File(root, APP_DATA_DIR_NAME)
-        if (!dir.exists()) dir.mkdirs()
-        File(dir, RECENT_REGISTRY_FILENAME)
-    }.getOrNull()
+    private val cachedWorkspaceMirrorRegistryTarget: File? by lazy {
+        runCatching {
+            val cwd = File(System.getProperty("user.dir").orEmpty().trim().ifEmpty { "." }).canonicalFile
+            val root = when {
+                File(cwd, "settings.gradle.kts").isFile -> cwd
+                cwd.parentFile != null && File(cwd.parentFile, "settings.gradle.kts").isFile -> cwd.parentFile
+                else -> null
+            } ?: return@runCatching null
+            File(File(root, APP_DATA_DIR_NAME), RECENT_REGISTRY_FILENAME)
+        }.getOrNull()
+    }
+
+    private fun workspaceMirrorRecentRegistryFile(): File? {
+        val target = cachedWorkspaceMirrorRegistryTarget ?: return null
+        target.parentFile?.let { if (!it.exists()) it.mkdirs() }
+        return target
+    }
 
     actual fun userHomeDirectoryPath(): String = userHomeDir().absolutePath
 
@@ -129,10 +141,14 @@ actual object ArkivProjectStorage {
         return candidate
     }
 
+    private fun normalizedPathKey(file: File): String =
+        runCatching { file.toPath().toAbsolutePath().normalize().toString() }
+            .getOrElse { file.absolutePath }
+
     private fun registerKnownProjectFile(file: File) {
         if (file.name.startsWith("__unit_test_")) return
         runCatching {
-            val canonical = runCatching { file.canonicalPath }.getOrElse { file.absolutePath }
+            val canonical = normalizedPathKey(file)
             val reg = recentRegistryFile()
             val mirror = workspaceMirrorRecentRegistryFile()
             val existing = buildList {
@@ -196,6 +212,16 @@ actual object ArkivProjectStorage {
         }
     }
 
+    actual suspend fun closeProjectAsync(project: OpenedArkProject?, flushBeforeClose: Boolean) {
+        if (project == null) return
+        withContext(Dispatchers.IO) {
+            if (flushBeforeClose) {
+                runCatching { saveActiveProject(project) }
+            }
+            closeProject(project)
+        }
+    }
+
     actual fun suggestUniqueProjectName(baseName: String, directoryPath: String): String {
         val sanitized = sanitizeFileStem(baseName)
         val isTest = sanitized.startsWith("__unit_test_")
@@ -220,11 +246,14 @@ actual object ArkivProjectStorage {
         )
     }
 
+    actual suspend fun openDefaultProjectAsync(): OpenedArkProject =
+        withContext(Dispatchers.IO) { openDefaultProject() }
+
     actual suspend fun pickAndOpenProjectAsync(initialDirectoryPath: String): OpenedArkProject? {
         val startDir = if (initialDirectoryPath.isNotBlank()) {
             File(resolveExistingBrowseDirectoryPath(initialDirectoryPath))
         } else {
-            preferredDialogDirectory()
+            withContext(Dispatchers.IO) { preferredDialogDirectory() }
         }
         val picked = FileKit.openFilePicker(
             type = FileKitType.File(extensions = listOf("ark")),
@@ -235,12 +264,14 @@ actual object ArkivProjectStorage {
         ) ?: return null
 
         val target = File(picked.path)
-        return openOrSeedFile(
-            file = target,
-            seedSample = false,
-            rootDisplayName = target.nameWithoutExtension,
-            forceCleanStart = false,
-        )
+        return withContext(Dispatchers.IO) {
+            openOrSeedFile(
+                file = target,
+                seedSample = false,
+                rootDisplayName = target.nameWithoutExtension,
+                forceCleanStart = false,
+            )
+        }
     }
 
     actual fun pickAndOpenProject(): OpenedArkProject? =
@@ -256,6 +287,9 @@ actual object ArkivProjectStorage {
             forceCleanStart = false,
         )
     }
+
+    actual suspend fun openProjectAtPathAsync(path: String): OpenedArkProject? =
+        withContext(Dispatchers.IO) { openProjectAtPath(path) }
 
     actual fun createNewProject(
         projectFileName: String,
@@ -277,7 +311,20 @@ actual object ArkivProjectStorage {
             file = target,
             seedSample = seedSampleModel,
             rootDisplayName = displayTitle,
-            forceCleanStart = true,
+            forceCleanStart = false,
+            knownFreshFile = true,
+        )
+    }
+
+    actual suspend fun createNewProjectAsync(
+        projectFileName: String,
+        seedSampleModel: Boolean,
+        targetDirectoryPath: String,
+    ): OpenedArkProject = withContext(Dispatchers.IO) {
+        createNewProject(
+            projectFileName = projectFileName,
+            seedSampleModel = seedSampleModel,
+            targetDirectoryPath = targetDirectoryPath,
         )
     }
 
@@ -309,9 +356,11 @@ actual object ArkivProjectStorage {
         val startDir = if (initialDirectoryPath.isNotBlank()) {
             File(resolveExistingBrowseDirectoryPath(initialDirectoryPath))
         } else {
-            preferredDialogDirectory()
+            withContext(Dispatchers.IO) { preferredDialogDirectory() }
         }
-        val suggestedStem = suggestUniqueProjectName("project-copy", startDir.absolutePath)
+        val suggestedStem = withContext(Dispatchers.IO) {
+            suggestUniqueProjectName("project-copy", startDir.absolutePath)
+        }
         val picked = FileKit.openFileSaver(
             suggestedName = suggestedStem,
             defaultExtension = "ark",
@@ -327,53 +376,61 @@ actual object ArkivProjectStorage {
         } else {
             File(rawTarget.parentFile ?: startDir, "${rawTarget.name}.ark")
         }
-        deleteSqliteArtifacts(target)
-
-        val destRepo = SqliteModelRepository(target)
-        destRepo.resetAllModelData()
-        copyAll(current, destRepo)
-        destRepo.flushToDisk()
-        destRepo.close()
-        registerKnownProjectFile(target)
-        return target.absolutePath
+        return withContext(Dispatchers.IO) {
+            deleteSqliteArtifacts(target)
+            val destRepo = SqliteModelRepository(target)
+            copyAll(current, destRepo)
+            destRepo.flushToDisk()
+            destRepo.close()
+            registerKnownProjectFile(target)
+            target.absolutePath
+        }
     }
 
     actual fun pickAndSaveProjectCopy(current: ModelRepository): String? =
         runCatching { runBlocking { pickAndSaveProjectCopyAsync(current) } }.getOrNull()
 
-    actual fun listAvailableProjects(): List<ArkProjectSummary> {
+    actual fun listAvailableProjects(preferredDirectoryPath: String): List<ArkProjectSummary> {
         val fmt = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US)
+        val configuredDir = if (preferredDirectoryPath.isNotBlank()) {
+            File(resolveExistingBrowseDirectoryPath(preferredDirectoryPath))
+        } else {
+            preferredDialogDirectory()
+        }
         val scanDirs = buildList {
             add(userHomeDir())
-            add(preferredDialogDirectory())
+            add(configuredDir)
             add(internalAppProjectsDir())
             addAll(legacyWorkspaceProjectDirs())
-        }.distinctBy { dir -> runCatching { dir.canonicalPath }.getOrElse { dir.absolutePath } }
+        }.distinctBy(::normalizedPathKey)
 
         val localFiles = scanDirs.flatMap { dir ->
             dir.listFiles { f ->
-                f.isFile && f.name.endsWith(".ark", ignoreCase = true) && !f.name.startsWith("__unit_test_")
+                f.name.endsWith(".ark", ignoreCase = true) && !f.name.startsWith("__unit_test_") && f.isFile
             }?.toList().orEmpty()
         }
         val trackedFiles = loadKnownExternalProjectFiles()
 
         val deduplicated = LinkedHashMap<String, File>()
         (trackedFiles + localFiles).forEach { f ->
-            val key = runCatching { f.canonicalPath }.getOrElse { f.absolutePath }
-            deduplicated.putIfAbsent(key, f)
+            deduplicated.putIfAbsent(normalizedPathKey(f), f)
         }
 
         return deduplicated.values
             .sortedByDescending { it.lastModified() }
             .map { f ->
+                val modMillis = f.lastModified()
                 ArkProjectSummary(
                     name = f.nameWithoutExtension,
                     path = f.absolutePath,
                     sizeKb = (f.length() / 1024L).coerceAtLeast(1L),
-                    modifiedLabel = fmt.format(Date(f.lastModified())),
+                    modifiedLabel = fmt.format(Date(modMillis)),
                 )
             }
     }
+
+    actual suspend fun listAvailableProjectsAsync(preferredDirectoryPath: String): List<ArkProjectSummary> =
+        withContext(Dispatchers.IO) { listAvailableProjects(preferredDirectoryPath) }
 
     private fun sanitizeFileStem(raw: String): String {
         val trimmed = raw.trim().removeSuffix(".ark").removeSuffix(".ARK").trim()
@@ -399,34 +456,45 @@ actual object ArkivProjectStorage {
         seedSample: Boolean,
         rootDisplayName: String,
         forceCleanStart: Boolean,
+        knownFreshFile: Boolean = false,
     ): OpenedArkProject {
         file.parentFile?.mkdirs()
         val repo = SqliteModelRepository(file)
-        if (forceCleanStart) {
+        if (forceCleanStart && !knownFreshFile) {
             repo.resetAllModelData()
         }
-        if (repo.getAllPackages().isEmpty()) {
+        var packages = if (knownFreshFile) emptyList() else repo.getAllPackages()
+        var seededBlankOnly = false
+        if (packages.isEmpty()) {
             if (seedSample) {
                 val (sample, _) = SampleUmlModelFactory.createSeededRepository()
                 copyAll(sample, repo)
+                packages = repo.getAllPackages()
             } else {
                 // Blank project: ONLY create a single clean root package named after the user's project
-                repo.savePackage(
+                val rootPkg = repo.savePackage(
                     EaPackage(
                         name = rootDisplayName.ifBlank { file.nameWithoutExtension },
                         parentId = 0,
                         tpos = 1,
                     ),
                 )
+                packages = listOf(rootPkg)
+                seededBlankOnly = true
             }
         }
         registerKnownProjectFile(file)
-        val firstDiagramId = repo.getAllDiagrams().firstOrNull()?.diagramId ?: 0
+        val firstDiagramId = if (seededBlankOnly) {
+            0
+        } else {
+            repo.getAllDiagrams().firstOrNull()?.diagramId ?: 0
+        }
         return OpenedArkProject(
             repository = repo,
             initialDiagramId = firstDiagramId,
             projectLabel = file.name,
             projectPath = file.absolutePath,
+            initialPackages = packages,
         )
     }
 

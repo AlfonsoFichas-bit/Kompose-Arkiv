@@ -62,6 +62,7 @@ fun FluentStartPagePane(
     onOpenFilePicker: () -> Unit,
     onOpenSampleReference: () -> Unit,
     onSaveProjectCopy: () -> Unit,
+    onCloseProject: () -> Unit = {},
     onOpenProjectPath: (String) -> Unit,
     onTogglePinProject: (String) -> Unit,
     onOpenNewProjectModal: () -> Unit,
@@ -186,6 +187,11 @@ fun FluentStartPagePane(
                                 label = str("start_link_save_copy"),
                                 trailing = "→",
                                 onClick = onSaveProjectCopy,
+                            )
+                            StartLinkRow(
+                                label = str("start_link_close_project"),
+                                trailing = "✕",
+                                onClick = onCloseProject,
                             )
                         }
                     }

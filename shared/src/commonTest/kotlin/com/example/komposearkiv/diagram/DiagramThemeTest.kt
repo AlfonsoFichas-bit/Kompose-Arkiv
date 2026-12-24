@@ -282,6 +282,9 @@ class DiagramThemeTest {
             "app_status_diagram_theme",
             "ws_cmd_theme_high_contrast",
             "ws_cmd_theme_fluent_blue",
+            "menu_quick_save_ark",
+            "menu_quick_settings",
+            "menu_exit_app",
         )
         for (lang in AppLanguage.entries) {
             for (key in requiredKeys) {

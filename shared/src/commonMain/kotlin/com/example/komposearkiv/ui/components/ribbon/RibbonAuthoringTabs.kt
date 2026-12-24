@@ -38,6 +38,7 @@ internal fun StartRibbonTabContent(
     onOpenDiagramLauncher: () -> Unit,
     onSaveDirectArkClick: () -> Unit,
     onSaveArkClick: () -> Unit,
+    onCloseProjectClick: () -> Unit,
     onExportPngClick: () -> Unit,
     onExportSvgClick: () -> Unit,
     onNavigateSqlClick: () -> Unit,
@@ -84,6 +85,12 @@ internal fun StartRibbonTabContent(
         icon = FluentRibbonIconKind.SaveCopy,
         enabled = availability.canSaveProject,
         onClick = onSaveArkClick,
+    )
+    RibbonPillButton(
+        label = str("ribbon_close_project"),
+        icon = FluentRibbonIconKind.CloseProject,
+        enabled = availability.canCloseProject,
+        onClick = onCloseProjectClick,
     )
     ToolbarVerticalDivider()
     RibbonPillButton(

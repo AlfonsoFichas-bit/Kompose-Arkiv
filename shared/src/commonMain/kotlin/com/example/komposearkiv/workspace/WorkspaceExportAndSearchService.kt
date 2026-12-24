@@ -159,6 +159,9 @@ internal class WorkspaceExportAndSearchService(
                 add(Triple(lang.str("ws_cmd_save_ark"), lang.str("ws_cmd_sub_repo")) { state.saveProject() })
                 add(Triple(lang.str("ws_cmd_save_copy"), lang.str("ws_cmd_sub_repo")) { state.saveProjectCopy() })
             }
+            if (availability.canCloseProject) {
+                add(Triple(lang.str("ws_cmd_close_project"), lang.str("ws_cmd_sub_repo")) { state.closeActiveProject() })
+            }
             if (availability.canCreateDiagram) {
                 add(Triple(lang.str("ws_cmd_open_launcher"), lang.str("ws_cmd_sub_new_diag"), { state.openDiagramLauncherForType("Logical") }))
                 add(Triple(lang.str("ws_cmd_new_class_diag"), lang.str("ws_cmd_sub_design"), { state.openDiagramLauncherForType("Logical") }))

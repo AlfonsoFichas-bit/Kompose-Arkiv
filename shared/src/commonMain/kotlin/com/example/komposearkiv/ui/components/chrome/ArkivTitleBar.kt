@@ -4,7 +4,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -45,7 +46,9 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -60,7 +63,6 @@ import com.example.komposearkiv.i18n.UmlTerminology
 import com.example.komposearkiv.i18n.str
 import com.example.komposearkiv.model.EaPerspective
 import com.example.komposearkiv.theme.ArkivColors
-import com.example.komposearkiv.ui.icons.ArkivAppLogo
 import com.example.komposearkiv.ui.icons.ChevronDownIcon
 import com.example.komposearkiv.ui.icons.FluentRibbonIcon
 import com.example.komposearkiv.ui.icons.FluentRibbonIconKind
@@ -112,23 +114,19 @@ fun ArkivTitleBar(
 
     Row(
         modifier = modifier
+            .testTag("arkiv_title_bar")
             .fillMaxWidth()
             .height(42.dp)
             .background(ArkivColors.MicaTitleBar)
-            .padding(start = 12.dp),
+            .passiveTitleBarDoubleClick(onDoubleClick = onMaximize)
+            .padding(start = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Left App Identity
+        // Left Project & App Title (unobstructed so WindowDraggableArea drags smoothly from here too)
         Row(
-            modifier = Modifier
-                .fillMaxHeight()
-                .pointerInput(onMaximize) {
-                    detectTapGestures(onDoubleTap = { onMaximize() })
-                },
+            modifier = Modifier.fillMaxHeight(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ArkivAppLogo(modifier = Modifier.size(19.dp))
-            Spacer(Modifier.width(9.dp))
             Text(
                 text = "$projectName — Kompose-Arkiv",
                 fontSize = 12.sp,
@@ -137,26 +135,24 @@ fun ArkivTitleBar(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Spacer(Modifier.width(24.dp))
+            Spacer(Modifier.width(16.dp))
         }
 
-        // Centered Command Search Pill (Ctrl+Q)
+        // Centered Command Search Pill (Ctrl+Q) — surrounding space drags the window, input box itself blocks drag
         Box(
             modifier = Modifier
                 .weight(1f)
-                .fillMaxHeight()
-                .pointerInput(onMaximize) {
-                    detectTapGestures(onDoubleTap = { onMaximize() })
-                },
+                .fillMaxHeight(),
             contentAlignment = Alignment.Center,
         ) {
             Box {
                 val visibleHits = remember(searchHits) { searchHits.take(8) }
                 Row(
                     modifier = Modifier
-                        .widthIn(min = 340.dp, max = 680.dp)
-                        .fillMaxWidth(0.92f)
-                        .height(31.dp)
+                        .testTag("titlebar_command_search_input")
+                        .widthIn(min = 260.dp, max = 440.dp)
+                        .fillMaxWidth(0.62f)
+                        .height(30.dp)
                         .clip(RoundedCornerShape(7.dp))
                         .background(if (searchFocused) Color(0xFF283548) else ArkivColors.MicaInputSurface)
                         .border(
@@ -164,7 +160,7 @@ fun ArkivTitleBar(
                             color = if (searchFocused) ArkivColors.FluentSkyIndicator else ArkivColors.MicaInputBorder,
                             shape = RoundedCornerShape(7.dp),
                         )
-                        .clickable { runCatching { searchFocusRequester.requestFocus() } }
+                        .blockWindowDragAndFocusOnTap(searchFocusRequester)
                         .padding(horizontal = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -259,7 +255,6 @@ fun ArkivTitleBar(
                                 .clip(RoundedCornerShape(3.dp))
                                 .background(Color(0xFF1E293B))
                                 .border(1.dp, Color(0xFF334155), RoundedCornerShape(3.dp))
-                                .clickable { runCatching { searchFocusRequester.requestFocus() } }
                                 .padding(horizontal = 5.dp, vertical = 1.dp),
                         ) {
                             Text("Ctrl+Q", fontSize = 9.5.sp, color = Color(0xFF94A3B8))
@@ -472,6 +467,75 @@ private fun WindowCaptionButtons(
                 drawLine(Color(0xFFF8FAFC), Offset.Zero, Offset(size.width, size.height), strokeWidth = 1.3f)
                 drawLine(Color(0xFFF8FAFC), Offset(size.width, 0f), Offset(0f, size.height), strokeWidth = 1.3f)
             }
+        }
+    }
+}
+
+/**
+ * Prevents [androidx.compose.foundation.window.WindowDraggableArea] from moving the window when pressing or
+ * dragging anywhere inside the Command Search input pill, while allowing child [BasicTextField] and clear button
+ * interactions to run normally first on [PointerEventPass.Main].
+ */
+private fun Modifier.blockWindowDragAndFocusOnTap(
+    searchFocusRequester: FocusRequester,
+): Modifier = pointerInput(searchFocusRequester) {
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Main)
+        if (!down.isConsumed) {
+            down.consume()
+            runCatching { searchFocusRequester.requestFocus() }
+        }
+        do {
+            val event = awaitPointerEvent(PointerEventPass.Main)
+            event.changes.forEach { change ->
+                if (!change.isConsumed) {
+                    change.consume()
+                }
+            }
+        } while (event.changes.any { it.pressed })
+    }
+}
+
+/**
+ * Passively detects double-clicks on unobstructed title bar regions to maximize/restore the window
+ * WITHOUT ever calling `consume()`, leaving every press event 100% available to `WindowDraggableArea`.
+ */
+private fun Modifier.passiveTitleBarDoubleClick(
+    onDoubleClick: () -> Unit,
+): Modifier = pointerInput(onDoubleClick) {
+    var lastTapUpUptimeMs = 0L
+    var lastTapDownPos = Offset.Zero
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = true, pass = PointerEventPass.Main)
+        val downPos = down.position
+        val downUptimeMs = down.uptimeMillis
+        var cancelled = false
+        var upUptimeMs = downUptimeMs
+
+        while (true) {
+            val event = awaitPointerEvent(PointerEventPass.Main)
+            val change = event.changes.firstOrNull { it.id == down.id } ?: break
+            if (change.isConsumed || (change.position - downPos).getDistance() > 8f) {
+                cancelled = true
+            }
+            if (!change.pressed) {
+                upUptimeMs = change.uptimeMillis
+                break
+            }
+        }
+
+        val pressDurationMs = upUptimeMs - downUptimeMs
+        if (!cancelled && pressDurationMs in 0L..220L) {
+            val sincePrevTapMs = upUptimeMs - lastTapUpUptimeMs
+            if (sincePrevTapMs in 25L..330L && (downPos - lastTapDownPos).getDistance() <= 14f) {
+                lastTapUpUptimeMs = 0L
+                onDoubleClick()
+            } else {
+                lastTapUpUptimeMs = upUptimeMs
+                lastTapDownPos = downPos
+            }
+        } else {
+            lastTapUpUptimeMs = 0L
         }
     }
 }

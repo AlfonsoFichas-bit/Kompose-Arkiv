@@ -28,6 +28,7 @@ data class RibbonActionAvailability(
     val canChangeDiagramTheme: Boolean = true,
     // Project-level actions (require an open .ark repository)
     val canSaveProject: Boolean = false,
+    val canCloseProject: Boolean = false,
     val canCreateDiagram: Boolean = false,
     val canAddPackage: Boolean = false,
     val canSearchModel: Boolean = false,
@@ -126,6 +127,7 @@ data class RibbonActionAvailability(
                 hasActiveProject = true,
                 hasActiveDiagram = inDiagramEditor,
                 canSaveProject = true,
+                canCloseProject = true,
                 canCreateDiagram = true,
                 canAddPackage = true,
                 canSearchModel = true,

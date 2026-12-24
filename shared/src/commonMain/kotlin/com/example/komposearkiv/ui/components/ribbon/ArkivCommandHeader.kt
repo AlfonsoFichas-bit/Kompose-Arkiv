@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -39,13 +40,16 @@ import com.example.komposearkiv.workspace.RibbonActionAvailability
 fun ArkivCommandHeader(
     selectedTab: RibbonTab,
     onSelectTab: (RibbonTab) -> Unit,
+    projectName: String = "",
     activePerspective: EaPerspective = EaPerspective.AllPerspectives,
     onOpenStartPage: () -> Unit = {},
     onOpenArkClick: () -> Unit = {},
     onNewProjectClick: () -> Unit = {},
     onSaveDirectArkClick: () -> Unit = {},
     onSaveArkClick: () -> Unit = {},
+    onCloseProjectClick: () -> Unit = {},
     onOpenSettingsClick: () -> Unit = {},
+    onExitAppClick: () -> Unit = {},
     onAddPackageClick: () -> Unit = {},
     onOpenDiagramLauncher: () -> Unit = {},
     onCreateDiagramOfType: (String) -> Unit = {},
@@ -102,50 +106,83 @@ fun ArkivCommandHeader(
     val colorPalette = rememberRibbonColorPalette(lang)
 
     Column(modifier = modifier.fillMaxWidth()) {
-        // 1. Dark Mica Ribbon Tab Strip (#191D26)
-        HorizontalGestureScrollStrip(
+        // 1. Dark Mica Ribbon Tab Strip (#191D26) with EA-style Application Quick-Access Icon Button on the left
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(31.dp)
                 .background(ArkivColors.MicaRibbonTabStrip),
-            edgeSurfaceColor = ArkivColors.MicaRibbonTabStrip,
-            chevronTint = Color(0xFFE2E8F0),
-            chevronPillBackground = Color(0xFF283548),
-            contentPadding = PaddingValues(horizontal = 12.dp),
-            verticalAlignment = Alignment.Bottom,
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            RibbonTab.entries.forEach { tab ->
-                val isSelected = tab == selectedTab
-                val tabHasActiveActions = availability.hasAnyEnabledActionInTab(tab)
-                Column(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
-                        .background(if (isSelected) Color(0xFF252D3D) else Color.Transparent)
-                        .clickable { onSelectTab(tab) }
-                        .padding(start = 11.dp, end = 11.dp, top = 5.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Text(
-                        text = UmlTerminology.ribbonTabLabel(tab, lang),
-                        fontSize = 12.sp,
-                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                        color = when {
-                            isSelected -> Color.White
-                            tabHasActiveActions -> Color(0xFFCBD5E1)
-                            else -> Color(0xFF7C8BA1)
-                        },
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Box(
+            RibbonAppQuickMenuButton(
+                projectName = projectName,
+                lang = lang,
+                availability = availability,
+                onOpenStartPage = onOpenStartPage,
+                onNewProjectClick = onNewProjectClick,
+                onOpenArkClick = onOpenArkClick,
+                onSaveDirectArkClick = onSaveDirectArkClick,
+                onSaveArkClick = onSaveArkClick,
+                onCloseProjectClick = onCloseProjectClick,
+                onOpenDiagramLauncher = onOpenDiagramLauncher,
+                onNavigateSqlClick = onNavigateSqlClick,
+                onExportPngClick = onExportPngClick,
+                onExportSvgClick = onExportSvgClick,
+                onOpenEngineeringSubTab = onOpenEngineeringSubTab,
+                onOpenSettingsClick = onOpenSettingsClick,
+                onToggleLanguage = onToggleLanguage,
+                onExitAppClick = onExitAppClick,
+                modifier = Modifier.padding(start = 10.dp, end = 6.dp),
+            )
+            Box(
+                modifier = Modifier
+                    .width(1.dp)
+                    .height(16.dp)
+                    .background(Color(0xFF334155)),
+            )
+            HorizontalGestureScrollStrip(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(31.dp),
+                edgeSurfaceColor = ArkivColors.MicaRibbonTabStrip,
+                chevronTint = Color(0xFFE2E8F0),
+                chevronPillBackground = Color(0xFF283548),
+                contentPadding = PaddingValues(start = 6.dp, end = 12.dp),
+                verticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                RibbonTab.entries.forEach { tab ->
+                    val isSelected = tab == selectedTab
+                    val tabHasActiveActions = availability.hasAnyEnabledActionInTab(tab)
+                    Column(
                         modifier = Modifier
-                            .width(26.dp)
-                            .height(2.5.dp)
-                            .background(
-                                color = if (isSelected) ArkivColors.FluentSkyIndicator else Color.Transparent,
-                                shape = RoundedCornerShape(2.dp),
-                            ),
-                    )
+                            .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
+                            .background(if (isSelected) Color(0xFF252D3D) else Color.Transparent)
+                            .clickable { onSelectTab(tab) }
+                            .padding(start = 11.dp, end = 11.dp, top = 5.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(
+                            text = UmlTerminology.ribbonTabLabel(tab, lang),
+                            fontSize = 12.sp,
+                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                            color = when {
+                                isSelected -> Color.White
+                                tabHasActiveActions -> Color(0xFFCBD5E1)
+                                else -> Color(0xFF7C8BA1)
+                            },
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Box(
+                            modifier = Modifier
+                                .width(26.dp)
+                                .height(2.5.dp)
+                                .background(
+                                    color = if (isSelected) ArkivColors.FluentSkyIndicator else Color.Transparent,
+                                    shape = RoundedCornerShape(2.dp),
+                                ),
+                        )
+                    }
                 }
             }
         }
@@ -183,6 +220,7 @@ fun ArkivCommandHeader(
                             onOpenDiagramLauncher = onOpenDiagramLauncher,
                             onSaveDirectArkClick = onSaveDirectArkClick,
                             onSaveArkClick = onSaveArkClick,
+                            onCloseProjectClick = onCloseProjectClick,
                             onExportPngClick = onExportPngClick,
                             onExportSvgClick = onExportSvgClick,
                             onNavigateSqlClick = onNavigateSqlClick,
@@ -296,6 +334,7 @@ fun ArkivCommandHeader(
                             onOpenSettingsClick = onOpenSettingsClick,
                             onSaveDirectArkClick = onSaveDirectArkClick,
                             onSaveArkClick = onSaveArkClick,
+                            onCloseProjectClick = onCloseProjectClick,
                             onOpenEngineeringSubTab = onOpenEngineeringSubTab,
                             onResetZoomClick = onResetZoomClick,
                             onToggleLanguage = onToggleLanguage,

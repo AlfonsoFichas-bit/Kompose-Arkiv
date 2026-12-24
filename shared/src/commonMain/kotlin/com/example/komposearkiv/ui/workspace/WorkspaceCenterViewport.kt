@@ -9,7 +9,6 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.TextMeasurer
 import com.example.komposearkiv.core.data.ArkProjectSummary
-import com.example.komposearkiv.core.data.ArkivProjectStorage
 import com.example.komposearkiv.core.data.TraceabilityMatrixBuilder
 import com.example.komposearkiv.core.model.EaConnector
 import com.example.komposearkiv.core.model.EaDiagram
@@ -62,22 +61,10 @@ internal fun WorkspaceCenterViewport(
                     pinnedPaths = state.pinnedProjectPaths,
                     existingDiagrams = allDiagrams,
                     onOpenFilePicker = state::promptOpenProject,
-                    onOpenSampleReference = {
-                        if (state.openedProject?.projectLabel == "kompose-arkiv.ark") {
-                            state.switchProject(state.openedProject!!)
-                        } else {
-                            val sampleProj = ArkivProjectStorage.openDefaultProject()
-                            state.switchProject(sampleProj)
-                        }
-                    },
+                    onOpenSampleReference = state::openDefaultSampleProject,
                     onSaveProjectCopy = state::saveProjectCopy,
-                    onOpenProjectPath = { path ->
-                        if (state.openedProject?.projectPath == path) {
-                            state.switchProject(state.openedProject!!)
-                        } else {
-                            ArkivProjectStorage.openProjectAtPath(path)?.let(state::switchProject)
-                        }
-                    },
+                    onCloseProject = { state.closeActiveProject() },
+                    onOpenProjectPath = state::openProjectFromPath,
                     onTogglePinProject = state::togglePinProject,
                     onOpenNewProjectModal = { state.showNewProjectDialog = true },
                     onOpenDiagramLauncher = state::openDiagramLauncherForType,
